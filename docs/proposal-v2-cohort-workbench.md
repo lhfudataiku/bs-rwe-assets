@@ -24,7 +24,7 @@ library in one place.
 - **Study extraction (option C):** an application owned by the data team, one instance per
   approved study, extracts only that study's cohorts and patient-level covariates for the analysts,
   who never read the solution project. See [Study extraction](#study-extraction-option-c).
-- **Release line:** v1.2 ([`solution-revision-plan.md`](solution_v1-2/scope.md)) stays the release
+- **Release line:** v1.2 ([`solution_v1-2/`](solution_v1-2/README.md)) stays the release
   the demo suite is recreated from. v2.0 starts after the migration plan closes, unless the owner
   starts M0 earlier, and the demo is rebuilt on it afterwards (migration plan, Workstream D).
 
@@ -71,8 +71,11 @@ multiple users editing one project at the same time.
 
 ## Preset selection
 
-v1.2 runs a fixed set of 11 presets for both characterization and patient-level extraction (R3
-decision 6, R9). v2.0 lets the user choose (owner, 2026-11-26).
+v1.2 runs a fixed set of 11 presets for both characterization and patient-level extraction
+([OD-06](solution_v1-2/decisions.md#od-06-presets-and-windows),
+[OD-22](solution_v1-2/decisions.md#od-22-presets-todays-11-fixed)); which ones, and what adding
+FeatureExtraction's defaults would cost, is in the
+[v1.2 scope](solution_v1-2/scope.md#covariate-presets). v2.0 lets the user choose (owner, 2026-11-26).
 
 - **Rendering, one preset at a time.** The renderer renders each catalogue preset on its own, in
   aggregated mode (characterization) and non-aggregated mode (extraction), for each dialect. At run
@@ -84,7 +87,7 @@ decision 6, R9). v2.0 lets the user choose (owner, 2026-11-26).
 - **Characterization.** One project-wide set, so the population and every cohort use the same
   presets and standardized differences compare like with like. Changing it recomputes nothing by
   itself: affected cohorts are shown as out of date, and an explicit request recomputes them, as in
-  v1.2 R3 decision 15.
+  v1.2 [OD-15](solution_v1-2/decisions.md#od-15-a-characterized-cohort-is-never-recomputed-without-an-explicit-request).
 - **Extraction.** Chosen per study in the study extraction application; each selected preset gives
   its own dataset.
 

@@ -14,7 +14,11 @@ below for scope, method and rationale.
 |---|---|
 | [`project-scoping.md`](project-scoping.md) | The three parts and the index: scope, business value, personas, owners, success criteria |
 | [`migration-revision-plan.md`](migration-revision-plan.md) | Per-project decisions, the 2026-09-23 audit, Workstreams A, B, D and E (C folded into E), six phases and gates |
-| [`solution-revision-plan.md`](solution_v1-2/scope.md) | Phase 4 (E5): revision of `SOL_RWD_COHORT_DISCOVERY` before the demo suite is recreated: Setup tickets, cohort build redesign, characterization, patient-level covariates (R9), variables, code env, order and gate |
+| [`solution_v1-2/`](solution_v1-2/README.md) | Phase 4 (E5): the v1.2 revision of `SOL_RWD_COHORT_DISCOVERY` before the demo suite is recreated. Start at its README: files, ID scheme, old-to-new map |
+| ↳ [`scope.md`](solution_v1-2/scope.md) | What 1.2 delivers: Setup tickets, cohort build, characterization, patient-level covariates (R1–R9), covariate presets, Part 2/3 boundary |
+| ↳ [`decisions.md`](solution_v1-2/decisions.md) | Owner decisions OD-01–OD-45 and register candidates |
+| ↳ [`workplan.md`](solution_v1-2/workplan.md) | Steps W0–W5, gates, the exit gate, carry-overs, open questions Q1–Q4 |
+| ↳ [`records.md`](solution_v1-2/records.md) | What each step ran and found; append-only |
 | [`proposal-v2-cohort-workbench.md`](proposal-v2-cohort-workbench.md) | Proposal (not accepted): v2.0 Cohort Workbench webapp on bs-blueprint, reusing OHDSI backend components, with a study extraction application; scope, milestones, assistant-led estimate, go/no-go at M0 |
 | [`decisions/DECISION_REGISTER.md`](decisions/DECISION_REGISTER.md) | Durable choices only (`DEC-RWD-###`), with the admission rule |
 | [`governance-mvp-proposal.html`](governance-mvp-proposal.html) | Proposal: market need, today's process against the MVP, stakeholders, scope, sequencing after the migration, changes to the demo suite; technical specification in the appendix (not yet accepted) |
