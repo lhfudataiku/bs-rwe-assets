@@ -18,7 +18,7 @@ current ids. What each step ran is in [`records.md`](records.md), the owner's de
 | 2. Cohort build | R5, R6 | Offline tests (statement splitter on every script in `cohort_scripts/`, literal escaping); E4 rerun; a forced failure on Databricks leaves no `rwdtmp_` table |
 | 3. Setup | R1, R2; regenerate tiles with `tools/app_manifest.py` | Two submissions in a row; a reused id is refused without **Replace** and accepted with it; "Built cohorts" lists both batches |
 | 4. Characterization and dashboard | R3 as decided | Same results on SF, DB and RS for the E4 cohorts; independent SQL checks of a binary, a continuous and a concept covariate; standardized differences (precomputed against the population, on request between two cohorts) equal a hand calculation; a batch computes only its own cohorts; all cohorts selectable by filter; the 9 `DEMO_SF_RWE` inputs unchanged. See the [step 4 work session](#w4-characterization-and-dashboard-step-4) |
-| 4b. Patient-level covariates | R9 (after step 4's gate) | Done 2026-11-30: [step 4b execution sequence](#w4b-patient-level-covariates-step-4b). Rendering check in both modes; one E4 extract identical on SF, DB and RS; per-preset datasets match `patient_cov_ref`; aggregate parity with `covariate` and `covariate_continuous`; *Replace* rule; characterization unchanged |
+| 4b. Patient-level covariates | R9 (after step 4's gate); widened to 35 analyses (OD-46–OD-48) | W4b.1–W4b.6 done 2026-11-30 for 11 presets; **reopened 2026-11-30**, W4b.7–W4b.12 open: [step 4b execution sequence](#w4b-patient-level-covariates-step-4b). Rendering check in both modes; one E4 extract identical on SF, DB and RS; per-preset datasets match `patient_cov_ref`; aggregate parity with `covariate` and `covariate_continuous`; *Replace* rule; characterization unchanged |
 | 5. Release check | Project macro test; `tools/app_manifest.py --check`; wiki articles 03, 09, 16, 17, 18, 23, 24, 28 and Release Notes 1.2.0, pushed with the owner's approval | Gate below |
 
 Steps 1–3 are done; what was run and found is in [records](records.md#w1w3-foundation-cohort-build-and-setup-steps-13).
@@ -280,8 +280,12 @@ Then D1 copies the solution on the head of `solution-revision-v1-2`.
 
 ## W4b Patient-level covariates (step 4b)
 
-**Step 4b status (2026-11-30): repo part done (`cb94a16`, `1b70539`, `b15b6ff`); DSS part done on
-SOL and TMP, both on `b15b6ff`; R9's gate passed in stages 4 and 5. Step 4b is done.** Open: the
+**Step 4b status (2026-11-30): reopened.** W4b.1–W4b.6 built and verified R9 for the 11 presets:
+repo part `cb94a16`, `1b70539`, `b15b6ff`; DSS part on SOL and TMP, both on `b15b6ff`. The owner then
+widened the set to 35 analyses, chosen per batch for the extract, with one dataset per domain
+([OD-46](decisions.md#od-46-characterization-runs-featureextractions-defaults-plus-6)–[OD-48](decisions.md#od-48-one-output-dataset-per-domain-each-built-by-its-own-recipe),
+[design](scope.md#r9-revised-35-analyses-chosen-per-batch-one-dataset-per-domain-2026-11-30)).
+W4b.7–W4b.12 do that; W5 waits for them. Open: the
 52 TMP tables left on Databricks, and sharing the extract to Part 3 (below).
 
 Each stage ends at a gate. The next stage starts only after the gate passes and the owner approves
@@ -386,10 +390,89 @@ Gate: identical to Snowflake, compared only through aggregates computed in each 
 **Write-up.** Results in this plan, the step table row, the registry pin. Commit and push with
 the owner's approval.
 
+### W4b.7 Render and measure the 35 analyses (repo only)
+
+- `tools/render_feature_extraction.py`: the 35 analyses of OD-46 in `PRESETS`, with the
+  short-term window already in `WINDOWS`. Aggregated mode: one construction, as today. Person mode:
+  one construction per domain of OD-48, under `person/<domain>/`; `MANIFEST.json` records each
+  domain's analyses and scratch tables, and `--check` covers all of them.
+- Also try one person-mode file per analysis, to see whether a domain file can be cut to the chosen
+  analyses: shared statements (the `concept_ancestor` groups of 210/212, 410/412/413) and statement
+  counts decide. The result goes to W4b.8.
+- Checks: covariate ids equal in both modes; the 11 current analyses keep their ids; every person
+  file reads only OMOP tables now mandatory (the 9 of today plus the four of OD-46) and its domain's
+  scratch tables.
+- Measure on SOL 1K with read-only runs of the rendered SQL (session temporary tables only, no
+  project change): statements, rows and seconds per domain, aggregated and person mode, cohorts 1–3
+  and the population. This replaces the estimates in [Covariate presets](scope.md#covariate-presets).
+
+Gate G4b.7: `--check` passes; the tests pass; the 11 analyses' ids are unchanged; the measurement is
+recorded. Commit with the owner's approval.
+
+### W4b.8 Owner decisions
+
+From W4b.7's figures: Q6 (the Part 3 mapping), one person file per
+domain or per analysis, whether `patient_cov_ref` and `patient_cov_log` are written by the nine
+recipes or by a tenth after them, whether the dashboard shows any new analysis. Each answer becomes an
+OD entry.
+
+Gate G4b.8: no open item blocks W4b.9.
+
+### W4b.9 Engine and Setup (repo only)
+
+- `solution/variables.py`: the four tables in `MANDATORY_TABLES`; the schema check and the recipes'
+  inputs follow.
+- Characterization: the 35 analyses; the batch status *Analyses changed since characterized*;
+  dashboard queries checked against the new domains.
+- Extract: `solution/characterization/extraction.py` keyed by domain (`PRESETS` gains the domain, the
+  nine datasets replace the eleven); the library function takes the domain; nine recipes
+  `extract_patient_covariates_<domain>` in `dss/recipes/`; per cohort and analysis delete and insert;
+  the selection read from `extraction_submission`; Databricks scratch prefix with the domain; the
+  log's new columns; the batch cleared by the scenario after all nine succeed.
+- Setup: a section "Choose Patient Covariates" with nine native `MULTISELECT` tiles, one per domain,
+  saving `extraction_analyses_<domain>` with the defaults of OD-49 (`HEADINGS`, `OWN_SECTIONS` in
+  `tools/app_manifest.py`); the nine keys in `LOCAL_KEYS`. The "Extraction batch" tile copies the
+  selections into `extraction_submission` on "Save batch" and shows status per analysis; *Replace*
+  per cohort and analysis. Tiles regenerated with `tools/app_manifest.py`.
+- Tests: the selection rules, a run of one domain with part of its analyses, *Replace* per analysis,
+  a tile changed after "Save batch" does not change the run, the inlined tiles.
+
+Gate G4b.9: offline tests pass; `app_manifest.py --check` against a fetched manifest shows only the
+intended changes. Commit with the owner's approval.
+
+### W4b.10 SOL (Snowflake)
+
+- Named for approval first: the four tables imported from `PREP_RWD_SF_1K`; the eleven
+  `patient_cov_*` datasets of W4b.4 and the recipe `extract_patient_covariates` deleted (their data
+  goes); the nine domain datasets and recipes created in zone "Patient Covariates"; the scenario
+  "Extract Patient Covariates" changed to build the nine in one step. Library resync, Setup applied,
+  `--check`.
+- Characterize every cohort and the population again; the owner saves cohorts 1–3 with the Part 3
+  set and runs the extract, then adds one analysis to cohort 1 without *Replace*.
+
+Gate G4b.10, read with `dku`: the W4b.4 checks per domain dataset and analysis (binary rows per
+covariate equal `covariate.sum_value`; continuous means equal `covariate_continuous`); an independent
+SQL check of one procedure covariate (502) and one risk score (903) against the OMOP tables; the 11
+original analyses give the same figures as in W4b.4; *Replace* per analysis; the nine recipes ran in
+parallel (job log); timing per domain recorded.
+
+### W4b.11 TMP: Redshift, then Databricks
+
+As W4b.5, on the nine datasets: Redshift, then Databricks with no `rwdtmp_` table left, then back.
+The eleven old datasets deleted with the owner's approval.
+
+Gate G4b.11: aggregates equal across SF, RS and DB per domain and analysis.
+
+### W4b.12 Write-up
+
+Records, the step table row, `scope.md`'s "as built", the registry pin; the cost section of
+[Covariate presets](scope.md#covariate-presets) replaced by the measurement. Commit and push with the
+owner's approval.
+
 ### W4b for the owner
 
-- Sharing the 11 datasets and `patient_cov_ref` to Part 3: not in the gate, and `DEMO_SF_RWE` keeps
-  its 5 tables in 1.2. Proposed for step 5 or D1.
+- Sharing the nine domain datasets and `patient_cov_ref` to Part 3: not in the gate, and
+  `DEMO_SF_RWE` keeps its 5 tables in 1.2 unless Q4 decides otherwise. Proposed for step 5 or D1.
 
 ## W5 Release check (step 5)
 
@@ -440,8 +523,10 @@ Cited by the migration plan as the gate of E5 (`G-E5`).
 - Setup has no custom-mapping, metadata-CSV or dashboard section, and has a "Characterize Cohorts"
   section whose batch tile includes new cohorts by default and redoes a characterized one only
   with *Replace*;
+- characterization runs the 35 analyses of OD-46 for every characterized cohort and the population;
 - Setup has a "Patient Covariates" part whose "Extract Patient Covariates" section extracts the
-  batch's cohorts into the per-preset datasets and `patient_cov_ref` (R9).
+  batch's cohorts, for the analyses chosen, into the nine domain datasets and `patient_cov_ref`, built
+  in parallel (R9, OD-47, OD-48).
 
 ## Open questions
 
@@ -457,4 +542,10 @@ Cited by the migration plan as the gate of E5 (`G-E5`).
 - [ ] **Q4.** When `DEMO_SF_RWE` moves from the 5 hand-built tables to the `patient_cov_` datasets, and with which
   presets for its propensity models (LEGEND used thousands of characteristics; today's 11 presets
   are a review set). Proposed after D2, against its Cox baseline; the 30-day visits have no preset
-  among the 11 ([analysis](scope.md#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30))
+  among the 11; 925 closes that gap in the 35 ([analysis](scope.md#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30))
+- [x] **Q5.** Which analyses an extract ticks by default: the Part 3 set, as the domain tiles' defaults
+  ([OD-49](decisions.md#od-49-default-selection-the-part-3-set))
+- [ ] **Q6.** How `DEMO_SF_RWE` maps the domain datasets: hierarchy level and concept class in
+  `patient_cov_ref` or `concept` and `concept_ancestor` kept; one pivot per domain or per analysis;
+  which new analyses enter its propensity model ([R9 revised](scope.md#r9-revised-35-analyses-chosen-per-batch-one-dataset-per-domain-2026-11-30)).
+  To discuss in W4b.8

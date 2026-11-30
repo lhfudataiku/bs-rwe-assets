@@ -15,6 +15,7 @@ the [record](records.md) they link to.
 | --- | --- |
 | OD-01–OD-16, OD-32–OD-42, OD-45 | R3 characterization and dashboard |
 | OD-17–OD-25, OD-44 | R9 patient-level covariates |
+| OD-46–OD-49 | R3, R9 presets widened to FeatureExtraction's defaults |
 | OD-26, OD-27 | R7 project variables |
 | OD-28–OD-30 | R1, R2 registration and Setup |
 | OD-31 | R1, R3 FeatureExtraction SQL |
@@ -83,7 +84,7 @@ Closed in the plan's open questions:
 
 ### OD-06 Presets and windows
 
-*2026-11-24 · R3 · from [plan](scope.md#r3-as-decided-owner-2026-11-24), decision 6*
+*2026-11-24 · R3 · from [plan](scope.md#r3-as-decided-owner-2026-11-24), decision 6* · revised by [OD-46](decisions.md#od-46-characterization-runs-featureextractions-defaults-plus-6)
 
 **Presets and windows:**
 - DemographicsGender, DemographicsRace, DemographicsAge, DemographicsAgeGroup,
@@ -108,6 +109,8 @@ Revised (owner, 2026-11-25), from the plan's R3 figure mapping:
 Closed in the plan's open questions:
 
 - [x] Presets and windows. Decided (owner, 2026-11-24): the proposal as written (R3 decision 6)
+
+Revised 2026-11-30 by [OD-46](decisions.md#od-46-characterization-runs-featureextractions-defaults-plus-6): the list above becomes FeatureExtraction's 29 defaults plus 2, 8, 9, 10, 923 and 925. Any time prior stays dropped.
 
 ### OD-07 Prevalence by quarter and incidence by county stay
 
@@ -281,6 +284,8 @@ The extract stays internal; the SYNPUF rules are unchanged.
 
 *2026-11-26 · R9 · from [plan](scope.md#r9-patient-level-covariates), decision 6*
 
+*Superseded 2026-11-30 by [OD-46](decisions.md#od-46-characterization-runs-featureextractions-defaults-plus-6) and [OD-47](decisions.md#od-47-the-extract-runs-the-analyses-chosen-for-its-batch).*
+
 **Presets: today's 11, fixed.** The extraction uses the 11 presets of R3 decision 6, as
 characterization does. Choosing presets, for characterization or extraction, is reserved for
 v2.0.
@@ -288,6 +293,8 @@ v2.0.
 ### OD-23 One output dataset per preset
 
 *2026-11-26 · R9 · from [plan](scope.md#r9-patient-level-covariates), decision 7*
+
+*Superseded 2026-11-30 by [OD-48](decisions.md#od-48-one-output-dataset-per-domain-each-built-by-its-own-recipe).*
 
 **One output dataset per preset.** An extract holds thousands of covariates, so each preset
 gets its own dataset, which analysts find by name. Characterization keeps its single
@@ -484,6 +491,51 @@ Closed in the plan's open questions:
 
 - [x] If dashboard filters do not reach statistics cards: charts or a summary table instead. They do not
   (spike, 2026-11-20): charts for the distributions, dataset-table tiles for the frequency tables (R3)
+
+## Presets widened (2026-11-30)
+
+### OD-46 Characterization runs FeatureExtraction's defaults plus 6
+
+*2026-11-30 · R3, R9 · owner* · revises [OD-06](decisions.md#od-06-presets-and-windows), supersedes [OD-22](decisions.md#od-22-presets-todays-11-fixed)
+
+**The analysis set is 35:** FeatureExtraction 3.14.0's 29 default analyses, the 5 non-default ones
+v1.2 already ran (2 age, 8 prior and 9 post observation time, 10 time in cohort, 923 visit concept
+count long term) and 925 (visit concept count, 30 days before index), which `DEMO_SF_RWE`'s
+propensity model needs. Characterization runs all 35 for every cohort and the population. Any time
+prior stays dropped (OD-06). Six of the 35 (710, 712, 714, 716, 806, 808) are empty on SYNPUF and
+stay in the set, so a site with those data gets them. Consequence: `procedure_occurrence`,
+`device_exposure`, `measurement` and `observation` become mandatory tables.
+[Scope](scope.md#covariate-presets).
+
+### OD-47 The extract runs the analyses chosen for its batch
+
+*2026-11-30 · R9 · owner* · supersedes [OD-22](decisions.md#od-22-presets-todays-11-fixed)
+
+**An extract runs the analyses chosen for its batch,** out of the 35 of OD-46; characterization
+always runs all of them. *Replace* applies per cohort and analysis.
+
+Revised (owner, 2026-11-30): **the analyses are chosen in Setup with one native tile per domain**,
+like "Select OMOP CDM standard tables to import": a multi-select of the domain's analyses that saves
+the local variable `extraction_analyses_<domain>` on change. Since those tiles save at once, "Save
+batch" copies the nine selections into `extraction_submission`; the recipes run from that copy, and
+the log records it per cohort. Defaults: [OD-49](decisions.md#od-49-default-selection-the-part-3-set).
+
+### OD-49 Default selection: the Part 3 set
+
+*2026-11-30 · R9 · owner* · closes Q5
+
+Each domain tile's default ticks give the Part 3 set: 1, 2, 9 (demographics), 210 (condition),
+410 (drug), 901 (risk score), 923 and 925 (visit). The procedure, device, measurement and observation
+tiles start empty.
+
+### OD-48 One output dataset per domain, each built by its own recipe
+
+*2026-11-30 · R9 · owner* · supersedes [OD-23](decisions.md#od-23-one-output-dataset-per-preset)
+
+**One output dataset per domain**, nine in all (demographics, condition, drug, procedure, device,
+measurement, observation, risk score, visit), each written by its own recipe. With 35 analyses, one
+dataset per analysis would fill the flow with mostly empty datasets; one per domain reads well in the
+flow, and DSS builds the nine recipes in parallel. Each row carries its `analysis_id`.
 
 ## Register candidates
 

@@ -39,7 +39,7 @@ supersede R2 and R3. This file stays the scope of 1.2 until the owner decides ot
 | [R6](#r6-databricks-temporary-tables) | Databricks temporary tables left behind | Review |
 | [R7](#r7-project-variables) | Project variables: one scope per purpose | Review |
 | [R8](#r8-code-environment) | Code environment: instance default | Review |
-| [R9](#r9-patient-level-covariates) | Patient-level covariates: `extract_patient_covariates`, on request, from the same 11 FeatureExtraction presets; one dataset per preset and an own reference, shareable to Part 3 (added 2026-11-26) | Owner |
+| [R9](#r9-patient-level-covariates) | Patient-level covariates: `extract_patient_covariates`, on request, from the same FeatureExtraction analyses as characterization; one dataset per domain and an own reference, shareable to Part 3 (added 2026-11-26; widened to 35 analyses, analyses chosen per batch, 2026-11-30) | Owner |
 
 The review read the live Setup manifest, all 16 scenarios, the library references, the project variables,
 the flow (64 recipes, 66 datasets, 30 insights) and this repo's `solution/` code on 2026-11-20. Nothing in
@@ -523,10 +523,20 @@ manuscript NIHMS1546136, Methods):
 3. [OD-19](decisions.md#od-19-one-row-per-cohort-entry) One row per cohort entry.
 4. [OD-20](decisions.md#od-20-no-minimum-cell-count-for-the-extract) No minimum cell count for the extract.
 5. [OD-21](decisions.md#od-21-geolocation-is-not-a-preset) Geolocation is not a preset.
-6. [OD-22](decisions.md#od-22-presets-todays-11-fixed) Presets: today's 11, fixed.
-7. [OD-23](decisions.md#od-23-one-output-dataset-per-preset) One output dataset per preset.
+6. [OD-22](decisions.md#od-22-presets-todays-11-fixed) Presets: today's 11, fixed. *Superseded by OD-46, OD-47.*
+7. [OD-23](decisions.md#od-23-one-output-dataset-per-preset) One output dataset per preset. *Superseded by OD-48.*
 8. [OD-24](decisions.md#od-24-its-own-reference-dataset) Its own reference dataset.
 9. [OD-25](decisions.md#od-25-setup-its-own-part) Setup: its own part.
+
+**Revised (owner, 2026-11-30).**
+
+10. [OD-46](decisions.md#od-46-characterization-runs-featureextractions-defaults-plus-6) 35 analyses: FeatureExtraction's 29 defaults plus 2, 8, 9, 10, 923 and 925; characterization runs all of them.
+11. [OD-47](decisions.md#od-47-the-extract-runs-the-analyses-chosen-for-its-batch) The extract runs the analyses chosen for its batch.
+12. [OD-48](decisions.md#od-48-one-output-dataset-per-domain-each-built-by-its-own-recipe) One output dataset per domain, each built by its own recipe.
+
+The design below is R9 as built in W4b.1–W4b.6 (11 presets, one dataset each). What changes is in
+[R9 revised](#r9-revised-35-analyses-chosen-per-batch-one-dataset-per-domain-2026-11-30); work and
+gates in [W4b.7–W4b.12](workplan.md#w4b-patient-level-covariates-step-4b).
 
 **Design.**
 
@@ -607,9 +617,95 @@ manuscript NIHMS1546136, Methods):
 - An extracted cohort is redone only with *Replace*; a run with nothing ticked extracts nothing.
 - Characterization's outputs and `covariate_ref` are unchanged by an extraction.
 
+### R9 revised: 35 analyses, chosen per batch, one dataset per domain (2026-11-30)
+
+Proposed design for OD-46–OD-49; W4b.7 measures it and W4b.8 settles what is still open (Q6).
+
+- **Analyses.** The 35 of OD-46, listed by domain in [Covariate presets](#covariate-presets).
+  `tools/render_feature_extraction.py` renders them:
+  - aggregated mode, for characterization: one construction for all 35, as today;
+  - person mode, for the extract: **one construction per domain**, so each domain's recipe runs only
+    its own analyses. Whether a domain file can be cut further to the analyses chosen (one file per
+    analysis, joined by the engine) is measured in W4b.7; the domain file is the fallback, with the
+    unchosen analyses' rows simply not written.
+  - Covariate ids of the 11 current analyses stay the same, so `covariate_ref` and existing extracts
+    keep their meaning.
+- **Mandatory tables.** `procedure_occurrence`, `device_exposure`, `measurement` and `observation`
+  join `MANDATORY_TABLES` (`solution/variables.py`) and the recipes' inputs. Every prep project
+  passes the v1.1 check on all four (`.index/schema_compliance.tsv`, 2026-11-30).
+- **Characterization.** Unchanged in shape (`covariate`, `covariate_continuous`, `covariate_ref`,
+  `analysis_ref`, `covariate_balance`, `covariate_censored`). Every cohort and the population need
+  characterizing again; the "Characterization batch" tile offers them with a new status, *Analyses
+  changed since characterized*. The dashboard's charts and filters are checked against the new
+  domains; whether page 1 shows any of the new analyses is the owner's call in W4b.8.
+- **Outputs: one dataset per domain** (OD-48), zone "Patient Covariates", managed on the main
+  connection, each written by its own recipe:
+
+  | Dataset | Analyses |
+  | --- | --- |
+  | `patient_cov_demographics` | 1–10 |
+  | `patient_cov_condition` | 210, 212 |
+  | `patient_cov_drug` | 410, 412, 413 |
+  | `patient_cov_procedure` | 502, 504 |
+  | `patient_cov_device` | 602, 604 |
+  | `patient_cov_measurement` | 702, 704, 710, 712, 714, 716 |
+  | `patient_cov_observation` | 802, 804, 806, 808 |
+  | `patient_cov_risk_score` | 901–904 |
+  | `patient_cov_visit` | 923, 925 |
+
+  Columns: `cohort_definition_id`, `subject_id`, `cohort_start_date`, `analysis_id`, `covariate_id`,
+  `covariate_value`. A domain can mix binary and continuous analyses (demographics does);
+  `patient_cov_ref.is_binary` says which. `patient_cov_ref` keeps its columns, its
+  `dataset` now names the domain dataset.
+- **Recipes and parallel builds.** Nine recipes `extract_patient_covariates_<domain>` share one
+  library function with the domain as parameter. Each reads the saved batch, builds its own scratch
+  cohort table (`row_id`), runs its domain's construction, deletes and inserts per cohort and chosen
+  analysis, and adds its new ids to `patient_cov_ref`. The scenario builds the nine datasets in one
+  step, so DSS runs them in parallel, then clears the batch only when all nine succeeded. Consequences
+  to settle in W4b.9:
+  - `patient_cov_ref` and `patient_cov_log` get nine writers. Either each recipe writes its own rows
+    of one shared table (concurrent inserts, no deletes), or the ref is rebuilt by a tenth recipe
+    after the nine. The second keeps one writer per dataset, as DSS expects.
+  - Databricks scratch tables need the domain in their prefix (`rwdtmp_<key>__pc_<domain>_`).
+  - The log gains `domain` and `analysis_ids` columns; its per-preset row counts become one `rows`
+    column per domain row.
+- **Selection** (OD-47, OD-49). A Setup section **Choose Patient Covariates**, before "Extract Patient
+  Covariates", holds nine native tiles, one per domain in the order of the table above, built like
+  "Select OMOP CDM standard tables to import": a `PROJECT_VARIABLES_EDIT` tile with one `MULTISELECT`
+  of the domain's analyses (labels such as "Drug groups, 30 days before index (412)"), saved on change
+  to the local variable `extraction_analyses_<domain>`. No custom HTML or JS, so no inlined library
+  code. Defaults (OD-49): 1, 2, 9; 210; 410; 901; 923, 925; procedure, device, measurement and
+  observation start empty. The section text says that 710, 712, 714, 716, 806 and 808 return nothing
+  on SYNPUF, and that characterization always runs all 35.
+  - "Save batch" copies the nine selections into `extraction_submission`, so a tile changed between
+    saving and running does not change the run; the recipes read that copy, and `patient_cov_log`
+    records it per cohort.
+  - The "Extraction batch" tile reads the selections when it saves: an analysis already extracted for
+    a ticked cohort is redone only with *Replace*; adding an analysis to an extracted cohort needs no
+    *Replace*. A domain with nothing selected writes nothing.
+  - The nine keys join `LOCAL_KEYS` in `solution/variables.py`, so `tools/app_manifest.py --check`
+    and the tests cover them.
+- **Retiring the 11 datasets.** The `patient_cov_*` datasets of W4b.4 and W4b.5 on SOL and TMP are
+  replaced by the nine. Deleting them drops their data; each is named for the owner's approval in
+  W4b.10 and W4b.11.
+- **Part 3 mapping (Q6).** What `DEMO_SF_RWE` would read instead of its 5 tables:
+
+  | `DEMO_SF_RWE` input | From | Analyses |
+  | --- | --- | --- |
+  | `person_location_joined` | `patient_cov_demographics` | 1 gender, 2 age, 9 post observation (censoring) |
+  | `condition_group_occurrence` | `patient_cov_condition` | 210 (Part 3 keeps the level-3 and 1% filters) |
+  | `drug_class_exposure` | `patient_cov_drug` | 410 (ATC 3rd level, 1%) |
+  | `charlson_score_occurrence` | `patient_cov_risk_score` | 901 (Romano; scores change) |
+  | `visit_occurrence_labeled` | `patient_cov_visit` | **925** for the propensity model's 30 days, 923 for the 365-day table: the 30-day gap closes |
+
+  Still open for Q6: whether Part 3 keeps `concept` and `concept_ancestor` for its level filters or
+  `patient_cov_ref` gains the hierarchy level and concept class; one pivot recipe per domain, or one
+  per analysis; and whether the newly available analyses (212, 412, 413, 502/504, 902–904) enter the
+  propensity model. When `DEMO_SF_RWE` moves stays Q4.
+
 ### Part 2/3 boundary and replacing the 5 tables (analysis, 2026-11-30)
 
-Input to the team discussion in the open questions; nothing here is decided. Read from
+Input to the team discussion in the open questions; nothing here is decided. Written for the 11 presets; the 30-day gap and the dataset names are updated in [R9 revised](#r9-revised-35-analyses-chosen-per-batch-one-dataset-per-domain-2026-11-30). Read from
 `DEMO_SF_RWE`'s live flow (48 recipes, the propensity model's columns), the R9 design and the v2.0
 [option C](../proposal-v2-cohort-workbench.md#study-extraction-option-c). No change to the repo or DSS.
 
@@ -673,27 +769,33 @@ until v2.0's preset selection.
 
 **Covariate presets: what v1.2 runs, and what FeatureExtraction's defaults would cost** (2026-11-30)
 
-v1.2 characterizes cohorts and extracts patient-level covariates with 11 of FeatureExtraction
-3.14.0's 118 prespecified analyses, a fixed set ([R3 decision 6, R9 decision 6](#r9-patient-level-covariates)).
-Choosing presets is reserved for v2.0. Windows: long term is the 365 days before index, medium 180,
-short 30. Analyses FeatureExtraction switches on by default are marked **(default)**.
+**Revised the same day (OD-46):** 1.2 runs 35 of FeatureExtraction 3.14.0's 118 prespecified
+analyses: its 29 defaults, the 5 non-default ones W4 chose for the v1.1 dashboard figures (2, 8, 9,
+10, 923) and 925 for `DEMO_SF_RWE`'s 30-day visits. Characterization runs all 35; an extract runs the
+ones chosen for its batch (OD-47). W4b.1–W4b.6 built and verified the first 11 (marked *built*); the
+other 24 are W4b.7–W4b.12's work. Windows: long term is the 365 days before index, medium 180, short
+30. Analyses FeatureExtraction switches on by default are marked **(default)**; *empty* means no rows
+on SYNPUF: no measurement has `range_low`, `range_high` and `value_as_number` together, and no
+measurement or observation has a `value_as_concept_id` other than 0. Counted on `PREP_RWD_SF_1K`
+(2,858 measurements, 13,481 observations) and `DEMO_SF_PREP_OMOP_2M3` (74,128,429 and 37,531,051),
+2026-11-30; `PREP_RWD_S3_100K` is on S3 and was not counted.
 
-| Domain | In v1.2 | Not in v1.2 |
+| Domain (extract dataset) | In v1.2 | Not in v1.2 |
 | --- | --- | --- |
-| Demographics | 1 gender **(default)**, 2 age, 3 age group **(default)**, 4 race **(default)**, 8 prior observation, 9 post observation, 10 time in cohort | 5 ethnicity, 6 index year, 7 index month **(default)**; 11 index year-month, 12 care site |
-| Condition occurrence | — | 101–104 by window; 105–108 primary inpatient diagnosis by window |
-| Condition era | — | 201–204 by window, 205 overlapping, 206–208 era start by window |
-| Condition group era | 210 long term **(default)** | 212 short term **(default)**; 209 any time prior, 211 medium, 213 overlapping, 214–216 era start by window |
-| Drug exposure | — | 301–304 by window |
-| Drug era | — | 401–404 by window, 405 overlapping, 406–408 era start by window |
-| Drug group era | 410 long term **(default)** | 412 short term, 413 overlapping the index day **(default)**; 409 any time prior, 411 medium, 414–416 era start by window |
-| Procedure | — | 502 long, 504 short **(default)**; 501, 503 |
-| Device | — | 602 long, 604 short **(default)**; 601, 603 |
-| Measurement | — | 702, 704; 710, 712 range groups; 714, 716 value as concept **(default)**; 701, 703, 705–709, 711, 713, 715 |
-| Observation | — | 802, 804; 806, 808 value as concept **(default)**; 801, 803, 805, 807, 809–812 |
-| Risk scores | 901 Charlson **(default)** | 902 DCSI, 903 CHADS2, 904 CHA2DS2-VASc **(default)**; 926 HFRS |
-| Distinct counts | — | 905–919 conditions, ingredients, procedures, measurements, observations by window |
-| Visits | 923 visit concept count, long term | 920–922 visit counts; 924 medium, 925 short term visit concept counts |
+| Demographics (`patient_cov_demographics`) | 1 gender **(default)** *built*, 2 age *built*, 3 age group **(default)** *built*, 4 race **(default)** *built*, 5 ethnicity **(default)**, 6 index year **(default)**, 7 index month **(default)**, 8 prior observation *built*, 9 post observation *built*, 10 time in cohort *built* | 11 index year-month, 12 care site |
+| Condition occurrence, era | — | 101–108, 201–208 |
+| Condition group era (`patient_cov_condition`) | 210 long term **(default)** *built*, 212 short term **(default)** | 209 any time prior, 211 medium, 213 overlapping, 214–216 era start by window |
+| Drug exposure, era | — | 301–304, 401–408 |
+| Drug group era (`patient_cov_drug`) | 410 long term **(default)** *built*, 412 short term **(default)**, 413 overlapping the index day **(default)** | 409 any time prior, 411 medium, 414–416 era start by window |
+| Procedure (`patient_cov_procedure`) | 502 long, 504 short **(default)** | 501, 503 |
+| Device (`patient_cov_device`) | 602 long, 604 short **(default)** | 601, 603 |
+| Measurement (`patient_cov_measurement`) | 702, 704 **(default)**; 710, 712 range groups, 714, 716 value as concept **(default)**, *empty* | 701, 703, 705–709, 711, 713, 715 |
+| Observation (`patient_cov_observation`) | 802, 804 **(default)**; 806, 808 value as concept **(default)**, *empty* | 801, 803, 805, 807, 809–812 |
+| Risk scores (`patient_cov_risk_score`) | 901 Charlson **(default)** *built*, 902 DCSI, 903 CHADS2, 904 CHA2DS2-VASc **(default)** | 926 HFRS |
+| Distinct counts | — | 905–919 |
+| Visits (`patient_cov_visit`) | 923 long term *built*, 925 short term | 920–922 visit counts; 924 medium |
+
+The rest of this section is the measurement that led to OD-46, written for the 11 presets.
 
 Six of the 11 are defaults; the other five (2, 8, 9, 10, 923) cover what the v1.1 dashboard showed.
 The "any time prior" analyses were dropped on purpose (owner, 2026-11-25): the population has one
