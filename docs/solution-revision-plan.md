@@ -726,7 +726,11 @@ manuscript NIHMS1546136, Methods):
 - An extracted cohort is redone only with *Replace*; a run with nothing ticked extracts nothing.
 - Characterization's outputs and `covariate_ref` are unchanged by an extraction.
 
-### Step 4b execution sequence (draft, 2026-11-27)
+### Step 4b execution sequence (2026-11-27, done 2026-11-30)
+
+**Step 4b status (2026-11-30): repo part done (`cb94a16`, `1b70539`, `b15b6ff`); DSS part done on
+SOL and TMP, both on `b15b6ff`; R9's gate passed in stages 4 and 5. Step 4b is done.** Open: the
+52 TMP tables left on Databricks, and sharing the extract to Part 3 (below).
 
 Each stage ends at a gate. The next stage starts only after the gate passes and the owner approves
 it. Every DSS change names its project and objects first; every commit and push is approved
@@ -942,8 +946,6 @@ separately. Tools as in step 4: the repo and `dku`; Setup and tile checks in the
 **For the owner, before the stage that needs it.**
 - Sharing the 11 datasets and `patient_cov_ref` to Part 3: not in the gate, and `DEMO_SF_RWE` keeps
   its 5 tables in 1.2. Proposed for step 5 or D1.
-- The shared tile template (stage 3) changes the characterization tile that passed part 8.
-  Proposed in stage 3, with tests that it behaves as before; or deferred.
 
 ## Accepted as is
 
@@ -1089,7 +1091,7 @@ tiles for the frequency tables. Open question 4 is closed.
 | 2. Cohort build | R5, R6 | Offline tests (statement splitter on every script in `cohort_scripts/`, literal escaping); E4 rerun; a forced failure on Databricks leaves no `rwdtmp_` table |
 | 3. Setup | R1, R2; regenerate tiles with `tools/app_manifest.py` | Two submissions in a row; a reused id is refused without **Replace** and accepted with it; "Built cohorts" lists both batches |
 | 4. Characterization and dashboard | R3 as decided | Same results on SF, DB and RS for the E4 cohorts; independent SQL checks of a binary, a continuous and a concept covariate; standardized differences (precomputed against the population, on request between two cohorts) equal a hand calculation; a batch computes only its own cohorts; all cohorts selectable by filter; the 9 `DEMO_SF_RWE` inputs unchanged. See the [step 4 work session](#step-4-work-session-draft-2026-11-24) |
-| 4b. Patient-level covariates | R9 (after step 4's gate) | Rendering check in both modes; one E4 extract identical on SF, DB and RS; per-preset datasets match `patient_cov_ref`; aggregate parity with `covariate` and `covariate_continuous`; *Replace* rule; characterization unchanged |
+| 4b. Patient-level covariates | R9 (after step 4's gate) | Done 2026-11-30: [step 4b execution sequence](#step-4b-execution-sequence-2026-11-27-done-2026-11-30). Rendering check in both modes; one E4 extract identical on SF, DB and RS; per-preset datasets match `patient_cov_ref`; aggregate parity with `covariate` and `covariate_continuous`; *Replace* rule; characterization unchanged |
 | 5. Release check | Project macro test; `tools/app_manifest.py --check`; wiki articles 03, 09, 16, 17, 18, 23, 24, 28 and Release Notes 1.2.0, pushed with the owner's approval | Gate below |
 
 **Step 1 status (2026-11-23): repo part done (`d0a11e9`, fix `e41c6d3`); DSS part done; E4 passed on SF, DB and RS. Step 1 is done.**
