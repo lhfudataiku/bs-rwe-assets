@@ -127,9 +127,7 @@ conflicting cohorts. A Python recipe materialises `cohort_submission` into a dat
 uploaded `cohort_metadata` and its copy. Every literal written into SQL goes through one dialect-aware
 helper (`''` on Snowflake and Redshift, `\'` on Databricks), with unit tests on names containing quotes.
 
-**Open question.** Keep the CSV as a hidden bulk-import path feeding the same validation, or drop it.
-Recommendation: drop it; the 45-cohort demo library can be registered once by a helper script in
-`tools/`.
+**Metadata CSV.** Dropped: [OD-28](decisions.md#od-28-metadata-csv-dropped).
 
 ## R3. Dashboard for all cohorts (ticket 3)
 
@@ -181,87 +179,22 @@ force-rebuilding about 20 datasets.
 
 **Decisions (owner, 2026-11-24).**
 
-1. **Reference group: the population.** The cohort is compared with the whole population, not with
-   "everyone else". The population is characterized once per import and shared by every cohort.
-   There is no per-cohort copy of the population.
-2. **Format and definitions: FeatureExtraction's.** The results are written as FeatureExtraction's
-   aggregated output:
-   - binary covariates: cohort, covariate, sum and average;
-   - continuous covariates: cohort, covariate, count, minimum, maximum, average, standard
-     deviation, median and the 10th, 25th, 75th and 90th percentiles;
-   - `covariate_ref` and `analysis_ref`, with covariate ids as FeatureExtraction defines them.
-3. **Standardized differences are added.** Each cohort is compared with the population:
-   - binary: `(p1 − p2) / sqrt((p1(1−p1) + p2(1−p2)) / 2)`;
-   - continuous: `(m1 − m2) / sqrt((s1² + s2²) / 2)`.
-4. **Covariates: FeatureExtraction presets only.** No hand-built covariates and no after-index views
-   on the dashboard.
-5. **The population** is every person with at least 365 days of observation. Their index date is one
-   year after the start of their first observation period, and the end is the end of that period,
-   so every long-term window is a full year.
-6. **Presets and windows:**
-   - DemographicsGender, DemographicsRace, DemographicsAge, DemographicsAgeGroup,
-     DemographicsTimeInCohort, DemographicsPriorObservationTime and
-     DemographicsPostObservationTime;
-   - CharlsonIndex;
-   - ConditionGroupEra and DrugGroupEra, in the long-term window (365 days before index). Any time
-     prior was dropped (owner, 2026-11-25): the population has exactly one year of history, so for
-     it any time prior equals long-term (identical counts on SOL), and a cohort with years of history
-     looks inflated against it;
-   - VisitConceptCount in the long-term window only (owner, 2026-11-25): FeatureExtraction has no
-     any-time-prior visit preset.
-7. **Prevalence by quarter and incidence by county stay** as cohort-level views. They are not
-   covariates, and the v2.0 proposal keeps them too.
-8. **Standardized differences between two cohorts are added**, as well as against the population.
-9. **What is precomputed, and what is computed on request** (owner, 2026-11-24). Results that every
-   comparison reuses are precomputed, incrementally. A comparison between two chosen cohorts is
-   computed on request. The earlier draft precomputed every pair, which grows with the square of
-   the number of cohorts.
-10. **A requested comparison is computed by the webapp backend and cached** (owner, 2026-11-24;
-    revised 2026-11-25), in `covariate_balance` next to the precomputed rows against the population.
-    The table keeps every pair computed so far. A pair already in the cache is not computed again.
-    - Revised 2026-11-25: no "Compare cohorts" scenario. The pair's arithmetic runs in the database in
-      about a second, while a scenario adds about a minute of DSS job overhead. The backend runs
-      `pair_balance_sql` itself.
-    - Accepted in exchange: the flow shows no recipe for the cached pairs, and the backend writes
-      with its own identity, so it checks the viewer's project rights first and records who asked in
-      `comparison_requests`.
-    - The precomputed rows against the population stay (decision 9): they cost seconds and a few MB
-      per batch, and page 1 then reads a table with no wait.
-11. **Project Setup has no dashboard section** (owner, 2026-11-24; R3 as first proposed). Neither
-    the dashboard nor the comparison is driven from Setup.
-12. **A code webapp requests comparisons** (owner, 2026-11-24). It selects the cohorts, has the pair
-    computed (decision 10), and is inserted into the dashboard as a webapp tile.
-13. **Cohort B defaults to the population** (owner, 2026-11-24). That pair is precomputed, so the
-    default never computes anything.
-14. **Characterization has its own Setup section** (owner, 2026-11-25), "Characterize Cohorts",
-    after "Build Cohorts", with its own button.
-    - "Build cohorts" no longer characterizes. Building stays one cohort at a time; characterizing
-      is one set-based run over many cohorts.
-    - Its tile reuses the "Register cohorts" pattern (owner, 2026-11-25): a table of built
-      cohorts with their status, an *In batch* tick to include a cohort and a *Replace* tick to
-      redo one, checked and saved as a batch, then run by the section's button.
-    - Cohorts not yet characterized are ticked *In batch* by default, so one click still
-      characterizes everything new, across several build batches.
-15. **A characterized cohort is never recomputed without an explicit request** (owner,
-    2026-11-25). As with registering an existing id, a characterized cohort ticked *In batch* is
-    refused unless *Replace* is ticked too. Rebuilding a cohort or re-importing the data marks its
-    characterization out of date in the tile but leaves it as it is.
-16. **Minimum cell count of 5** (owner, 2026-11-25). No binary covariate held by 1 to 4 people is
-    stored or shown. It is a privacy rule, as in OHDSI's tools, not a way to save space.
-    - On SOL (1K) about half the group covariates were held by fewer than 5 people. At 2.3M almost
-      none are: the 8,251 condition concepts in `condition_era` give about 9,800 condition groups
-      and about 2,400 drug groups (FeatureExtraction's filter applied to the 1K ratios), and only 126
-      concepts are held by fewer than 5 people. Expect about 12,000 rows per cohort and per table
-      there, about 600,000 at 50 cohorts: a few tens of MB.
-    - Readability is the dashboard's job (part 6): rank by absolute standardized difference, show
-      the top covariates, filter by prevalence. The run time at 2.3M, not storage, is the open risk,
-      measured in stage 5 before any trimming is considered.
-    - "Characterize cohorts" computes each cohort's balance against the population from the full
-      aggregates, then deletes the stored binary rows under 5. A balance row is kept only when each
-      side has 0 or at least 5 people.
-    - A pair requested later reads the censored rows, so a covariate under 5 on one side counts as 0
-      there: the difference is approximate by at most 4 people's worth of prevalence on that side.
-    - Continuous covariates (11 per cohort) are kept whole.
+1. [OD-01](decisions.md#od-01-reference-group-the-population) Reference group: the population.
+2. [OD-02](decisions.md#od-02-format-and-definitions-featureextractions) Format and definitions: FeatureExtraction's.
+3. [OD-03](decisions.md#od-03-standardized-differences-against-the-population) Standardized differences against the population.
+4. [OD-04](decisions.md#od-04-covariates-featureextraction-presets-only) Covariates: FeatureExtraction presets only.
+5. [OD-05](decisions.md#od-05-the-population) The population.
+6. [OD-06](decisions.md#od-06-presets-and-windows) Presets and windows.
+7. [OD-07](decisions.md#od-07-prevalence-by-quarter-and-incidence-by-county-stay) Prevalence by quarter and incidence by county stay.
+8. [OD-08](decisions.md#od-08-standardized-differences-between-two-cohorts) Standardized differences between two cohorts.
+9. [OD-09](decisions.md#od-09-what-is-precomputed-and-what-is-computed-on-request) What is precomputed and what is computed on request.
+10. [OD-10](decisions.md#od-10-a-requested-comparison-is-computed-by-the-webapp-backend-and-cached) A requested comparison is computed by the webapp backend and cached.
+11. [OD-11](decisions.md#od-11-project-setup-has-no-dashboard-section) Project Setup has no dashboard section.
+12. [OD-12](decisions.md#od-12-a-code-webapp-requests-comparisons) A code webapp requests comparisons.
+13. [OD-13](decisions.md#od-13-cohort-b-defaults-to-the-population) Cohort B defaults to the population.
+14. [OD-14](decisions.md#od-14-characterization-has-its-own-setup-section) Characterization has its own Setup section.
+15. [OD-15](decisions.md#od-15-a-characterized-cohort-is-never-recomputed-without-an-explicit-request) A characterized cohort is never recomputed without an explicit request.
+16. [OD-16](decisions.md#od-16-minimum-cell-count-of-5) Minimum cell count of 5.
 
 **Design.**
 
@@ -269,7 +202,7 @@ force-rebuilding about 20 datasets.
   offline, once per dialect, and checked into the repo like `cohort_scripts/`.
   - The table names stay as one fixed token, `@cdm_database_schema.<table>`, resolved to the project's
     datasets. The R1 naming setting does not apply: it describes only the uploaded cohort scripts
-    (owner, 2026-11-25).
+    ([OD-31](decisions.md#od-31-featureextraction-keeps-the-cdm_database_schema-token)).
   - They run with the R5 build machinery: statement splitter, Databricks scratch tables, one
     session with its commit.
   - No SQL renderer runs inside DSS; the renderer port stays in v2.0 (its M3).
@@ -395,16 +328,8 @@ Part 1 pins a release, and part 2 checks these findings again against it. Nothin
 **New, with no figure today.** Each covariate gets its standardized difference against the
 population (decision 3) and, on request, against another cohort (decision 8).
 
-**Decided (owner, 2026-11-25).**
-
-- **Visits: long-term window only.** Decision 6 named VisitConceptCount "in the long-term window and
-  any time prior", but FeatureExtraction has no any-time-prior visit preset (the visit presets are
-  VisitCount and VisitConceptCount in the long, medium and short-term windows, 920–925). Only
-  VisitConceptCountLongTerm (923) is used, which matches the other long-term presets. Decision 6 is
-  updated.
-- **Charlson: the preset's rules.** Today's "at least 2 occurrences" rule and post-index eras go,
-  as decision 4 rules out hand-built covariates. Scores fall for cohorts with single-era diagnoses
-  and rise for none.
+**Decided (owner, 2026-11-25).** Visits in the long-term window only, recorded on [OD-06](decisions.md#od-06-presets-and-windows);
+Charlson by the preset's rules, recorded on [OD-04](decisions.md#od-04-covariates-featureextraction-presets-only).
 
 ## R4. Resolved table paths
 
@@ -511,17 +436,14 @@ drops those of the same script. A run that fails midway leaves them until that c
 | `standard` | Shipped defaults and tunables, documented in the wiki | `days_prior_to_cohort_startdate` (365), `enable_pipeline` (false), `cohort_script_table_naming` (atlas), `temp_schema` (empty) |
 | `local` | Whatever Project Setup writes | connections, prep project, import lists, table mapping, `cohort_script_table_prefix`, `cohort_submission` |
 
-- Values stay in the project's variables (owner, 2026-11-23). The library holds the reader and the
-  contract of keys, not the values: Setup writes `local`, and `${...}` in recipes and scenarios
-  resolves only project variables.
+- Values stay in the project's variables: [OD-27](decisions.md#od-27-values-stay-in-project-variables).
 - One reader, `solution/utils/variables.py:get_setting(name)` (moved from `setup/choices.py:scoped_variable`):
   `local`, then `standard`. Use it in all repo code and scenario steps.
 - Delete "Update project variables" and its four call sites.
 - Delete the unused keys. `cohort_definition_id` and `cdm_standard_tables_map` go with R3 and R1.
 - `tests/test_variables.py` fails when code or the Setup manifest uses a key that is not in the table above.
 
-**Decided 2026-11-23 (owner).** `condition_count_for_charlson_score` is unused: the Charlson recipes do
-not read it. It is dropped with the other unused keys.
+**Decided 2026-11-23 (owner).** `condition_count_for_charlson_score` is dropped: [OD-26](decisions.md#od-26-condition_count_for_charlson_score-dropped).
 
 ## R8. Code environment
 
@@ -562,28 +484,15 @@ manuscript NIHMS1546136, Methods):
 
 **Decided (owner, 2026-11-26).**
 
-1. **A separate function, `extract_patient_covariates`,** run on request for the cohorts a study
-   needs, never as part of characterization.
-2. **Option A for 1.2: it runs in SOL**, in its own zone "Patient Covariates", and its outputs are
-   shared to Part 3. A study extraction application owned by the data team (option C) is reserved
-   for v2.0 ([proposal](../proposal-v2-cohort-workbench.md#study-extraction-option-c)). The boundary
-   between Part 2 and Part 3 is to be discussed with the team; nothing goes to the decision
-   register before that.
-3. **One row per cohort entry**, not per person: the study decides first entry or all entries.
-4. **No minimum cell count.** Decision 16 applies to aggregates shown or stored for review only.
-   The extract stays internal; the SYNPUF rules are unchanged.
-5. **Geolocation is not a preset.** `person_location_joined` stays outside FeatureExtraction.
-6. **Presets: today's 11, fixed.** The extraction uses the 11 presets of R3 decision 6, as
-   characterization does. Choosing presets, for characterization or extraction, is reserved for
-   v2.0.
-7. **One output dataset per preset.** An extract holds thousands of covariates, so each preset
-   gets its own dataset, which analysts find by name. Characterization keeps its single
-   `covariate` and `covariate_continuous` tables, since only the dashboard reads them.
-8. **Its own reference dataset.** The extract does not use `covariate_ref` or `analysis_ref`. It
-   writes its own reference, so it can be shared to the analytic team with the covariates, and it
-   names only covariates found in extracted cohorts.
-9. **Setup: its own part,** designed like "Cohort Characterization" and "Characterize Cohorts": a
-   part heading **Patient Covariates** and a section "Extract Patient Covariates".
+1. [OD-17](decisions.md#od-17-a-separate-function-extract_patient_covariates) A separate function, `extract_patient_covariates`.
+2. [OD-18](decisions.md#od-18-option-a-for-12-it-runs-in-sol) Option A for 1.2: it runs in SOL.
+3. [OD-19](decisions.md#od-19-one-row-per-cohort-entry) One row per cohort entry.
+4. [OD-20](decisions.md#od-20-no-minimum-cell-count-for-the-extract) No minimum cell count for the extract.
+5. [OD-21](decisions.md#od-21-geolocation-is-not-a-preset) Geolocation is not a preset.
+6. [OD-22](decisions.md#od-22-presets-todays-11-fixed) Presets: today's 11, fixed.
+7. [OD-23](decisions.md#od-23-one-output-dataset-per-preset) One output dataset per preset.
+8. [OD-24](decisions.md#od-24-its-own-reference-dataset) Its own reference dataset.
+9. [OD-25](decisions.md#od-25-setup-its-own-part) Setup: its own part.
 
 **Design.**
 
@@ -646,7 +555,7 @@ manuscript NIHMS1546136, Methods):
   - Shared parts of the two batch tiles move to the one template the characterization part
     anticipated (step 4 part 5).
 - **Part 3 in 1.2.** `DEMO_SF_RWE` keeps reading the 5 hand-built tables; they stay unchanged
-  (R3). Moving it to the `patient_cov_` datasets is Part 3 work after 1.2, with its models checked on
+  (R3, [OD-44](decisions.md#od-44-demo_sf_rwe-keeps-the-5-tables-in-12)). Moving it to the `patient_cov_` datasets is Part 3 work after 1.2, with its models checked on
   the new features. In 1.2 the boundary is project sharing only: whoever can read the shared
   datasets reads every extracted cohort.
 
@@ -716,7 +625,7 @@ until v2.0's preset selection.
    is the case for option C.
 
 **Proposed order.**
-1. 1.2: option A as built; `DEMO_SF_RWE` keeps its 5 tables (decided).
+1. 1.2: option A as built; `DEMO_SF_RWE` keeps its 5 tables ([OD-44](decisions.md#od-44-demo_sf_rwe-keeps-the-5-tables-in-12)).
 2. D1, then D2: repoint the 9 inputs unchanged and reproduce the Cox report through a flow build, which
    fixes the baseline.
 3. The replacement, as Part 3 work after D2: about 20 join, window, count and pivot recipes become
@@ -1091,24 +1000,9 @@ Then D1 copies the solution on the head of `solution-revision-v1-2`.
 
 ## Open questions
 
-- [x] R3 design. Decided (owner, 2026-11-24): the population is the reference, FeatureExtraction's
-  format and presets only, standardized differences added. See
-  [R3 as decided](#r3-as-decided-owner-2026-11-24)
-- [x] Population reference. Decided (owner, 2026-11-24): every person with at least 365 days of
-  observation, indexed one year after the start of their first observation period (R3 decision 5)
-- [x] Presets and windows. Decided (owner, 2026-11-24): the proposal as written (R3 decision 6)
-- [x] Prevalence by quarter and incidence by county. Kept as cohort-level views (owner, 2026-11-24;
-  R3 decision 7)
-- [x] Standardized differences between two cohorts. Added in 1.2 (owner, 2026-11-24; R3 decision 8).
-  Computed on request, not precomputed (owner, 2026-11-24; R3 decision 9)
-- [x] How 1.2 runs a requested comparison of two cohorts. A scenario with a cache (owner,
-  2026-11-24; R3 decision 10), with no Setup section (R3 decision 11)
-- [x] Where the user asks for a comparison. A "Compare cohorts" code webapp, inserted into the
-  dashboard (owner, 2026-11-24; R3 decision 12)
-- [x] Keep the metadata CSV as a hidden bulk-import path, or drop it. Dropped (owner, 2026-11-23);
-  `tools/register_cohorts.py` registers a library from a metadata CSV (R2)
-- [x] `condition_count_for_charlson_score`: wire into the Charlson logic or drop. Dropped (owner,
-  2026-11-23; R7)
+- [x] Closed questions (R3 design, population, presets, views, pairs, comparison, webapp,
+  metadata CSV, `condition_count_for_charlson_score`, statistics cards) moved to their
+  entries: [OD-01](decisions.md#od-01-reference-group-the-population)–[OD-13](decisions.md#od-13-cohort-b-defaults-to-the-population), [OD-26](decisions.md#od-26-condition_count_for_charlson_score-dropped), [OD-28](decisions.md#od-28-metadata-csv-dropped), [OD-45](decisions.md#od-45-statistics-cards-become-charts-and-dataset-tables)
 - [ ] Databricks scratch schema: the connection default, or a dedicated `temp_schema`
 - [ ] Boundary between Part 2 and Part 3 (R9): option A in 1.2, option C reserved for v2.0; to
   discuss with the team before the decision register. Analysis for that discussion:
@@ -1119,5 +1013,3 @@ Then D1 copies the solution on the head of `solution-revision-v1-2`.
   presets for its propensity models (LEGEND used thousands of characteristics; today's 11 presets
   are a review set). Proposed after D2, against its Cox baseline; the 30-day visits have no preset
   among the 11 ([analysis](#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30))
-- [x] If dashboard filters do not reach statistics cards: charts or a summary table instead. They do not
-  (spike, 2026-11-20): charts for the distributions, dataset-table tiles for the frequency tables (R3)

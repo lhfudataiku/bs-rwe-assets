@@ -7,7 +7,7 @@
 
 Moved verbatim from [`solution-revision-plan.md`](solution-revision-plan.md) on 2026-11-30. The text
 keeps its original labels (step, part, stage, decision N); [`README.md`](README.md#old-to-new) maps
-them to the current ids. Decisions recorded here are being collected in `decisions.md`.
+them to the current ids. Decisions recorded here have entries in [`decisions.md`](decisions.md).
 
 ## W0 Spike (step 0)
 
