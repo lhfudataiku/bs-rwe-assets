@@ -721,7 +721,8 @@ manuscript NIHMS1546136, Methods):
   in `patient_cov_ref` with that dataset's name.
 - Aggregate parity: per binary covariate, the count of rows with value 1 equals `covariate.sum_value`
   for that cohort (before the minimum cell count); per continuous covariate, the mean of
-  `covariate_value` equals `covariate_continuous`'s mean.
+  `covariate_value` taken over all the cohort's entries equals `covariate_continuous`'s mean.
+  FeatureExtraction writes no row where a Charlson or visit count is 0, so a missing row counts as 0.
 - An extracted cohort is redone only with *Replace*; a run with nothing ticked extracts nothing.
 - Characterization's outputs and `covariate_ref` are unchanged by an extraction.
 
@@ -881,6 +882,31 @@ separately. Tools as in step 4: the repo and `dku`; Setup and tile checks in the
      replaced without duplicates; a run with nothing ticked extracts nothing; the saved batch has
      expired after the run;
    - timing recorded.
+
+   *Done (2026-11-30): gate passed on SOL_RWD_COHORT_DISCOVERY.*
+   - **Objects (2026-11-27).** Backup in `~/Documents/bs-rwe-assets-backups/step4b-stage4-2026-11-27/`
+     (Setup manifest, variables, the 9 scenarios, fingerprints). Library at `b15b6ff`. Zone "Patient
+     Covariates" with the 13 datasets (explicit upper-case schemas), the recipe (10 inputs, 13 outputs
+     in append mode) and the inactive scenario. Setup applied; `--check` matches the repo. Creating
+     the zone turned on the flow display setting "Show flow zone descriptions".
+   - **Extract of cohorts 1–3** (owner, from Setup): 107 s for the scenario, 96 s for the SQL. One
+     SUCCESS log row per cohort with 611, 593 and 247 entries and the build time of each; 190,417
+     condition and 158,466 drug rows; 9,461 covariates in `patient_cov_ref`. The saved batch was
+     cleared.
+   - **Ids:** every row's covariate id ends in its dataset's analysis id and is in `patient_cov_ref`
+     under that dataset; no duplicate, no null value, no entry outside `cohort`.
+   - **Binary:** all 9,159 covariates in `covariate` for cohorts 1–3 have exactly `sum_value` rows;
+     the 13,611 other ids are all in `covariate_censored` with 1 to 4 rows; nothing on one side only.
+   - **Continuous:** all 33 covariates match `covariate_continuous`: rows equal `count_value`, the sum
+     over the cohort's entries equals `average_value` (missing Charlson and visit counts as 0), and
+     the minimum and maximum agree.
+   - **Characterization unchanged:** count and `HASH_AGG` of `analysis_ref`, `characterization_log`,
+     `covariate`, `covariate_balance`, `covariate_censored`, `covariate_continuous` and
+     `covariate_ref` equal before and after both runs.
+   - **Replace (owner, 2026-11-30):** cohort 1 without *Replace* was refused; with it, the run took
+     141 s (126 s SQL), logged one new SUCCESS row, and left every per-cohort fingerprint of the 11
+     datasets and `patient_cov_ref` identical (no duplicates, cohorts 2 and 3 untouched). A run with
+     nothing ticked took 9 s and logged nothing. The saved batch is empty after both.
 5. **TMP: Redshift, then Databricks.** Objects as on SOL, without Setup; the E4 batch saved in
    `extraction_submission` directly. Extract cohorts 1–3 on Redshift; switch to Databricks as in
    stage 5 of step 4, rebuild E4, extract, check no `rwdtmp_` table is left; switch back and
@@ -892,9 +918,6 @@ separately. Tools as in step 4: the repo and `dku`; Setup and tile checks in the
    the owner's approval.
 
 **For the owner, before the stage that needs it.**
-- Continuous parity (stage 4): FeatureExtraction writes no row where a Charlson or visit count is
-  0, so the mean is taken over the cohort's entries with missing rows as 0, not over the rows
-  present. The verification bullet above would say so.
 - Sharing the 11 datasets and `patient_cov_ref` to Part 3: not in the gate, and `DEMO_SF_RWE` keeps
   its 5 tables in 1.2. Proposed for step 5 or D1.
 - The shared tile template (stage 3) changes the characterization tile that passed part 8.
