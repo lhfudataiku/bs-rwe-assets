@@ -107,7 +107,7 @@ Part 2 is the released v1.1 solution plus one v1.1 demo instance on Snowflake; t
 **Covariate presets: what v1.2 runs, and what FeatureExtraction's defaults would cost** (2026-11-30)
 
 v1.2 characterizes cohorts and extracts patient-level covariates with 11 of FeatureExtraction
-3.14.0's 118 prespecified analyses, a fixed set ([R3 decision 6, R9 decision 6](solution-revision-plan.md#r9-patient-level-covariates)).
+3.14.0's 118 prespecified analyses, a fixed set ([R3 decision 6, R9 decision 6](solution_v1-2/solution-revision-plan.md#r9-patient-level-covariates)).
 Choosing presets is reserved for v2.0. Windows: long term is the 365 days before index, medium 180,
 short 30. Analyses FeatureExtraction switches on by default are marked **(default)**.
 
@@ -131,7 +131,7 @@ short 30. Analyses FeatureExtraction switches on by default are marked **(defaul
 Six of the 11 are defaults; the other five (2, 8, 9, 10, 923) cover what the v1.1 dashboard showed.
 The "any time prior" analyses were dropped on purpose (owner, 2026-11-25): the population has one
 year of history. Analysis 925 (visits in the 30 days before index) is the one `DEMO_SF_RWE`'s
-propensity model would need ([Part 2/3 boundary analysis](solution-revision-plan.md#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30)).
+propensity model would need ([Part 2/3 boundary analysis](solution_v1-2/solution-revision-plan.md#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30)).
 
 *Cost of adding the 23 remaining defaults.* Measured on `SOL_RWD_COHORT_DISCOVERY` (1K Snowflake,
 cohorts 1–3, 1,451 entries) by read-only queries; group-era rows are scaled from the ancestors per

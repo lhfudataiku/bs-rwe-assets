@@ -12,7 +12,7 @@ repo, Project Setup shows no errors, and E4 gave identical cohort counts on `PRE
 `PREP_RWD_DB_1K` and `PREP_RWD_RS_1K` (611, 593, 247). It is not ready to release. Three backlog tickets
 change Project Setup, and the review behind this plan found defects in how the solution writes cohorts.
 
-This revision is phase 4 of the [migration plan](migration-revision-plan.md#sequencing-gates-and-risks),
+This revision is phase 4 of the [migration plan](../migration-revision-plan.md#sequencing-gates-and-risks),
 between the data layer (phase 3) and the demo suite (phase 5). D1 copies the released solution into
 `DEMO_SF_RWD`, so revising first avoids building the demo twice. D2 steps 3–7 (the RWE Cox report) do not
 depend on this work and can run in parallel. `v1-2` is merged into `main` and closed (2026-11-20). The
@@ -21,7 +21,7 @@ has not been released yet. The solution pulls `python/solution` from `solution-r
 repo, no stored credentials since 2026-11-23); each resync needs the owner's approval.
 
 A later v2.0, the Cohort Workbench webapp, is proposed separately in
-[`proposal-v2-cohort-workbench.md`](proposal-v2-cohort-workbench.md). It builds on R4–R7 and would
+[`proposal-v2-cohort-workbench.md`](../proposal-v2-cohort-workbench.md). It builds on R4–R7 and would
 supersede R2 and R3. This plan stays the scope of 1.2 until the owner decides otherwise.
 
 | Item | Topic | Source |
@@ -628,7 +628,7 @@ manuscript NIHMS1546136, Methods):
    needs, never as part of characterization.
 2. **Option A for 1.2: it runs in SOL**, in its own zone "Patient Covariates", and its outputs are
    shared to Part 3. A study extraction application owned by the data team (option C) is reserved
-   for v2.0 ([proposal](proposal-v2-cohort-workbench.md#study-extraction-option-c)). The boundary
+   for v2.0 ([proposal](../proposal-v2-cohort-workbench.md#study-extraction-option-c)). The boundary
    between Part 2 and Part 3 is to be discussed with the team; nothing goes to the decision
    register before that.
 3. **One row per cohort entry**, not per person: the study decides first entry or all entries.
@@ -730,7 +730,7 @@ manuscript NIHMS1546136, Methods):
 
 Input to the team discussion in the open questions; nothing here is decided. Read from
 `DEMO_SF_RWE`'s live flow (48 recipes, the propensity model's columns), the R9 design and the v2.0
-[option C](proposal-v2-cohort-workbench.md#study-extraction-option-c). No change to the repo or DSS.
+[option C](../proposal-v2-cohort-workbench.md#study-extraction-option-c). No change to the repo or DSS.
 
 **Where the boundary sits today.** Part 2 hands over event rows; Part 3 builds its covariates in
 about 25 of its 48 recipes, then estimates:
