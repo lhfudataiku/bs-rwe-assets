@@ -409,10 +409,17 @@ the owner's approval.
 Gate G4b.7: `--check` passes; the tests pass; the 11 analyses' ids are unchanged; the measurement is
 recorded. Commit with the owner's approval.
 
+*Done (2026-11-30), waiting for the owner at G4b.7:* the 35 are staged in
+`solution/characterization/sql_next/` (the engine keeps `sql/` until W4b.9); measured on SOL 1K and
+`PREP_RWD_SF_100K`; 710/712 giving spurious rows on 1K raised. Decided after the gate: Q7 by OD-50
+(`concept_relationship` mandatory) and one person file per analysis by OD-51; `sql_next/` rendered
+again that way. [Record](records.md#w4b7-render-and-measure-the-35-analyses).
+
 ### W4b.8 Owner decisions
 
-From W4b.7's figures: Q6 (the Part 3 mapping), one person file per
-domain or per analysis, whether `patient_cov_ref` and `patient_cov_log` are written by the nine
+From W4b.7's figures: Q6 (the Part 3 mapping), Q7 (decided: OD-50), one person file per
+domain or per analysis (decided: per analysis, OD-51), what to do with 710/712 on 1K, whether
+`patient_cov_ref` and `patient_cov_log` are written by the nine
 recipes or by a tenth after them, whether the dashboard shows any new analysis. Each answer becomes an
 OD entry.
 
@@ -420,12 +427,15 @@ Gate G4b.8: no open item blocks W4b.9.
 
 ### W4b.9 Engine and Setup (repo only)
 
-- `solution/variables.py`: the four tables in `MANDATORY_TABLES`; the schema check and the recipes'
-  inputs follow.
+- Prep projects (Part 1, each named for the owner's approval first): `concept_relationship` built in
+  the S3 projects and imported into every SQL prep project (OD-50).
+- `solution/variables.py`: the four tables in `MANDATORY_TABLES` and `concept_relationship` in
+  `MANDATORY_VOCABULARY` (OD-50); the schema check and the recipes' inputs follow.
 - Characterization: the 35 analyses; the batch status *Analyses changed since characterized*;
   dashboard queries checked against the new domains.
 - Extract: `solution/characterization/extraction.py` keyed by domain (`PRESETS` gains the domain, the
-  nine datasets replace the eleven); the library function takes the domain; nine recipes
+  nine datasets replace the eleven); the library function takes the domain and runs the
+  `person/<analysis_id>/` files of its chosen analyses one after another (OD-51); nine recipes
   `extract_patient_covariates_<domain>` in `dss/recipes/`; per cohort and analysis delete and insert;
   the selection read from `extraction_submission`; Databricks scratch prefix with the domain; the
   log's new columns; the batch cleared by the scenario after all nine succeed.
@@ -549,3 +559,5 @@ Cited by the migration plan as the gate of E5 (`G-E5`).
   `patient_cov_ref` or `concept` and `concept_ancestor` kept; one pivot per domain or per analysis;
   which new analyses enter its propensity model ([R9 revised](scope.md#r9-revised-35-analyses-chosen-per-batch-one-dataset-per-domain-2026-11-30)).
   To discuss in W4b.8
+- [x] **Q7.** Analysis 902 (DCSI) reads `concept_relationship`: it becomes mandatory and every prep
+  project imports it ([OD-50](decisions.md#od-50-concept_relationship-becomes-a-mandatory-vocabulary-table))

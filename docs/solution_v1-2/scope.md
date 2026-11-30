@@ -624,15 +624,22 @@ Proposed design for OD-46–OD-49; W4b.7 measures it and W4b.8 settles what is s
 - **Analyses.** The 35 of OD-46, listed by domain in [Covariate presets](#covariate-presets).
   `tools/render_feature_extraction.py` renders them:
   - aggregated mode, for characterization: one construction for all 35, as today;
-  - person mode, for the extract: **one construction per domain**, so each domain's recipe runs only
-    its own analyses. Whether a domain file can be cut further to the analyses chosen (one file per
+  - person mode, for the extract: **one construction per analysis** (OD-51, revised from one per
+    domain), so each domain's recipe runs only its chosen analyses. Whether a domain file can be cut further to the analyses chosen (one file per
     analysis, joined by the engine) is measured in W4b.7; the domain file is the fallback, with the
-    unchosen analyses' rows simply not written.
+    unchosen analyses' rows simply not written. *W4b.7:* it can. A domain file is 4 setup statements
+    plus independent per-analysis blocks (210/212 and 410/412/413 share no statement), and
+    per-analysis files give the same rows; chosen by OD-51
+    ([record](records.md#w4b7-render-and-measure-the-35-analyses)). Rendered as
+    `<connection>/person/<analysis_id>/`, staged in `solution/characterization/sql_next/` until W4b.9
+    moves the engine onto it.
   - Covariate ids of the 11 current analyses stay the same, so `covariate_ref` and existing extracts
     keep their meaning.
 - **Mandatory tables.** `procedure_occurrence`, `device_exposure`, `measurement` and `observation`
   join `MANDATORY_TABLES` (`solution/variables.py`) and the recipes' inputs. Every prep project
-  passes the v1.1 check on all four (`.index/schema_compliance.tsv`, 2026-11-30).
+  passes the v1.1 check on all four (`.index/schema_compliance.tsv`, 2026-11-30). *W4b.7:* 902 (DCSI)
+  also reads `concept_relationship`, which no prep project imports yet: it becomes a mandatory
+  vocabulary table (OD-50), imported by every prep project.
 - **Characterization.** Unchanged in shape (`covariate`, `covariate_continuous`, `covariate_ref`,
   `analysis_ref`, `covariate_balance`, `covariate_censored`). Every cohort and the population need
   characterizing again; the "Characterization batch" tile offers them with a new status, *Analyses
@@ -789,7 +796,7 @@ measurement or observation has a `value_as_concept_id` other than 0. Counted on 
 | Drug group era (`patient_cov_drug`) | 410 long term **(default)** *built*, 412 short term **(default)**, 413 overlapping the index day **(default)** | 409 any time prior, 411 medium, 414–416 era start by window |
 | Procedure (`patient_cov_procedure`) | 502 long, 504 short **(default)** | 501, 503 |
 | Device (`patient_cov_device`) | 602 long, 604 short **(default)** | 601, 603 |
-| Measurement (`patient_cov_measurement`) | 702, 704 **(default)**; 710, 712 range groups, 714, 716 value as concept **(default)**, *empty* | 701, 703, 705–709, 711, 713, 715 |
+| Measurement (`patient_cov_measurement`) | 702, 704 **(default)**; 710, 712 range groups **(default)**, *empty* on 100K, spurious on 1K (W4b.7); 714, 716 value as concept **(default)**, *empty* | 701, 703, 705–709, 711, 713, 715 |
 | Observation (`patient_cov_observation`) | 802, 804 **(default)**; 806, 808 value as concept **(default)**, *empty* | 801, 803, 805, 807, 809–812 |
 | Risk scores (`patient_cov_risk_score`) | 901 Charlson **(default)** *built*, 902 DCSI, 903 CHADS2, 904 CHA2DS2-VASc **(default)** | 926 HFRS |
 | Distinct counts | — | 905–919 |
@@ -802,37 +809,37 @@ The "any time prior" analyses were dropped on purpose (owner, 2026-11-25): the p
 year of history. Analysis 925 (visits in the 30 days before index) is the one `DEMO_SF_RWE`'s
 propensity model would need ([Part 2/3 boundary analysis](#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30)).
 
-*Cost of adding the 23 remaining defaults.* Measured on `SOL_RWD_COHORT_DISCOVERY` (1K Snowflake,
-cohorts 1–3, 1,451 entries) by read-only queries; group-era rows are scaled from the ancestors per
-era in 210 and 410; times are estimates, not runs.
+*Cost of the 35, measured (W4b.7, 2026-11-30).* Read-only runs of the rendered SQL on Snowflake
+(Large warehouse), session temporary tables only, construction time alone:
+[record](records.md#w4b7-render-and-measure-the-35-analyses). It replaces the estimates written
+here before.
 
-| Added default | Extract rows |
-| --- | --- |
-| 212 condition groups, 30 days | ~56,000 |
-| 412 drug groups, 30 days | ~49,000 |
-| 413 drug groups overlapping the index day | ~28,000 |
-| 502 / 504 procedures | 18,337 / 5,100 |
-| 802 / 804 observations | 4,943 / 1,337 |
-| 702 / 704 measurements | 1,200 / 347 |
-| 602 / 604 devices | 388 / 95 |
-| 5, 6, 7 ethnicity, index year and month | ~4,300 |
-| 902–904 risk scores | at most 4,350 |
-| 710/712, 714/716, 806/808 | 0 on SYNPUF (no ranges, no value concepts) |
-| **Total** | **~173,000** |
+| | 11 analyses (today) | 35 analyses |
+| --- | --- | --- |
+| Characterization, 1K (cohorts 1–3 and population, 2,386 entries) | 183 statements, 112 s | 402 statements, 240 s |
+| Characterization, 100K population (87,019 entries) | 121 s | 247 s |
+| Extract rows, 1K cohorts 1–3 (1,451 entries) | 362,873 | 570,990 (+57%) |
+| Extract time, 1K cohorts 1–3 | 59 s (one construction) | 9 domains: 169 s summed, 64 s the longest (risk score) |
+| Extract rows, 100K population | — | 42,714,075 (491 per entry) |
+| Extract time, 100K population | — | 177 s summed, 61 s the longest |
 
-- **Patient-level extract:** 362,873 rows today (about 250 per entry) to about 536,000 (+48%, about
-  370 per entry). Three quarters of the increase is the three group-era analyses. On 2.3M, a cohort
-  of 188,113 entries would go from about 47M to about 70M rows.
-- **Characterization:** `covariate_ref` from 10,935 to about 21,700 covariates; `covariate` and
-  `covariate_balance` roughly double before the minimum cell count, and on 1K most new covariates fall
-  under it.
-- **Time:** on 1K it follows the statement count (184 aggregated, 88 non-aggregated for 11 analyses),
-  which roughly triples with 34. Estimate: characterization from about 190 s to 7–9 min, an extract
-  from about 100 s to 4–5 min. On 2.3M the group-era joins on `concept_ancestor` dominate; about
-  +40–60% is expected, not measured (the 2.3M timing for the 11 analyses is itself still open).
-- **Beyond size:** `procedure_occurrence`, `device_exposure`, `measurement` and `observation` would
-  become mandatory tables (schema check, every prep project); six analyses would be empty datasets on
-  SYNPUF; every cohort would need characterizing again. Existing covariate ids would not change.
+- **Patient-level extract:** rows per domain on 1K cohorts 1–3: demographics 14,341, condition
+  248,686, drug 265,148, procedure 23,437, device 483, measurement 3,094, observation 6,280, risk
+  score 5,595, visit 3,926. The group-era analyses (210, 212, 410, 412, 413) are 90% of the rows. On
+  2.3M a cohort of 188,113 entries would give about 74M rows at 1K's rate per entry, about 92M at
+  100K's (not run; OD-41).
+- **Characterization:** before the minimum cell count, 63,402 covariate rows against 32,536 on 1K
+  (22,654 distinct covariates against 10,292), 45,385 against 14,425 on the 100K population.
+- **Time** follows the statement count, not the data: each domain takes about the same seconds on
+  1K and on 100K. Characterization roughly doubles. The extract's domains run in parallel (OD-48),
+  so its construction is bounded by the risk score domain (about 65 s); see W4b.8 for running only
+  the chosen analyses.
+- **Beyond size:** `procedure_occurrence`, `device_exposure`, `measurement` and `observation`
+  become mandatory tables (schema check, every prep project), and 902 (DCSI) also reads
+  `concept_relationship`, which becomes mandatory (OD-50); every cohort needs characterizing again.
+  Existing covariate ids do not change (checked by the renderer). 714, 716, 806 and 808 are empty on
+  SYNPUF; 710 and 712 are empty on 100K but give a spurious "within normal range" row for every 1K
+  measurement, whose ranges are 0 and 0 with no value (W4b.7).
 - **A narrower set** that fits SYNPUF and the RWE study: 212, 412, 502, 504, 902–904 and 925, about
   +40% rows. A candidate for v2.0's preset selection, to be measured by rendering it before any choice.
 

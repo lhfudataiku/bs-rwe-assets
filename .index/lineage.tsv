@@ -122,6 +122,7 @@ TMP_RWD_SOL_V112_TEST	flow_source	procedure_occurrence_rs	PREP_RWD_RS_1K	procedu
 TMP_RWD_SOL_V112_TEST	flow_source	visit_occurrence_rs	PREP_RWD_RS_1K	visit_occurrence_rs	yes	yes	yes
 PREP_RWD_SF_1K	flow_source	concept	PREP_RWD_S3_1K	concept	yes	yes	yes
 PREP_RWD_SF_1K	flow_source	concept_ancestor	PREP_RWD_S3_1K	concept_ancestor	yes	yes	yes
+PREP_RWD_SF_1K	flow_source	concept_relationship	PREP_RWD_S3_1K	concept_relationship	yes	yes	yes
 PREP_RWD_SF_1K	flow_source	condition_era	PREP_RWD_S3_1K	condition_era	yes	yes	yes
 PREP_RWD_SF_1K	flow_source	condition_occurrence	PREP_RWD_S3_1K	condition_occurrence	yes	yes	yes
 PREP_RWD_SF_1K	flow_source	death	PREP_RWD_S3_1K	death	yes	yes	yes
@@ -137,6 +138,7 @@ PREP_RWD_SF_1K	flow_source	procedure_occurrence	PREP_RWD_S3_1K	procedure_occurre
 PREP_RWD_SF_1K	flow_source	visit_occurrence	PREP_RWD_S3_1K	visit_occurrence	yes	yes	yes
 PREP_RWD_SF_100K	flow_source	concept	PREP_RWD_S3_100K	concept	yes	yes	yes
 PREP_RWD_SF_100K	flow_source	concept_ancestor	PREP_RWD_S3_100K	concept_ancestor	yes	yes	yes
+PREP_RWD_SF_100K	flow_source	concept_relationship	PREP_RWD_S3_100K	concept_relationship	yes	yes	yes
 PREP_RWD_SF_100K	flow_source	condition_era	PREP_RWD_S3_100K	condition_era	yes	yes	yes
 PREP_RWD_SF_100K	flow_source	condition_occurrence	PREP_RWD_S3_100K	condition_occurrence	yes	yes	yes
 PREP_RWD_SF_100K	flow_source	death	PREP_RWD_S3_100K	death	yes	yes	yes
@@ -152,6 +154,7 @@ PREP_RWD_SF_100K	flow_source	procedure_occurrence	PREP_RWD_S3_100K	procedure_occ
 PREP_RWD_SF_100K	flow_source	visit_occurrence	PREP_RWD_S3_100K	visit_occurrence	yes	yes	yes
 PREP_RWD_DB_1K	flow_source	concept	PREP_RWD_S3_1K	concept	yes	yes	yes
 PREP_RWD_DB_1K	flow_source	concept_ancestor	PREP_RWD_S3_1K	concept_ancestor	yes	yes	yes
+PREP_RWD_DB_1K	flow_source	concept_relationship	PREP_RWD_S3_1K	concept_relationship	yes	yes	yes
 PREP_RWD_DB_1K	flow_source	condition_era	PREP_RWD_S3_1K	condition_era	yes	yes	yes
 PREP_RWD_DB_1K	flow_source	condition_occurrence	PREP_RWD_S3_1K	condition_occurrence	yes	yes	yes
 PREP_RWD_DB_1K	flow_source	death	PREP_RWD_S3_1K	death	yes	yes	yes
@@ -167,6 +170,7 @@ PREP_RWD_DB_1K	flow_source	procedure_occurrence	PREP_RWD_S3_1K	procedure_occurre
 PREP_RWD_DB_1K	flow_source	visit_occurrence	PREP_RWD_S3_1K	visit_occurrence	yes	yes	yes
 PREP_RWD_RS_1K	flow_source	concept	PREP_RWD_S3_1K	concept	yes	yes	yes
 PREP_RWD_RS_1K	flow_source	concept_ancestor	PREP_RWD_S3_1K	concept_ancestor	yes	yes	yes
+PREP_RWD_RS_1K	flow_source	concept_relationship	PREP_RWD_S3_1K	concept_relationship	yes	yes	yes
 PREP_RWD_RS_1K	flow_source	condition_era	PREP_RWD_S3_1K	condition_era	yes	yes	yes
 PREP_RWD_RS_1K	flow_source	condition_occurrence	PREP_RWD_S3_1K	condition_occurrence	yes	yes	yes
 PREP_RWD_RS_1K	flow_source	death	PREP_RWD_S3_1K	death	yes	yes	yes
@@ -182,6 +186,7 @@ PREP_RWD_RS_1K	flow_source	procedure_occurrence	PREP_RWD_S3_1K	procedure_occurre
 PREP_RWD_RS_1K	flow_source	visit_occurrence	PREP_RWD_S3_1K	visit_occurrence	yes	yes	yes
 DEMO_SF_PREP_OMOP_2M3	flow_source	concept	PREP_RWD_S3_2M3	concept	yes	yes	yes
 DEMO_SF_PREP_OMOP_2M3	flow_source	concept_ancestor	PREP_RWD_S3_2M3	concept_ancestor	yes	yes	yes
+DEMO_SF_PREP_OMOP_2M3	flow_source	concept_relationship	PREP_RWD_S3_2M3	concept_relationship	yes	yes	yes
 DEMO_SF_PREP_OMOP_2M3	flow_source	condition_era	PREP_RWD_S3_2M3	condition_era	yes	yes	yes
 DEMO_SF_PREP_OMOP_2M3	flow_source	condition_occurrence	PREP_RWD_S3_2M3	condition_occurrence	yes	yes	yes
 DEMO_SF_PREP_OMOP_2M3	flow_source	death	PREP_RWD_S3_2M3	death	yes	yes	yes

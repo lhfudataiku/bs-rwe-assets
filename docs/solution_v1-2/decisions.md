@@ -537,6 +537,26 @@ measurement, observation, risk score, visit), each written by its own recipe. Wi
 dataset per analysis would fill the flow with mostly empty datasets; one per domain reads well in the
 flow, and DSS builds the nine recipes in parallel. Each row carries its `analysis_id`.
 
+### OD-50 `concept_relationship` becomes a mandatory vocabulary table
+
+*2026-11-30 · R9 · owner* · closes Q7
+
+Analysis 902 (DCSI) reads `concept_relationship` (found in W4b.7). It joins `concept` and
+`concept_ancestor` in `MANDATORY_VOCABULARY`, and every prep project imports it. 902 stays in the
+set of OD-46. The prep projects' change is a Part 1 change, named project by project for the owner's
+approval before it runs; the solution side is W4b.9.
+
+### OD-51 One person-mode file per analysis
+
+*2026-11-30 · R9 · owner* · from [W4b.7](records.md#w4b7-render-and-measure-the-35-analyses)
+
+**The extract's SQL is one FeatureExtraction person-mode file per analysis** (`person/<analysis_id>/`,
+35 per dialect), not one per domain. Each domain recipe runs the files of its chosen analyses one
+after another in its session and writes them to its domain dataset (OD-48 unchanged). A domain file
+shares nothing between its analyses beyond 4 setup statements, so the split loses nothing; unchosen
+analyses then cost nothing (Part 3 default set on 1K: 53 s summed, 24 s the longest recipe, against
+123 s and 64 s with domain files). Each file has one scratch table, `cov_1`.
+
 ## Register candidates
 
 For the owner: these are contracts between projects and costly to reverse, so they may meet the

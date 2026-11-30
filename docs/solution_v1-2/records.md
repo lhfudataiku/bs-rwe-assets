@@ -1249,3 +1249,153 @@ browser; tables and logs read with `dku` after each step.
 - **Left on Databricks:** 52 managed `tmp_rwd_sol_v112_test_*` tables in
   `business_solutions.default`, the 39 of step 4 and the 13 of the extract. Dropping them waits
   for the owner.
+
+### W4b.7 Render and measure the 35 analyses
+
+*Done (2026-11-30), repo only; gate G4b.7 waiting for the owner.*
+- **Where the render goes.** The engine reads the checked-in SQL directly: characterization resolves 7
+  OMOP tables, the extract reads `person/construction.sql` and its 11 scratch tables. Rendering the
+  35 over those files would break both before W4b.9 changes them. So
+  `tools/render_feature_extraction.py` renders two sets (`RENDER_SETS`), each with its own
+  `MANIFEST.json` and `NOTICE`:
+  - `solution/characterization/sql/`: the 11 built presets (`BUILT_PRESETS`), unchanged byte for
+    byte, which the engine keeps running;
+  - `solution/characterization/sql_next/`: the 35 of OD-46 (`ANALYSES`, `PRESETS`), staged for
+    W4b.9, which moves the engine onto it and retires `sql/`. Aggregated: one construction per
+    dialect (402 statements; Databricks 442). Person: one construction per domain of OD-48 under
+    `<connection>/person/<domain>/` (274 statements over the nine domains). 155 files.
+- **Checks in the tool**, run before anything is written: the 35 are FeatureExtraction 3.14.0's 29
+  defaults plus 2, 8, 9, 10, 923, 925 by id and name (`PrespecAnalyses.csv`, read from the pinned
+  jar); the nine domains' person constructions together write exactly the aggregated render's
+  covariate id expressions and analysis ids; each domain holds its own analyses in the scratch
+  tables recorded (`DOMAIN_SCRATCH_TABLES`) and reads the OMOP tables recorded (`DOMAIN_TABLES`);
+  the 11 built analyses' covariate id expressions equal `sql/`'s. `--check` covers both sets
+  (190 files) and passed twice.
+- **Tables read.** Every person file reads only today's mandatory tables, the four of OD-46 and its
+  domain's scratch tables, with one exception: **902 (DCSI) reads `concept_relationship`**, which
+  `MANDATORY_VOCABULARY` does not list and no SQL prep project (SF 1K, SF 100K, RS 1K, DB 1K,
+  DEMO 2M3) imports. Raised as Q7.
+- **Tests.** `tests/test_characterization_sql.py` runs every existing check on both sets and adds
+  `StagedAnalysisSet`: the manifests, the 35 and OD-48's table, ids equal in both modes, the 11 ids
+  unchanged, each domain's analyses and tables (only 902's `concept_relationship` outside the
+  mandatory ones), and the check failing on a changed or moved id. 202 tests pass;
+  `build_index.py --check` passes.
+- **Per domain or per analysis (for W4b.8).** Rendered one person file per analysis (scratchpad
+  only) and compared, in all three dialects. A domain's person construction is exactly 4 setup
+  statements (the `cov_ref` and `analysis_ref` tables) followed by one block per analysis; no block
+  reads another's tables. The `concept_ancestor` groups are **not** shared: 210 and 212, and 410,
+  412 and 413, each rebuild their own `groups` table. So cutting a domain to the chosen analyses
+  loses nothing. Per-analysis files repeat the 4 setup statements: 378 statements for all 35 against
+  274, and on Snowflake 1K, cohorts 1–3, 191 s against 169 s summed when every analysis runs. They
+  wrote exactly the domain files' rows, covariates and entries for every analysis. With the default
+  Part 3 set (OD-49) the per-analysis files run 53 s in all (longest 901, 24 s); the domain files of
+  those five domains run 123 s (longest risk score, 64 s, of which 902–904 take about 35 s by their own files and
+  nobody asked for them). Proposal for W4b.8: one person file per analysis, `person/<analysis_id>/`, run one after
+  another in the domain recipe's session; the scratch table is then always `cov_1`.
+- **Measurement on Snowflake** (`bs-snowflake`, warehouse `BS_SOLUTION_INTERNAL`, Large),
+  2026-11-30. One `dku sql query` per run: a Snowflake Scripting block that builds the cohort table
+  and runs the rendered construction with session temporary tables only, times it, counts each
+  scratch table, runs the cleanup. No DSS project, dataset or recipe changed; no `RWDFEATX`/`RWDM`
+  table was left afterwards. Seconds are the construction alone (writing the outputs comes on
+  top). Tables:
+  - 1K: SOL's imported tables `SOL_RWD_COHORT_DISCOVERY_<table>` (from `PREP_RWD_SF_1K`; the
+    prep tables themselves have lower-case quoted columns, which FeatureExtraction's unquoted SQL
+    cannot read), cohorts 1–3 (1,451 entries) and the population (935).
+  - 100K: `PREP_RWD_SF_100K_<TABLE>_SF`, population only (87,019 entries; no cohorts are built
+    there). **Not all upper case:** `concept`, `concept_ancestor`, `observation_period` (and
+    `drug_exposure`, not read here) have lower-case quoted columns. The runs read session copies of
+    those three with upper-case names, made before the timer starts.
+  - `concept_relationship` for 902: a session copy of the vocabulary table
+    `PUBLIC."CONCEPT_RELATIONSHIP_…_DEMO_SF_OMOP100KDATAPREP"` (38.6M rows); vocabulary, not
+    patient data.
+  - The harness was checked against W4b.4: the 11-analysis person construction on cohorts 1–3
+    wrote 362,873 rows, 190,417 condition and 158,466 drug, as the extract did (59 s).
+
+  Characterization (aggregated construction, the cohorts above together):
+
+  | Run | Statements | Seconds | Covariate rows (before the minimum cell count) |
+  | --- | --- | --- | --- |
+  | 1K, cohorts 1–3 and population, 11 analyses | 183 | 112 | 32,536 |
+  | 1K, same, 35 analyses | 402 | 240 | 63,402 |
+  | 100K population, 11 analyses | 183 | 121 | 14,425 |
+  | 100K population, 35 analyses | 402 | 247 | 45,385 |
+
+  Extract (person construction per domain):
+
+  | Domain | Statements | 1K cohorts 1–3: rows, s | 1K population: rows, s | 100K population: rows, s |
+  | --- | --- | --- | --- | --- |
+  | demographics | 34 | 14,341, 24.5 | 9,243, 32.1 | 864,743, 25.8 |
+  | condition | 18 | 248,686, 10.4 | 161,535, 12.0 | 15,075,626, 12.3 |
+  | drug | 25 | 265,148, 17.3 | 195,802, 22.3 | 21,603,322, 17.1 |
+  | procedure | 10 | 23,437, 5.3 | 15,954, 5.5 | 3,196,342, 6.4 |
+  | device | 10 | 483, 5.7 | 349, 5.3 | 32,459, 6.9 |
+  | measurement | 38 | 3,094, 19.8 | 2,202, 19.7 | 960,106, 20.2 |
+  | observation | 32 | 6,280, 15.8 | 4,436, 40.8 | 449,297, 19.4 |
+  | risk score | 97 | 5,595, 64.2 | 3,154, 68.3 | 308,377, 61.5 |
+  | visit | 10 | 3,926, 6.2 | 2,012, 5.5 | 223,803, 7.0 |
+  | **all nine** | 274 | **570,990**; 169 s summed, 64 s longest | 394,687; 211, 68 | **42,714,075**; 177, 61 |
+
+  Per analysis, 1K cohorts 1–3 (rows, covariates, entries with a row) and 100K population (rows):
+  1–10 one row per entry (4 race 1,352; 5 ethnicity 1,381; 100K: 87,019, race 81,572);
+  210 190,417 / 7,318 / 1,451 and 13,516,112; 212 58,269 / 4,920 / 1,451 and 1,559,514;
+  410 158,466 / 2,112 / 1,105 and 14,976,616; 412 67,124 / 1,600 / 951 and 4,257,713;
+  413 39,558 / 1,383 / 850 and 2,368,993; 502 18,337 and 2,879,852; 504 5,100 and 316,490;
+  602 388 and 29,446; 604 95 and 3,013; 702 1,200 and 870,249; 704 347 and 89,857;
+  **710 1,200 and 0; 712 347 and 0**; 714, 716, 806, 808 0 and 0; 802 4,943 and 405,883;
+  804 1,337 and 43,414; 901 1,374 and 67,825; 902 1,319 and 66,514; 903 and 904 one per entry;
+  923 2,558 and 177,619; 925 1,368 and 46,184.
+- **What the figures say.**
+  - The extract on 1K grows from 362,873 to 570,990 rows (+57%, 394 per entry; the estimate was
+    about 536,000). On 100K the population gives 491 rows per entry; two thirds are 210 and 410.
+  - Time follows the statement count, not the data: each domain takes about the same seconds on
+    1K and on 100K (87 times the entries). Characterization roughly doubles (112 to 240 s on 1K,
+    121 to 247 s on 100K), below the estimate of 7–9 min. Run in parallel, the nine extract recipes
+    are bounded by the risk-score domain (about 65 s) plus each recipe's own overhead; run one after
+    another they take about 170–210 s, against 59 s today.
+  - **710 and 712 are not empty on 1K.** Every 1K measurement has `range_low = range_high = 0` and
+    no `value_as_number`; FeatureExtraction needs only the two ranges to be non-null, so it files
+    each one as "within normal range". On 100K the ranges are null and both are empty. The scope's
+    "empty on SYNPUF" holds for 714, 716, 806, 808 everywhere, for 710 and 712 only on 100K. For
+    W4b.8.
+  - Observation on the 1K population (41 s against 16–19 s elsewhere) was a single run; not
+    repeated.
+- **After the gate (owner, 2026-11-30).** Q7 closed by
+  [OD-50](decisions.md#od-50-concept_relationship-becomes-a-mandatory-vocabulary-table)
+  (`concept_relationship` mandatory, imported by every prep project) and the per-analysis files chosen
+  by [OD-51](decisions.md#od-51-one-person-mode-file-per-analysis). `sql_next/` was rendered again
+  with one person construction per analysis, `<connection>/person/<analysis_id>/`, each with the one
+  scratch table `cov_1` (`ANALYSIS_SCRATCH_TABLE`) and the OMOP tables recorded per analysis
+  (`ANALYSIS_TABLES`, in `MANIFEST.json`'s `analyses`); the domain files above and
+  `DOMAIN_SCRATCH_TABLES`/`DOMAIN_TABLES` are gone. These are the files the per-analysis runs
+  measured. `--check` covers 580 files; `sql/` is unchanged; 202 tests pass.
+
+### OD-50 Prep projects: `concept_relationship` (2026-11-30)
+
+*Run with the owner's approval (2026-11-30). All eight prep projects done.*
+- **Canonical S3 projects.** Each already had the recipe `compute_concept_relationship` (date
+  parsing of the Athena file) and an unbuilt output. Built `concept_relationship` in
+  `PREP_RWD_S3_1K`, `PREP_RWD_S3_100K` and `PREP_RWD_S3_2M3` (about 4.5 min each). In
+  `PREP_RWD_S3_2M3` the output was named `concept_relationship_db`: renamed to
+  `concept_relationship` and its managed path set to match (it had never been built); its recipe keeps
+  the name `compute_concept_relationship_db`. Each is shared to its variants, as `concept_ancestor`
+  is (1K to SF, RS and DB 1K; 100K to SF 100K; 2M3 to DEMO 2M3).
+- **Variants.** One sync recipe `sync_concept_relationship` (STRICT_SYNC) per variant, writing
+  `concept_relationship_<sf|rs|db>` with its `concept_ancestor_<…>` sibling's connection, table
+  naming and description; columns lowercase, as DEC-RWD-001 requires.
+
+  | Project | Dataset | Rows | Time |
+  | --- | --- | --- | --- |
+  | `PREP_RWD_SF_1K` | `concept_relationship_sf` | 38,570,316 | 109 s |
+  | `PREP_RWD_SF_100K` | `concept_relationship_sf` | 38,570,316 | 106 s |
+  | `DEMO_SF_PREP_OMOP_2M3` | `concept_relationship_sf` | 38,570,316 | 107 s |
+  | `PREP_RWD_RS_1K` | `concept_relationship_rs` | 38,570,316 | second run; the first failed on a Redshift I/O error |
+  | `PREP_RWD_DB_1K` | `concept_relationship_db` | 38,570,316 | 324 s, after the owner renewed the expired OAuth grant on `bs-databricks-per-user` |
+
+  On Snowflake: 324 relationship types, 4,402,858 "Maps to" rows.
+- **Not changed, found on the way.** `PREP_RWD_S3_100K` shares `concept` without a target project
+  and `concept_ancestor` not at all, yet `PREP_RWD_SF_100K` syncs from both. The description of
+  `PREP_RWD_SF_100K.concept_ancestor_sf` says "upper case (DEC-RWD-001)", but the table's columns
+  are lowercase; the new dataset's description says lowercase. `PREP_RWD_SF_100K`'s `person`,
+  `condition_era`, `measurement` and most other tables have upper-case columns, against
+  DEC-RWD-001 (W4b.7). The index's 15-table OMOP set (`tools/build_index.py`, `registry/`) does not
+  list `concept_relationship` yet: W4b.9, with `MANDATORY_VOCABULARY`.

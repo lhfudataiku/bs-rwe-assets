@@ -25,7 +25,7 @@
   "TMP_RWD_SF_COLCASE_TEST",
   "TMP_RWD_SOL_V112_TEST"
  ],
- "dss_project_count": 1319,
+ "dss_project_count": 1321,
  "external_projects": {
   "SNOWFLAKESYNPUFOMOP23DATAPREPERATION": false
  },
@@ -9897,6 +9897,37 @@
      },
      "type": "Snowflake"
     },
+    "concept_relationship_sf": {
+     "columns": [
+      [
+       "concept_id_1",
+       "int"
+      ],
+      [
+       "concept_id_2",
+       "int"
+      ],
+      [
+       "relationship_id",
+       "string"
+      ],
+      [
+       "valid_start_date",
+       "dateonly"
+      ],
+      [
+       "valid_end_date",
+       "dateonly"
+      ],
+      [
+       "invalid_reason",
+       "string"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
     "concept_sf": {
      "columns": [
       [
@@ -10825,10 +10856,11 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-11-20T09:41Z",
+   "fetched_at": "2026-11-30T20:56Z",
    "flow_sources": [
     "PREP_RWD_S3_2M3.concept",
     "PREP_RWD_S3_2M3.concept_ancestor",
+    "PREP_RWD_S3_2M3.concept_relationship",
     "PREP_RWD_S3_2M3.condition_era",
     "PREP_RWD_S3_2M3.condition_occurrence",
     "PREP_RWD_S3_2M3.death",
@@ -10845,7 +10877,7 @@
    ],
    "git_references": {},
    "name": "DEMO SF PREP OMOP 2M3",
-   "probed_at": "2026-11-20T09:41Z",
+   "probed_at": "2026-11-30T20:56Z",
    "variables": {
     "local": {},
     "standard": {}
@@ -20090,6 +20122,37 @@
      },
      "type": "Databricks"
     },
+    "concept_relationship_db": {
+     "columns": [
+      [
+       "concept_id_1",
+       "bigint"
+      ],
+      [
+       "concept_id_2",
+       "bigint"
+      ],
+      [
+       "relationship_id",
+       "string"
+      ],
+      [
+       "valid_start_date",
+       "dateonly"
+      ],
+      [
+       "valid_end_date",
+       "dateonly"
+      ],
+      [
+       "invalid_reason",
+       "string"
+      ]
+     ],
+     "connection": "bs-databricks-per-user",
+     "managed": true,
+     "type": "Databricks"
+    },
     "condition_era_db": {
      "columns": [
       [
@@ -20969,10 +21032,11 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-11-23T10:19Z",
+   "fetched_at": "2026-11-30T21:59Z",
    "flow_sources": [
     "PREP_RWD_S3_1K.concept",
     "PREP_RWD_S3_1K.concept_ancestor",
+    "PREP_RWD_S3_1K.concept_relationship",
     "PREP_RWD_S3_1K.condition_era",
     "PREP_RWD_S3_1K.condition_occurrence",
     "PREP_RWD_S3_1K.death",
@@ -20989,7 +21053,7 @@
    ],
    "git_references": {},
    "name": "PREP RWD DB 1K",
-   "probed_at": "2026-11-23T10:19Z",
+   "probed_at": "2026-11-30T21:59Z",
    "variables": {
     "local": {},
     "standard": {}
@@ -21026,6 +21090,37 @@
       "rows": 72374967,
       "source": "sql"
      },
+     "type": "Redshift"
+    },
+    "concept_relationship_rs": {
+     "columns": [
+      [
+       "concept_id_1",
+       "bigint"
+      ],
+      [
+       "concept_id_2",
+       "bigint"
+      ],
+      [
+       "relationship_id",
+       "string"
+      ],
+      [
+       "valid_start_date",
+       "dateonly"
+      ],
+      [
+       "valid_end_date",
+       "dateonly"
+      ],
+      [
+       "invalid_reason",
+       "string"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
      "type": "Redshift"
     },
     "concept_rs": {
@@ -21960,10 +22055,11 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-11-30T09:30Z",
+   "fetched_at": "2026-11-30T20:56Z",
    "flow_sources": [
     "PREP_RWD_S3_1K.concept",
     "PREP_RWD_S3_1K.concept_ancestor",
+    "PREP_RWD_S3_1K.concept_relationship",
     "PREP_RWD_S3_1K.condition_era",
     "PREP_RWD_S3_1K.condition_occurrence",
     "PREP_RWD_S3_1K.death",
@@ -21980,7 +22076,7 @@
    ],
    "git_references": {},
    "name": "PREP RWD RS 1K",
-   "probed_at": "2026-11-30T09:31Z",
+   "probed_at": "2026-11-30T20:56Z",
    "variables": {
     "local": {},
     "standard": {}
@@ -22202,6 +22298,12 @@
      ],
      "connection": "dataiku-managed-storage",
      "managed": true,
+     "probe": {
+      "built": "yes",
+      "error": "",
+      "rows": null,
+      "source": "head"
+     },
      "type": "S3"
     },
     "condition_era": {
@@ -24745,7 +24847,7 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-11-30T15:20Z",
+   "fetched_at": "2026-11-30T20:56Z",
    "flow_sources": [
     "AT_CONCEPT",
     "AT_CONCEPT_ANCESTOR",
@@ -24771,7 +24873,7 @@
    ],
    "git_references": {},
    "name": "PREP RWD S3 100K",
-   "probed_at": "2026-11-30T15:20Z",
+   "probed_at": "2026-11-30T20:56Z",
    "variables": {
     "local": {},
     "standard": {}
@@ -25876,6 +25978,12 @@
      ],
      "connection": "dataiku-managed-storage",
      "managed": true,
+     "probe": {
+      "built": "yes",
+      "error": "",
+      "rows": null,
+      "source": "head"
+     },
      "type": "S3"
     },
     "condition_era": {
@@ -27303,7 +27411,7 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-11-30T09:30Z",
+   "fetched_at": "2026-11-30T21:59Z",
    "flow_sources": [
     "ATHENA_CONCEPT",
     "ATHENA_CONCEPT_ANCESTOR",
@@ -27327,7 +27435,7 @@
    ],
    "git_references": {},
    "name": "PREP RWD S3 1K",
-   "probed_at": "2026-11-30T09:31Z",
+   "probed_at": "2026-11-30T21:59Z",
    "variables": {
     "local": {},
     "standard": {}
@@ -27706,7 +27814,7 @@
      },
      "type": "S3"
     },
-    "concept_relationship_db": {
+    "concept_relationship": {
      "columns": [
       [
        "concept_id_1",
@@ -27735,6 +27843,12 @@
      ],
      "connection": "dataiku-managed-storage",
      "managed": true,
+     "probe": {
+      "built": "yes",
+      "error": "",
+      "rows": null,
+      "source": "head"
+     },
      "type": "S3"
     },
     "condition_era": {
@@ -32618,7 +32732,7 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-11-20T09:41Z",
+   "fetched_at": "2026-11-30T20:56Z",
    "flow_sources": [
     "AT_CONCEPT",
     "AT_CONCEPT_ANCESTOR",
@@ -32627,7 +32741,7 @@
    ],
    "git_references": {},
    "name": "PREP RWD S3 2.3M (OMOP CDM v5.3)",
-   "probed_at": "2026-11-20T09:41Z",
+   "probed_at": "2026-11-30T20:56Z",
    "variables": {
     "local": {},
     "standard": {}
@@ -32664,6 +32778,37 @@
       "rows": 72374967,
       "source": "sql"
      },
+     "type": "Snowflake"
+    },
+    "concept_relationship_sf": {
+     "columns": [
+      [
+       "concept_id_1",
+       "int"
+      ],
+      [
+       "concept_id_2",
+       "int"
+      ],
+      [
+       "relationship_id",
+       "string"
+      ],
+      [
+       "valid_start_date",
+       "dateonly"
+      ],
+      [
+       "valid_end_date",
+       "dateonly"
+      ],
+      [
+       "invalid_reason",
+       "string"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
      "type": "Snowflake"
     },
     "concept_sf": {
@@ -33566,10 +33711,11 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-11-30T15:20Z",
+   "fetched_at": "2026-11-30T20:56Z",
    "flow_sources": [
     "PREP_RWD_S3_100K.concept",
     "PREP_RWD_S3_100K.concept_ancestor",
+    "PREP_RWD_S3_100K.concept_relationship",
     "PREP_RWD_S3_100K.condition_era",
     "PREP_RWD_S3_100K.condition_occurrence",
     "PREP_RWD_S3_100K.death",
@@ -33586,7 +33732,7 @@
    ],
    "git_references": {},
    "name": "PREP RWD SF 100K",
-   "probed_at": "2026-11-30T15:20Z",
+   "probed_at": "2026-11-30T20:56Z",
    "variables": {
     "local": {},
     "standard": {}
@@ -33623,6 +33769,37 @@
       "rows": 72374967,
       "source": "sql"
      },
+     "type": "Snowflake"
+    },
+    "concept_relationship_sf": {
+     "columns": [
+      [
+       "concept_id_1",
+       "bigint"
+      ],
+      [
+       "concept_id_2",
+       "bigint"
+      ],
+      [
+       "relationship_id",
+       "string"
+      ],
+      [
+       "valid_start_date",
+       "dateonly"
+      ],
+      [
+       "valid_end_date",
+       "dateonly"
+      ],
+      [
+       "invalid_reason",
+       "string"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
      "type": "Snowflake"
     },
     "concept_sf": {
@@ -34557,10 +34734,11 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-11-30T09:30Z",
+   "fetched_at": "2026-11-30T20:56Z",
    "flow_sources": [
     "PREP_RWD_S3_1K.concept",
     "PREP_RWD_S3_1K.concept_ancestor",
+    "PREP_RWD_S3_1K.concept_relationship",
     "PREP_RWD_S3_1K.condition_era",
     "PREP_RWD_S3_1K.condition_occurrence",
     "PREP_RWD_S3_1K.death",
@@ -34577,7 +34755,7 @@
    ],
    "git_references": {},
    "name": "PREP RWD SF 1K",
-   "probed_at": "2026-11-30T09:31Z",
+   "probed_at": "2026-11-30T20:56Z",
    "variables": {
     "local": {},
     "standard": {}
