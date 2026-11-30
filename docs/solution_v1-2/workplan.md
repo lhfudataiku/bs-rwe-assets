@@ -167,7 +167,8 @@ section comes after "Build Cohorts" (decision 14):
 ### W4.7 Retirement (step 4 part 7)
 
 **Retirement**, after a backup:
-- the 29 recipes and 30 datasets, and the old dashboard and its 30 insights;
+- the 29 recipes and 30 datasets, and the old dashboard and its 30 insights (30 recipes as retired,
+  with `compute_cohort_definition_filtered`);
 - Setup's dashboard section, `cohort_definition_id` and `section8_tile1.py`;
 - `RETIRING_KEYS` empties.
 
@@ -219,14 +220,14 @@ section comes after "Build Cohorts" (decision 14):
   `comparison_requests` on the main connection.
 - **The backend must be running.** It is set to start automatically. If it is down, the tile says so
   in a sentence, and the dashboard's precomputed page 1 is unaffected.
-- **The presets differ from today's figures** (Charlson variant, windows). Step 0's mapping
+- **The presets differ from today's figures** (Charlson variant, windows). Part 0's mapping
   documents each difference rather than hiding it.
 - **The renderer is an offline dependency.** It is pinned, and its output is checked in, so DSS
   never needs it.
 
 ### W4 execution sequence, gates G4.1–G4.6
 
-**Execution sequence (draft, 2026-11-25).** Each stage ends at a gate. The next stage starts only
+**Execution sequence (2026-11-25; done 2026-11-27).** Each stage ends at a gate. The next stage starts only
 after the gate passes and the owner approves it.
 
 - **Tools.**
@@ -248,6 +249,8 @@ after the gate passes and the owner approves it.
      for byte. Commit with the owner's approval.
   2. **Backup.**
      Gate: a bundle export of SOL, and saved copies of its Setup and its old dashboard definition.
+     Not met: the export failed, and the owner chose to go on, since stage 3 only adds objects
+     ([record](records.md#w45-flow-and-scenarios-step-4-part-5), [OD-43](decisions.md#od-43-no-separate-bundle-export)).
   3. **Flow on SOL only (part 5).** Each new object is named before it is created, and sits next to
      the old ones; nothing is deleted. "Characterize cohorts" runs once on the E4 batch, and one
      pair is requested through the webapp.
@@ -398,6 +401,30 @@ Also noted, no action in this revision:
   2026-11-20.
 - Setup tiles carry an inlined copy of `solution/setup/`. `tools/app_manifest.py --check` belongs in the
   release check.
+
+Open items found in the records, with no open question of their own (collected 2026-11-30):
+
+- **52 TMP tables on Databricks.** Managed `tmp_rwd_sol_v112_test_*` tables in
+  `business_solutions.default`, 39 from W4 and 13 from W4b; dropping them waits for the owner
+  ([W4b.5 record](records.md#w4b5-tmp-redshift-then-databricks-step-4b-stage-5)).
+- **Sharing the extract to Part 3:** see [W4b for the owner](#w4b-for-the-owner).
+- **SOL's bundle content settings** still list `cohort_metadata`, deleted in W3; a failed export
+  left the unusable id `step4-part5-pre-2026-11-25`. `e4-rerun-pre-2026-11-19` is the last bundle
+  ([W4.5 record](records.md#w45-flow-and-scenarios-step-4-part-5), [OD-43](decisions.md#od-43-no-separate-bundle-export)).
+- **"⚠️ Format Solution⚠️" step 8** syncs `cohort` and `cohort_building_log` through a sync recipe, a
+  second producer next to `build_cohorts`; the project macro test runs it ([record](records.md#w1w3-foundation-cohort-build-and-setup-steps-13)).
+- **`OUTPUT_DATA_BAD_DATE` warnings** in the covariate build on DB and RS, unexplained
+  ([record](records.md#w1w3-foundation-cohort-build-and-setup-steps-13)).
+- **Charlson's N on the dashboard.** W4.6 asked whether FeatureExtraction's `count_value` counts only
+  entries with a non-zero score; W4.8 did not answer. W4b.4's parity check reads a missing Charlson
+  row as 0, which suggests it does. To confirm, and to say so on the dashboard
+  ([W4.6 record](records.md#w46-dashboard-and-the-tmp-round-trip-step-4-part-6-stages-4-and-5), [W4b.4 record](records.md#w4b4-sol-step-4b-stage-4)).
+- **Test cohorts 4 and 8** (`step3_quote_test.sql`, `part8_failing_build.sql`) are still registered on
+  SOL ([W4.8 record](records.md#w48-verification-step-4-part-8)).
+- **W3's browser checks** were recorded as not done; W4.8's Setup checks in the owner's browser
+  probably cover them. To confirm ([record](records.md#w1w3-foundation-cohort-build-and-setup-steps-13)).
+- **2.3M timing:** in D1 ([OD-41](decisions.md#od-41-23m-timing-deferred-to-d1)).
+- **Wiki:** the list of imported tables needs `drug_era` ([W4.2 record](records.md#w42-offline-checks-of-the-rendered-sql-step-4-part-2)).
 
 ## Exit gate E5
 

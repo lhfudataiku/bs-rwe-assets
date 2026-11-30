@@ -27,7 +27,7 @@ repo, no stored credentials since 2026-11-23); each resync needs the owner's app
 
 A later v2.0, the Cohort Workbench webapp, is proposed separately in
 [`proposal-v2-cohort-workbench.md`](../proposal-v2-cohort-workbench.md). It builds on R4–R7 and would
-supersede R2 and R3. This plan stays the scope of 1.2 until the owner decides otherwise.
+supersede R2 and R3. This file stays the scope of 1.2 until the owner decides otherwise.
 
 | Item | Topic | Source |
 | --- | --- | --- |
@@ -47,14 +47,14 @@ DSS was changed for it.
 
 ## Current Project Setup
 
-| Section | Tiles | What the user does today |
+| Section (v1.1 #) | Tiles | What the user does today |
 | --- | --- | --- |
-| S1 Connection Reconfiguration | connections, SQL pipeline toggle, "Reconfigure" | One-time |
-| S2 Connect OMOP CDM Standard Tables | prep project, table multiselects, 30 table selects, "Import" | One-time |
-| S3 OMOP CDM Custom Table Name Mapping (optional) | upload a JSON file, type its filename, "Verify" | One-time, by hand |
-| S5 Upload Cohort SQL Scripts & Cohort Metadata | upload scripts, upload a 4-column CSV, "Create cohort definition and scripts", link to mapped scripts | Per submission |
-| S6 Write Cohort to Datasets | "Write Cohort", links to explore `cohort`, `cohort_definition`, `cohort_building_log` | Per submission |
-| S8 Create Cohort Dashboard | pick one cohort, "Rebuild Cohort Dashboard", dashboard link | Per cohort viewed |
+| Connection Reconfiguration (S1) | connections, SQL pipeline toggle, "Reconfigure" | One-time |
+| Connect OMOP CDM Standard Tables (S2) | prep project, table multiselects, 30 table selects, "Import" | One-time |
+| OMOP CDM Custom Table Name Mapping, optional (S3) | upload a JSON file, type its filename, "Verify" | One-time, by hand |
+| Upload Cohort SQL Scripts & Cohort Metadata (S5) | upload scripts, upload a 4-column CSV, "Create cohort definition and scripts", link to mapped scripts | Per submission |
+| Write Cohort to Datasets (S6) | "Write Cohort", links to explore `cohort`, `cohort_definition`, `cohort_building_log` | Per submission |
+| Create Cohort Dashboard (S8) | pick one cohort, "Rebuild Cohort Dashboard", dashboard link | Per cohort viewed |
 
 ## R1. Cohort script table naming (ticket 1)
 
@@ -65,7 +65,7 @@ is present. Without a file, scripts must use bare table names. In practice there
 placeholders (`@cdm_database_schema.<table>`, `@vocabulary_database_schema.<table>`,
 `@target_database_schema.@target_cohort_table`) and bare OMOP names.
 
-**Proposal.** A one-time choice in S2, next to the table mapping:
+**Proposal.** A one-time choice in Connect OMOP CDM Standard Tables, next to the table mapping:
 
 - `cohort_script_table_naming` (SELECT): **OHDSI Atlas placeholders** (default), **Plain OMOP table
   names**, or **Custom prefix**; with `cohort_script_table_prefix` (STRING) for the third, applied to every
@@ -74,8 +74,13 @@ placeholders (`@cdm_database_schema.<table>`, `@vocabulary_database_schema.<tabl
   style reproduces `omop_cdm_atlas.json` exactly; a test compares them.
 - Script ingestion (R2) scans each script for `@<schema>.<table>` references the map does not cover and
   names them in the error, so a wrong choice fails with a readable message before any SQL runs.
-- Remove S3, the "OMOP CDM table variable mapping" folder (`4ktqvA1F`), `cdm_standard_tables_map` and the
+- Remove OMOP CDM Custom Table Name Mapping, the "OMOP CDM table variable mapping" folder (`4ktqvA1F`), `cdm_standard_tables_map` and the
   "Check OMOP Table Variables Mapping" scenario (and its call from "Create Cohort Scripts").
+
+**As built (2026-11-24).** Four choices instead of three: Atlas placeholders, plain names, one prefix,
+and a custom mapping table stored as `cohort_script_table_map`, since Atlas scripts use several
+prefixes. The choice is a custom tile in its own section, "Cohort Script Table Naming", after Cohort
+Ingestion ([OD-30](decisions.md#od-30-setup-revision-of-2026-11-24)).
 
 **Not proposed.** Per-table overrides. No script in `cohort_scripts/` needs one. If a customer does, a
 MAP parameter can be added to the same tile later.
@@ -99,7 +104,7 @@ What this means for repeated submissions:
 - **Names and descriptions are pasted into SQL inside single quotes without escaping**
   (`map_cohort_script_paths.py`, `write_cohorts.py`). A cohort named "Crohn's disease" breaks the
   definition and log SQL.
-- Nothing in Setup shows which cohorts already exist; the S6 links open the raw datasets.
+- Nothing in Setup shows which cohorts already exist; the Write Cohort to Datasets links open the raw datasets.
 
 **Proposal.** Replace the CSV upload with two custom tiles (the HTML/JS + Python `do()` pattern the
 prep-project select box already uses; the Python is inlined by `tools/app_manifest.py`, since tiles
@@ -118,7 +123,7 @@ cannot import the project library on DSS 15.2).
    | Submit | Ticked for new files, unticked for registered ones |
    | Replace | Only offered when the id already exists. Unticked by default |
 
-   Inline checks: unique ids in the batch, positive integers, a name on every submitted row, and a
+   Inline checks: unique ids in the batch, whole numbers of 0 or more ([OD-29](decisions.md#od-29-cohort-id-0-accepted)), a name on every submitted row, and a
    conflicting id needs **Replace**. Saving writes the batch to the project variable `cohort_submission`
    (JSON). Then the existing button runs ingestion.
 3. **Built cohorts** (new, read-only). `do()` reads `cohort_definition` and the latest
@@ -156,7 +161,7 @@ script was exported for, from markers Atlas always writes.
 
 **Today.** One recipe, `compute_cohort_definition_filtered`, keeps the cohort chosen in
 `${cohort_definition_id}`. 30 datasets depend on it; the dashboard "Cohort Discovery Insights" (2 pages)
-shows 25 charts and 5 statistics cards from 11 of them. Switching cohorts means picking one in S8 and
+shows 25 charts and 5 statistics cards from 11 of them. Switching cohorts means picking one in Create Cohort Dashboard and
 force-rebuilding about 20 datasets.
 
 **First proposal and step 4 findings** (superseded on 2026-11-24 by [R3 as decided](#r3-as-decided-owner-2026-11-24)): moved to [records](records.md#w4-inputs-r3-first-proposal-and-findings).
@@ -256,16 +261,16 @@ force-rebuilding about 20 datasets.
   - `characterization_log` records each run: run time, cohort id, the build time of the cohort
     characterized, entries counted, status and error. Setup compares it with
     `cohort_building_log` to show what is out of date.
-  - Everything grows linearly with the number of cohorts. As an estimate, 50 cohorts at about
-    2,000 covariates each give about 100,000 rows per table. Measured on SOL (part 5): about
-    15,000–19,000 covariates per cohort, so about a million rows per table at 50 cohorts.
+  - Everything grows linearly with the number of cohorts. Measured on SOL (part 5): about
+    15,000–19,000 covariates per cohort before the minimum cell count, so about a million rows per
+    table at 50 cohorts.
 - **On request: a comparison between two chosen cohorts.**
   - The standardized differences of a pair are arithmetic on the two cohorts' stored aggregates:
-    one SQL statement that joins about 2 × 2,000 rows. It never reads person-level data.
+    one SQL statement that joins the two cohorts' stored rows (17,448 for the pair 1–2 on SOL). It never reads person-level data.
   - One library function builds that statement, `pair_balance_sql(cohort_a, cohort_b)`. The 1.2
     webapp backend runs it, and the v2.0 Cohort Workbench can call the same function.
-  - Estimated time (not measured yet; part 8 measures it): under a second on a warm Snowflake
-    warehouse or Redshift, one to three seconds on a running Databricks SQL warehouse. A cold
+  - Time: about 0.3–1 s on Snowflake, measured on SOL in part 5 ([record](records.md#w45-flow-and-scenarios-step-4-part-5)). Estimated
+    under a second on Redshift and one to three seconds on a running Databricks SQL warehouse. A cold
     warehouse adds its start-up time.
   - The backend runs it directly, with no scenario, and caches the result in `covariate_balance`
     (decision 10 as revised). The request does not come from Setup (decision 11).
@@ -299,14 +304,16 @@ force-rebuilding about 20 datasets.
       kept, since pairs do not involve the population.
 - **Dashboard.**
   - One single-select filter on the cohort. Its page shows the cohort against the population
-    (precomputed), plus the quarterly prevalence and county incidence views.
+    (precomputed). The county incidence views were dropped and quarterly prevalence deferred
+    ([OD-39](decisions.md#od-39-county-views-dropped-quarterly-deferred)).
   - A second page shows the requested comparison of two cohorts.
   - Every chart reads a small table in full, so no chart samples.
   - The 5 statistics cards become charts or dataset tables.
   - "Build Cohort Dashboard" becomes "Refresh Dashboard", for manual use.
 - **Removed.**
   - The 29 recipes and 30 datasets downstream of `compute_cohort_definition_filtered`, after a
-    backup;
+    backup; as retired, 30 recipes, with `compute_cohort_definition_filtered` itself
+    ([record](records.md#w47-retirement-step-4-part-7));
   - Setup's dashboard section;
   - `cohort_definition_id` and its tile wrapper `section8_tile1.py`.
 - **Kept.** The 5 person-level covariate tables, unchanged, as the contract with `DEMO_SF_RWE`.
@@ -335,8 +342,8 @@ Part 1 pins a release, and part 2 checks these findings again against it. Nothin
 | Dataset Population, card (`population_w_cohort_prepared`) | distinct persons with an observation period | population size: the count of the population pseudo-cohort (−1) | the population needs 365 days of observation (decision 5), so it is smaller |
 | Population Prevalence, card | cohort persons over all persons | cohort-level view: cohort persons over the population | the denominator is the population (decision 5) |
 | Cohort ID, Created Date, Name, Total Occurrence, Distinct Patient Count: 5 statistics cards | from `cohort_definition_filtered` and `cohort_observation`, on a head sample | a per-cohort summary table (id, name, created, entries, persons), shown as a dataset table | not covariates. Cards are not filtered by the dashboard filter (spike, 2026-11-20), so they become a table |
-| Cohort Prevalence by Quarter and Ave Quarterly Occurrence (`cohort_prevalence`) | per quarter, distinct cohort persons spanning it over persons observed in it | kept (decision 7), keyed by cohort | the same figures per cohort |
-| Incidence by County, chart and table (`cohort_location_prepared`) | per county, cohort persons over observed person-years, × 1,000 | kept (decision 7), keyed by cohort; person-years per county computed once | the same figures per cohort. It counts cohort members, not new cases, so it is closer to a rate of membership than an incidence; the name stays |
+| Cohort Prevalence by Quarter and Ave Quarterly Occurrence (`cohort_prevalence`) | per quarter, distinct cohort persons spanning it over persons observed in it | kept (decision 7), keyed by cohort; deferred, no tile in 1.2 ([OD-39](decisions.md#od-39-county-views-dropped-quarterly-deferred)) | the same figures per cohort |
+| Incidence by County, chart and table (`cohort_location_prepared`) | per county, cohort persons over observed person-years, × 1,000 | kept (decision 7), keyed by cohort; person-years per county computed once; dropped 2026-11-26 ([OD-39](decisions.md#od-39-county-views-dropped-quarterly-deferred)) | the same figures per cohort. It counts cohort members, not new cases, so it is closer to a rate of membership than an incidence; the name stays |
 | One tile whose insight `t0koor2` no longer exists | — | dropped | broken today |
 
 **Page 2, "Cohort Covariates".**
@@ -392,6 +399,9 @@ that explicit instead of fragile.
 
 - `register_cohorts`: input `cohort_submission`. Outputs `cohort_definition` and
   `uploaded_cohort_definition`, written in-database through `SQLExecutor2` with escaped literals (R2).
+  As built (step 3), it also maps the scripts: its input is the "Original Scripts" folder and its
+  outputs are the mapped scripts folder (`lMM00YKr`), `cohort_definition` and
+  `uploaded_cohort_definition` ([record](records.md#w1w3-foundation-cohort-build-and-setup-steps-13)).
 - `build_cohorts`:
   - inputs: the mapped scripts folder, the batch, and every imported OMOP table (declared for lineage);
   - outputs: `cohort` (written in-database by the scripts) and `cohort_building_log` (appended).
@@ -428,12 +438,13 @@ drops those of the same script. A run that fails midway leaves them until that c
 
 **Proposal**, inside `build_cohorts` (R5):
 
-- Map `@temp_database_schema.<name>` to `<scratch schema>.rwdtmp_<project key>_<cohort id>_<name>`. The
+- Map `@temp_database_schema.<name>` to `<scratch schema>.rwdtmp_<project key>__c<cohort id>_<name>`. The
   scratch schema is the main connection's default schema unless the optional variable `temp_schema` names
   another. Names are then attributable and unique per project and cohort.
 - Drop that cohort's tables before the run, and again in a `finally` block after it.
-- At the start of every build, drop any `rwdtmp_<project key>_*` table left in the scratch schema by an
-  earlier crash (`SHOW TABLES IN <schema> LIKE 'rwdtmp_<project key>_*'`).
+- At the start of every build, drop any `rwdtmp_<project key>__c*` table left in the scratch schema by an
+  earlier crash (`SHOW TABLES IN <schema> LIKE 'rwdtmp_<project key>__c*'`). The characterization
+  (`__ch_`) and the extract (`__pc_`) use their own prefixes and sweeps, and none touches another's.
 - Note for later: Databricks SQL has a temporary-table feature in preview. When it is generally available,
   rendering Databricks scripts with session temp tables would remove the problem at source.
 
@@ -728,7 +739,7 @@ era in 210 and 410; times are estimates, not runs.
 By the owner's decision, these stay unchanged. The built-in project macro test run before publication
 covers part of them.
 
-- Library sources: `python/solution` from this repo (`solution-revision-v1-2` once repointed), `bs-commons`
+- Library sources: `python/solution` from this repo (`solution-revision-v1-2`, repointed), `bs-commons`
   and the previews.
 - Scenario run-as user.
 - Shipped variable values. R7 changes which keys exist, not this.

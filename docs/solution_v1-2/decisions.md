@@ -116,6 +116,8 @@ Closed in the plan's open questions:
 **Prevalence by quarter and incidence by county stay** as cohort-level views. They are not
 covariates, and the v2.0 proposal keeps them too.
 
+Revised 2026-11-26/27 by [OD-39](decisions.md#od-39-county-views-dropped-quarterly-deferred): the county views are dropped and quarterly prevalence is deferred.
+
 Closed in the plan's open questions:
 
 - [x] Prevalence by quarter and incidence by county. Kept as cohort-level views (owner, 2026-11-24;
@@ -161,6 +163,8 @@ Closed in the plan's open questions:
 
 - [x] How 1.2 runs a requested comparison of two cohorts. A scenario with a cache (owner,
   2026-11-24; R3 decision 10), with no Setup section (R3 decision 11)
+
+The scenario was dropped in the 2026-11-25 revision above: the webapp backend computes the pair.
 
 ### OD-11 Project Setup has no dashboard section
 
@@ -225,6 +229,9 @@ stored or shown. It is a privacy rule, as in OHDSI's tools, not a way to save sp
 - Readability is the dashboard's job (part 6): rank by absolute standardized difference, show
   the top covariates, filter by prevalence. The run time at 2.3M, not storage, is the open risk,
   measured in stage 5 before any trimming is considered.
+
+Revised 2026-11-27: the 2.3M run time is measured in D1, not stage 5 ([OD-41](decisions.md#od-41-23m-timing-deferred-to-d1)). Pairs no longer read
+censored rows as 0: they leave out a row whose side is censored ([OD-42](decisions.md#od-42-censored-covariates-hidden-everywhere)).
 - "Characterize cohorts" computes each cohort's balance against the population from the full
   aggregates, then deletes the stored binary rows under 5. A balance row is kept only when each
   side has 0 or at least 5 people.
