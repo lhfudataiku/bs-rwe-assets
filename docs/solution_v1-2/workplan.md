@@ -1,0 +1,433 @@
+# v1.2 revision: work plan
+
+> **Lifecycle:** Planning · **Part:** 2 · **Audience:** asset owner, whoever runs W5 and D1 ·
+> **Authority:** order, gates and status of the v1.2 revision (phase 4, E5) · **Update when:** a step
+> or gate changes status, or a question opens or closes.
+
+Moved verbatim from [`solution-revision-plan.md`](solution-revision-plan.md) on 2026-11-30. The text
+keeps its original labels (step, part, stage); [`README.md`](README.md#old-to-new) maps them to the
+current ids. What each step ran is in [`records.md`](records.md), the owner's decisions in
+[`decisions.md`](decisions.md).
+
+## Steps
+
+| Step | Work | Verified by |
+| --- | --- | --- |
+| 0. Spike (about 2 days) | `get_location_info()` names on SF, DB and RS; `pre_queries` session temp tables on all three; dashboard filter on statistics cards; a custom tile that reads datasets and writes a variable | Done 2026-11-20: [Spike results](records.md#w0-spike-step-0) |
+| 1. Foundation | R4, R7, R8 | Offline tests; E4 counts unchanged |
+| 2. Cohort build | R5, R6 | Offline tests (statement splitter on every script in `cohort_scripts/`, literal escaping); E4 rerun; a forced failure on Databricks leaves no `rwdtmp_` table |
+| 3. Setup | R1, R2; regenerate tiles with `tools/app_manifest.py` | Two submissions in a row; a reused id is refused without **Replace** and accepted with it; "Built cohorts" lists both batches |
+| 4. Characterization and dashboard | R3 as decided | Same results on SF, DB and RS for the E4 cohorts; independent SQL checks of a binary, a continuous and a concept covariate; standardized differences (precomputed against the population, on request between two cohorts) equal a hand calculation; a batch computes only its own cohorts; all cohorts selectable by filter; the 9 `DEMO_SF_RWE` inputs unchanged. See the [step 4 work session](#w4-characterization-and-dashboard-step-4) |
+| 4b. Patient-level covariates | R9 (after step 4's gate) | Done 2026-11-30: [step 4b execution sequence](#w4b-patient-level-covariates-step-4b). Rendering check in both modes; one E4 extract identical on SF, DB and RS; per-preset datasets match `patient_cov_ref`; aggregate parity with `covariate` and `covariate_continuous`; *Replace* rule; characterization unchanged |
+| 5. Release check | Project macro test; `tools/app_manifest.py --check`; wiki articles 03, 09, 16, 17, 18, 23, 24, 28 and Release Notes 1.2.0, pushed with the owner's approval | Gate below |
+
+Steps 1–3 are done; what was run and found is in [records](records.md#w1w3-foundation-cohort-build-and-setup-steps-13).
+
+## W0–W3 Spike, foundation, cohort build and Setup (steps 0–3)
+
+All four are done. The plan defined them only by their row in the [steps table](#steps); each is
+restated here with its gate and record.
+
+- **W0 Spike (step 0).** Four checks on live DSS: `get_location_info()` names on SF, DB and RS;
+  `pre_queries` session temp tables on all three; a dashboard filter on statistics cards; a custom
+  tile that reads datasets and writes a variable. Done 2026-11-20.
+  [Record](records.md#w0-spike-step-0).
+- **W1 Foundation (step 1).** R4, R7, R8. Gate: offline tests; E4 counts unchanged.
+  [Record](records.md#w1w3-foundation-cohort-build-and-setup-steps-13).
+- **W2 Cohort build (step 2).** R5, R6. Gate: offline tests (the statement splitter on every script
+  in `cohort_scripts/`, literal escaping); E4 rerun; a forced failure on Databricks leaves no
+  `rwdtmp_` table. [Record](records.md#w1w3-foundation-cohort-build-and-setup-steps-13).
+- **W3 Setup (step 3).** R1, R2; tiles regenerated with `tools/app_manifest.py`. Gate: two
+  submissions in a row; a reused id is refused without **Replace** and accepted with it; "Built
+  cohorts" lists both batches. [Record](records.md#w1w3-foundation-cohort-build-and-setup-steps-13),
+  and [the DSS part as run](records.md#w3-dss-part-as-run-step-3).
+
+## W4 Characterization and dashboard (step 4)
+
+The repo part comes first, with offline tests. The DSS part follows, with the owner's approval.
+
+### W4.0 Map today's figures to the decided presets (step 4 part 0)
+
+**Map today's figures to the decided presets.** Decisions 5–8 settle the open items. Output: a
+mapping table in this plan, from each of today's figures to its preset and window (or to the
+quarterly and county views), noting where figures will differ and why.
+*Drafted 2026-11-25:* [part 0 mapping](solution-revision-plan.md#step-4-part-0-todays-figures-mapped-to-the-presets-2026-11-25),
+accepted by the owner on 2026-11-25 with its two points (visits long-term only, the preset's
+Charlson rules).
+
+### W4.1 Rendering toolchain (step 4 part 1)
+
+**Rendering toolchain.**
+- `tools/render_feature_extraction.py` pins a FeatureExtraction release (templates and
+  `PrespecAnalyses.csv`) and the SqlRender jar.
+- It renders the chosen presets with fixed parameters and translates them to Snowflake, Spark
+  and Redshift.
+- It writes `solution/characterization/sql/<dialect>/` with a NOTICE. A rerun reproduces the
+  files byte for byte.
+
+*Done (2026-11-25):* [record](records.md#w41-rendering-toolchain-step-4-part-1).
+
+### W4.2 Offline checks of the rendered SQL (step 4 part 2)
+
+**Offline checks of the rendered SQL.**
+- Every file splits into statements, every `@cdm_database_schema.<table>` names an OMOP table the
+  project imports as a dataset, and its scratch tables render.
+- The dialect fingerprint matches its folder.
+
+*Done (2026-11-25):* [record](records.md#w42-offline-checks-of-the-rendered-sql-step-4-part-2).
+
+### W4.3 Engine (step 4 part 3)
+
+**Engine.** `solution/pipelines/characterize_cohorts.py`, the body of one static recipe:
+- choose what to characterize (decisions 14, 15): the saved batch, `characterization_submission`
+  (cleared after a successful run), checked again against the data as the cohort ingestion
+  does, and the population pseudo-cohort (reserved id −1, never written to `cohort`) when it
+  has none or the data was re-imported since;
+- copy their rows into one scratch cohort table, the `@characterization_cohort`, and run the
+  rendered SQL once for all of them;
+- replace each `@cdm_database_schema.<table>` with the resolved name of that table's dataset
+  (`get_sql_path`), through a fixed map, never the user's `cohort_script_table_naming`;
+- write `covariate`, `covariate_continuous`, `covariate_ref`, `analysis_ref`;
+- delete and insert by cohort id, in one session, and append to `characterization_log`. One
+  set-based run cannot fail per cohort as the build does, so a failed run writes nothing,
+  logs every cohort it held as failed, and leaves them to the next click;
+- give the Databricks scratch tables their own prefix, which the crash sweep also matches
+  (part 2);
+- the status of each built cohort for Setup: Not characterized, In batch (saved, not run yet),
+  Characterized (when), Rebuilt since characterized, Data re-imported since characterized,
+  Characterization failed. A cohort whose latest build failed is not offered.
+- **Shared with registration.** `solution/setup/registration.py` already builds rows with a
+  status and the two ticks, checks a batch ("already exists: tick Replace") and turns it into a
+  submission. That logic moves to one module used by both tiles, so the two batches follow the
+  same rules and sentences; each keeps only what is its own (scripts and dialect for
+  registration, build and characterization logs here).
+
+*Done offline (2026-11-25):* [record](records.md#w43-engine-step-4-part-3).
+
+### W4.4 Standardized differences (step 4 part 4)
+
+**Standardized differences.**
+- Precomputed: `covariate_balance`, each cohort of the batch against the population.
+- On request: `pair_balance_sql(cohort_a, cohort_b)`, which builds one statement over the stored
+  aggregates, run by the webapp backend (decision 10 as revised).
+- `solution/compare/` also holds the webapp's services: the list of characterized cohorts, the
+  cache lookup, the rights check, and computing a pair in the background and reporting its
+  state. Each is unit-tested with DSS stubbed.
+- Unit tests cover the formulas, zero variance, the antisymmetry of A–B against B–A, and a
+  covariate present in only one of the two cohorts.
+
+*Done offline (2026-11-25):* [record](records.md#w44-standardized-differences-step-4-part-4).
+
+### W4.5 Flow and scenarios (step 4 part 5)
+
+**Flow and scenarios.** Setup's dashboard section goes (part 7). A "Characterize Cohorts"
+section comes after "Build Cohorts" (decision 14):
+- a short text: what is characterized, that existing results are kept, how to redo one;
+- a "Characterization batch" custom tile, built on the "Register cohorts" tile (decision 14):
+  - the same table: fixed height with a scrollbar and a sticky header, a count line
+    ("N cohort(s), M in batch"), a "Refresh list" button, and refresh on hover and focus that
+    keeps the user's edits;
+  - one row per built cohort: id, name, subjects, built on, status (part 3), *In batch* and
+    *Replace*. The population is a fixed first row, ticked automatically when it needs
+    computing;
+  - a "Save batch" button that checks the batch (a characterized cohort needs *Replace*; a
+    cohort whose latest build failed cannot be included) and saves it to the local variable
+    `characterization_submission` (added to the variable contract), or lists every problem;
+- the "Characterize cohorts" button, which runs the new scenario on the saved batch.
+- The HTML and JS start from `register_cohorts.{html,js}`. If the two tiles stay alike, the
+  shared parts move to one template that `tools/app_manifest.py` fills for each.
+- New:
+  - the `comparison_requests` table (appended by the webapp);
+  - `covariate_balance`, holding both the population rows and the cached pairs;
+  - the "Compare cohorts" code webapp, with its backend started automatically. It computes
+    requested pairs itself; there is no "Compare cohorts" recipe or scenario (decision 10).
+- Re-characterizing a cohort deletes its cached pairs (part 4).
+- New recipe and scenario: "Characterize cohorts" (reads `cohort`, `cohort_building_log` and the
+  OMOP tables; writes the four FeatureExtraction tables, the population rows of
+  `covariate_balance` and `characterization_log`), run from Setup only.
+- "Build cohorts" and "Import Datasets" are unchanged: neither characterizes.
+- "Refresh Dashboard" refreshes the dashboard's datasets only; it never characterizes.
+
+*Done (repo 2026-11-25; SOL, stage 3 gate passed 2026-11-26):* [record](records.md#w45-flow-and-scenarios-step-4-part-5).
+
+### W4.6 Dashboard (step 4 part 6)
+
+**Dashboard.** *Done (2026-11-27): stage 4 gate passed, part closed below.*
+- A new "Cohort Characterization" dashboard.
+- Page 1, filtered by cohort: the cohort against the population. It shows prevalence of binary
+  covariates, distributions of continuous covariates, the covariates with the largest absolute
+  standardized differences, and the quarterly prevalence and county incidence views.
+- Page 2: the "Compare cohorts" webapp tile at the top, with cohort B set to "Population" by
+  default. Below it, the charts of `covariate_balance`, filtered by cohort and comparator.
+- Every chart reads a small table in full.
+- It is built first, next to the old dashboard.
+
+*Records of the dashboard (stage 4 gate passed 2026-11-27) and of stage 5 on TMP:* [record](records.md#w46-dashboard-and-the-tmp-round-trip-step-4-part-6-stages-4-and-5).
+
+### W4.7 Retirement (step 4 part 7)
+
+**Retirement**, after a backup:
+- the 29 recipes and 30 datasets, and the old dashboard and its 30 insights;
+- Setup's dashboard section, `cohort_definition_id` and `section8_tile1.py`;
+- `RETIRING_KEYS` empties.
+
+*Done on SOL (2026-11-27):* [record](records.md#w47-retirement-step-4-part-7).
+
+### W4.8 Verification (step 4 part 8)
+
+**Verification.**
+- E4 on SOL (Snowflake) and TMP (Redshift, Databricks): identical results across the three.
+- Independent SQL checks: share of women, mean age, one condition group in the long-term
+  window.
+- Standardized differences against a hand calculation, for the population and for one pair of
+  E4 cohorts requested on demand.
+- After two build batches, the tile ticks every new cohort *In batch*, and one run
+  characterizes both batches, which is checked in `characterization_log` and the job log. Run
+  again with nothing ticked, it characterizes nothing.
+- A characterized cohort ticked *In batch* without *Replace* is refused with a sentence, and
+  nothing is saved.
+- Rebuilding a characterized cohort with Replace shows it as "Rebuilt since characterized" and
+  leaves its figures. Ticked *In batch* and *Replace*, it is re-characterized alone, and its
+  cached pairs are deleted.
+- A cohort whose build failed is not offered.
+- The cache: a second request for the same pair computes nothing, and re-characterizing one of
+  its cohorts makes the next request recompute it.
+- The webapp, from the dashboard: request a pair, see it computed, then select it in the filter.
+  An unbuilt cohort is not offered. With cohort B left at "Population", nothing runs and the
+  result shows at once.
+- The filter shows each E4 cohort.
+- The schemas of the 9 `DEMO_SF_RWE` inputs are unchanged.
+- Timing of one batch, with population size and cohort count recorded.
+
+*Done on SOL (2026-11-27):* [record](records.md#w48-verification-step-4-part-8).
+
+### W4.9 Write-up (step 4 part 9)
+
+**Write-up.** Results in this plan; wiki articles listed for step 5.
+
+### W4 risks
+
+- **Speed at 2.3M with 50 cohorts.** The population is characterized once per import, and cohorts
+  once per batch. Partition the result tables by cohort id if needed.
+- **Waiting for a comparison.** The arithmetic takes about a second and runs in the backend, with
+  no scenario (decision 10 as revised). A cold warehouse adds its start-up time; the tile polls, so
+  the request does not time out. The time from request to chart is measured in part 8.
+- **The webapp backend acts for the viewer.** It runs as one configured identity. A dashboard reader
+  without the right to change the project could still have a pair written through it, so the
+  backend checks the caller's rights on the project before it writes anything, and records who
+  asked. The webapp's "run as" user must be able to write `covariate_balance` and
+  `comparison_requests` on the main connection.
+- **The backend must be running.** It is set to start automatically. If it is down, the tile says so
+  in a sentence, and the dashboard's precomputed page 1 is unaffected.
+- **The presets differ from today's figures** (Charlson variant, windows). Step 0's mapping
+  documents each difference rather than hiding it.
+- **The renderer is an offline dependency.** It is pinned, and its output is checked in, so DSS
+  never needs it.
+
+### W4 execution sequence, gates G4.1–G4.6
+
+**Execution sequence (draft, 2026-11-25).** Each stage ends at a gate. The next stage starts only
+after the gate passes and the owner approves it.
+
+- **Tools.**
+  - The repo and `dku` carry parts 1–5 and 7. The library, the rendered SQL, the recipes, the
+    scenarios and the webapp code live in the repo with offline tests. They reach DSS as in step 3
+    and E4: library resync, recipe code, scenario steps.
+  - Dataiku Headless (the `dataiku-headless@dataiku` plugin, through Cobuild) carries part 6: the
+    charts and dataset tables, the two dashboard pages, their filters and the webapp tile. Its read
+    tools (`list_dashboards`, `get_dashboard_settings`, `list_insights`, `get_insight_settings`)
+    change nothing. Every change goes through a Cobuild conversation.
+  - Neither tool renders the dashboard, and the organisation's browser policy blocks
+    `design.solutions.dataiku-dss.io` in both Claude browsers (built-in and Claude in Chrome,
+    2026-11-25). The owner checks every page visually. `dku dashboard validate` pre-checks a layout.
+  - Cobuild is not used for the flow: it prefers visual recipes, and Headless forbids falling back
+    to raw API calls.
+- **Stages.**
+  1. **Repo only (parts 0–4).** Nothing changes on DSS.
+     Gate: the owner accepts the mapping table, the tests pass, and the rendering reproduces byte
+     for byte. Commit with the owner's approval.
+  2. **Backup.**
+     Gate: a bundle export of SOL, and saved copies of its Setup and its old dashboard definition.
+  3. **Flow on SOL only (part 5).** Each new object is named before it is created, and sits next to
+     the old ones; nothing is deleted. "Characterize cohorts" runs once on the E4 batch, and one
+     pair is requested through the webapp.
+     Gate: the independent SQL checks and the hand-calculated standardized differences (population
+     and one pair) match, and a second request for the same pair computes nothing.
+  4. **Dashboard with Cobuild, on SOL (part 6).** One unit of work per Cobuild turn, in this order:
+     page 1 insights; page 1 layout and cohort filter; the webapp insight; page 2 and its filters.
+     - Each turn names the datasets and insights read beforehand.
+     - Inspection turns use `allow_edit_project=false`, building turns `true`.
+     - A deletion confirmation from Cobuild is never answered: it goes to the owner, since this
+       stage deletes nothing.
+     - After each turn the dashboard definition is read again, and the owner looks at the page.
+     - Cobuild conversations live only in the Headless server process, so the stage runs in one
+       session. Nobody builds in the UI on SOL meanwhile.
+     Gate: the owner accepts both pages visually, and the webapp works from the dashboard: request a
+     pair, see it computed, filter to it; with cohort B left at "Population", nothing runs.
+  5. **TMP: Redshift, then Databricks.** The E4 round trip, without the dashboard.
+     Gate: the same results as Snowflake, and the 9 `DEMO_SF_RWE` input schemas unchanged.
+  6. **Retirement (part 7).** With `dku`, from an explicit list the owner approves, not through
+     Cobuild.
+     Gate: the gate to exit phase 4 above.
+- **Before stage 4.** The owner enables the plugin (it is registered as the `dataiku` marketplace but
+  not enabled) and starts a new session, whose setup skill connects it to the design instance.
+  Stages 1–3 do not need it.
+
+Then D1 copies the solution on the head of `solution-revision-v1-2`.
+
+## W4b Patient-level covariates (step 4b)
+
+**Step 4b status (2026-11-30): repo part done (`cb94a16`, `1b70539`, `b15b6ff`); DSS part done on
+SOL and TMP, both on `b15b6ff`; R9's gate passed in stages 4 and 5. Step 4b is done.** Open: the
+52 TMP tables left on Databricks, and sharing the extract to Part 3 (below).
+
+Each stage ends at a gate. The next stage starts only after the gate passes and the owner approves
+it. Every DSS change names its project and objects first; every commit and push is approved
+separately. Tools as in step 4: the repo and `dku`; Setup and tile checks in the owner's browser.
+
+**Before stage 1:** offline render trial, [record](records.md#w4b-offline-render-trial-before-w4b1).
+
+### W4b.1 Rendering (step 4b stage 1)
+
+**Rendering (repo only).**
+- `tools/render_feature_extraction.py` also renders the 11 presets in non-aggregated mode into
+  `solution/characterization/sql/<dialect>/person/`.
+- `MANIFEST.json` records both modes and, for the person mode, the analysis id each scratch table
+  holds; `--check` covers both.
+- Tests: ids equal in both modes; the 20 aggregated files unchanged byte for byte; the person
+  files split, render their scratch tables and read only the 7 OMOP tables.
+
+Gate: `--check` passes in both modes, the aggregated files are unchanged, the tests pass.
+Commit with the owner's approval.
+
+*Done (2026-11-27):* [record](records.md#w4b1-rendering-step-4b-stage-1).
+
+### W4b.2 Engine (step 4b stage 2)
+
+**Engine (repo only).**
+- `solution/setup/extraction.py`: the batch rules on `solution/setup/batch.py`. Rows of built
+  cohorts with their extraction status (Not extracted, In batch, Extracted, Rebuilt since
+  extracted, Data re-imported since extracted, Extraction failed); nothing ticked by default; an
+  extracted cohort is redone only with *Replace*; saved entries carry `saved` and expire once
+  extracted after it (the part 8 rule of `live_submission`).
+- The SQL of one run, in one session: the scratch cohort table with `row_id`, the person-mode
+  construction, then per preset delete and insert by cohort id from that preset's scratch table
+  joined on `row_id`; `patient_cov_ref` gains new ids only, with its `dataset` column; the
+  cleanup. Every read runs before the first delete. No minimum cell count (decision 4).
+- `solution/pipelines/extract_patient_covariates.py` and `dss/recipes/extract_patient_covariates.py`:
+  the saved batch checked again as the authority, `patient_cov_log` (one row per cohort and run:
+  status, error, timing, a row count per preset), the batch cleared after a success.
+- Databricks scratch tables `rwdtmp_<key>__pc_<name>`, with a sweep that leaves the build's and
+  the characterization's alone.
+- `extraction_submission` added to the variable contract.
+
+Gate: offline tests pass. Commit with the owner's approval.
+
+*Done (2026-11-27):* [record](records.md#w4b2-engine-step-4b-stage-2).
+
+### W4b.3 Setup (step 4b stage 3)
+
+**Setup (repo only).**
+- A part heading **Patient Covariates** after "Cohort Characterization"; a section "Extract
+  Patient Covariates" with its text, the "Extraction batch" tile, the "Extract patient
+  covariates" button (scenario `Extract_Patient_Covariates`) and a link to `patient_cov_log`
+  (`HEADINGS`, `OWN_SECTIONS`, `CUSTOM_TILES`).
+- "Refresh list" keeps only the user's ticks; status and times are read fresh (part 8).
+- The shared parts of the two batch tiles move to one template filled by `tools/app_manifest.py`.
+
+Gate: the inlined tiles run in the tests; the characterization tile behaves as before. Commit and
+push with the owner's approval.
+
+*Done (2026-11-27):* [record](records.md#w4b3-setup-step-4b-stage-3).
+
+### W4b.4 SOL (Snowflake) (step 4b stage 4)
+
+**SOL (Snowflake).**
+- Backup outside the repo: Setup manifest, variables, scenarios. Library resync.
+- Zone "Patient Covariates": the 11 `patient_cov_*` datasets, `patient_cov_ref` and
+  `patient_cov_log`, managed on `bs-snowflake` (`managed: true` and a sibling's params); the recipe
+  `extract_patient_covariates`; the scenario "Extract Patient Covariates" (one forced,
+  non-recursive build, no trigger). Setup applied with `app-designer`, then `--check`.
+- The owner saves cohorts 1–3 in the tile and runs the extract.
+
+Gate, read with `dku`:
+- every row of a per-preset dataset has that preset's analysis id, and every covariate is in
+  `patient_cov_ref` with that dataset's name;
+- binary: rows per covariate equal `covariate.sum_value`; ids in `covariate_censored` have 1 to
+  4 rows; no other ids;
+- continuous: the mean over the cohort's entries equals `covariate_continuous`'s mean;
+- characterization unchanged: aggregate fingerprints of `covariate`, `covariate_continuous`,
+  `covariate_ref`, `analysis_ref`, `covariate_balance` and `covariate_censored` equal before and
+  after;
+- *Replace*: cohort 1 ticked without it is refused and nothing is saved; with it, its rows are
+  replaced without duplicates; a run with nothing ticked extracts nothing; the saved batch has
+  expired after the run;
+- timing recorded.
+
+*Done (2026-11-30): gate passed on SOL_RWD_COHORT_DISCOVERY.* [Record](records.md#w4b4-sol-step-4b-stage-4).
+
+### W4b.5 TMP: Redshift, then Databricks (step 4b stage 5)
+
+**TMP: Redshift, then Databricks.** Objects as on SOL, without Setup; the E4 batch saved in
+`extraction_submission` directly. Extract cohorts 1–3 on Redshift; switch to Databricks as in
+stage 5 of step 4, rebuild E4, extract, check no `rwdtmp_` table is left; switch back and
+register and build the Redshift E4 scripts again.
+
+Gate: identical to Snowflake, compared only through aggregates computed in each database
+(rows, distinct ids, value sums per dataset and cohort; `patient_cov_ref` rows).
+
+*Done (2026-11-30): gate passed on TMP_RWD_SOL_V112_TEST.* [Record](records.md#w4b5-tmp-redshift-then-databricks-step-4b-stage-5).
+
+### W4b.6 Write-up (step 4b stage 6)
+
+**Write-up.** Results in this plan, the step table row, the registry pin. Commit and push with
+the owner's approval.
+
+### W4b for the owner
+
+- Sharing the 11 datasets and `patient_cov_ref` to Part 3: not in the gate, and `DEMO_SF_RWE` keeps
+  its 5 tables in 1.2. Proposed for step 5 or D1.
+
+## W5 Release check (step 5)
+
+Work and gate as in the [steps table](#steps). Carry-overs:
+
+Also noted, no action in this revision:
+
+- `PREP_RWD_S3_1K` and `PREP_RWD_S3_100K` still repeat visit ids; 2.3M has one row per visit since
+  2026-11-20.
+- Setup tiles carry an inlined copy of `solution/setup/`. `tools/app_manifest.py --check` belongs in the
+  release check.
+
+## Exit gate E5
+
+Cited by the migration plan as the gate of E5 (`G-E5`).
+
+**Gate to exit phase 4:**
+
+- E4 rerun gives identical counts on SF, DB and RS and equals 611, 593 and 247;
+- the multi-submission test passes;
+- the dashboard shows every built cohort against the population without a rebuild, and a requested
+  comparison of two cohorts;
+- the project macro test passes;
+- Setup has no custom-mapping, metadata-CSV or dashboard section, and has a "Characterize Cohorts"
+  section whose batch tile includes new cohorts by default and redoes a characterized one only
+  with *Replace*;
+- Setup has a "Patient Covariates" part whose "Extract Patient Covariates" section extracts the
+  batch's cohorts into the per-preset datasets and `patient_cov_ref` (R9).
+
+## Open questions
+
+- [x] Closed questions (R3 design, population, presets, views, pairs, comparison, webapp,
+  metadata CSV, `condition_count_for_charlson_score`, statistics cards) moved to their
+  entries: [OD-01](decisions.md#od-01-reference-group-the-population)–[OD-13](decisions.md#od-13-cohort-b-defaults-to-the-population), [OD-26](decisions.md#od-26-condition_count_for_charlson_score-dropped), [OD-28](decisions.md#od-28-metadata-csv-dropped), [OD-45](decisions.md#od-45-statistics-cards-become-charts-and-dataset-tables)
+- [ ] **Q1.** Databricks scratch schema: the connection default, or a dedicated `temp_schema`
+- [ ] **Q2.** Boundary between Part 2 and Part 3 (R9): option A in 1.2, option C reserved for v2.0; to
+  discuss with the team before the decision register. Analysis for that discussion:
+  [Part 2/3 boundary](solution-revision-plan.md#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30)
+- [ ] **Q3.** Quarterly prevalence per cohort (R3 decision 7): a change of the characterization recipe; the
+  dashboard has no tile for it yet (part 6 closed without it, 2026-11-27). The county views are dropped
+- [ ] **Q4.** When `DEMO_SF_RWE` moves from the 5 hand-built tables to the `patient_cov_` datasets, and with which
+  presets for its propensity models (LEGEND used thousands of characteristics; today's 11 presets
+  are a review set). Proposed after D2, against its Cox baseline; the 30-day visits have no preset
+  among the 11 ([analysis](solution-revision-plan.md#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30))
