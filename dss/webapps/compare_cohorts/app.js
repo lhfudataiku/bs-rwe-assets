@@ -1,4 +1,4 @@
-// "Compare cohorts" standard webapp (solution-revision-plan.md R3, decisions 10, 12, 13; step 4 part 6).
+// "Compare cohorts" standard webapp (docs/solution_v1-2/scope.md R3; OD-10, OD-12, OD-13; W4.6).
 // Lists the characterized cohorts, asks the backend for a pair, and polls until it is computed and the
 // dashboard's page 2 datasets are rebuilt. Inside the dashboard it follows the page filters (DSS sends
 // them as `message` events) and, once a pair is ready, reloads the page with the filters set to that

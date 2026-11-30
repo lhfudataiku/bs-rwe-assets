@@ -1,7 +1,7 @@
-"""Step 4 part 4: standardized differences, the comparison cache and the webapp services.
+"""W4.4: standardized differences, the comparison cache and the webapp services.
 
 The balance SQL is run in SQLite over small stored aggregates and checked against a hand
-calculation of the two formulas (decision 3).
+calculation of the two formulas (OD-03).
 """
 import math
 import sqlite3

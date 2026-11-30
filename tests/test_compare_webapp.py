@@ -1,4 +1,4 @@
-"""dss/webapps/compare_cohorts/backend.py: the routes wire DSS and Flask to the services (step 4 part 5)."""
+"""dss/webapps/compare_cohorts/backend.py: the routes wire DSS and Flask to the services (W4.5)."""
 import os
 import sys
 import types

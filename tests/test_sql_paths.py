@@ -7,7 +7,7 @@ import stubs
 stubs.install()
 from solution.recipes import sql_script_function as f  # noqa: E402
 
-# Names DSS returned in the spike (solution-revision-plan.md, "Spike results", R4).
+# Names DSS returned in the spike (W0, docs/solution_v1-2/records.md; R4).
 RESOLVED = {
     "Snowflake": '"DKU_SOLUTION_DESIGN"."SOL_DESIGN"."PREP_RWD_SF_1K_PERSON_SF"',
     "Databricks": "`se-sandbox`.`business_solutions`.`PREP_RWD_DB_1K_person_db`",

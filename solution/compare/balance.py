@@ -1,4 +1,4 @@
-"""Standardized differences over stored aggregates (solution-revision-plan.md, R3 decisions 3, 8-10).
+"""Standardized differences over stored aggregates (docs/solution_v1-2/scope.md, R3; OD-03, OD-08–OD-10).
 
 A cohort's covariates are stored once, in FeatureExtraction's aggregated format (`covariate`,
 `covariate_continuous`). The balance between a cohort and a comparator, the population (id -1) or
@@ -29,7 +29,7 @@ Minimum cell count (owner, 2026-11-25): no binary covariate held by 1 to 4 peopl
 The SQL uses only what Snowflake, Databricks and Redshift share (derived tables, UNION, CROSS JOIN,
 COALESCE, NULLIF, SQRT, ABS), so one text serves all three. Pure and import-free: it is tested
 offline, "Characterize cohorts" runs it against the population, and the "Compare cohorts" webapp
-backend runs `pair_balance_sql` for a requested pair (decision 10 as revised, 2026-11-25).
+backend runs `pair_balance_sql` for a requested pair (OD-10 as revised, 2026-11-25).
 """
 POPULATION_ID = -1
 MIN_CELL_COUNT = 5
@@ -140,7 +140,7 @@ def balance_sql(paths, cohort_ids, comparator_id=POPULATION_ID, min_cell_count=M
 
 
 def pair_balance_sql(paths, cohort_a, cohort_b):
-    """The balance of cohort A against cohort B (B may be the population, -1). Decision 8."""
+    """The balance of cohort A against cohort B (B may be the population, -1). OD-08."""
     return balance_sql(paths, [cohort_a], cohort_b)
 
 
@@ -154,7 +154,7 @@ def write_balance_statements(paths, cohort_ids, comparator_id=POPULATION_ID):
 
 
 def recharacterized_statements(paths, recharacterized_ids, population_balance_ids):
-    """The balance statements of one characterization run (decision 10, the cache).
+    """The balance statements of one characterization run (OD-10, the cache).
 
     recharacterized_ids: the user's cohorts characterized again or for the first time; every cached
     pair naming one of them is deleted, to be recomputed on the next request.
@@ -197,7 +197,7 @@ def pair_cached_query(path, cohort_a, cohort_b):
             % (path, _id(cohort_a), _id(cohort_b)))
 
 
-# The dashboard's page 2 reads this flow-built copy of `covariate_balance`, with labels (step 4 part 6).
+# The dashboard's page 2 reads this flow-built copy of `covariate_balance`, with labels (W4.6, OD-38).
 # Its columns are DSS-managed and lower case, so they are quoted on Snowflake.
 DISPLAY_TABLE = "covariate_balance_display"
 QUOTES = {"Snowflake": '"%s"', "Redshift": '"%s"', "Databricks": "`%s`"}

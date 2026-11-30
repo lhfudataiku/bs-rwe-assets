@@ -10,7 +10,7 @@ OMOP_CDM_KEYS = [
 
 OMOP_RESULTS_SCHEMA_KEYS = ["cohort", "cohort_definition"]
 
-# Project variable contract (solution-revision-plan.md, R7). `standard` holds shipped defaults and
+# Project variable contract (docs/solution_v1-2/scope.md, R7). `standard` holds shipped defaults and
 # tunables; `local` holds whatever Project Setup writes. Code reads both through
 # solution.utils.variables.get_setting (local, then standard). tests/test_variables.py and
 # `tools/app_manifest.py --check` fail on a key outside this contract.
@@ -26,7 +26,7 @@ LOCAL_KEYS = frozenset([
     "omop_cdm_standard_tables_import", "omop_standardised_vocabulary_tables_import",
     "cohort_script_table_prefix", "cohort_script_table_map",  # R1
     "cohort_submission",  # R2
-    "characterization_submission",  # R3, decisions 14-15
+    "characterization_submission",  # R3, OD-14 and OD-15
     "extraction_submission",  # R9
 ] + OMOP_CDM_KEYS)
 

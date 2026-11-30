@@ -156,7 +156,7 @@ class RunStatements(unittest.TestCase):
             self.assertIn("NOT IN (SELECT covariate_id FROM DB.RES.PATIENT_COV_REF)", after[22], ct)
             code = [re.sub(r"--[^\n]*", "", s).split()[0] for s in after[23:]]
             self.assertEqual(set(code), {"DROP", "TRUNCATE"}, ct)  # cleanup only
-            # No minimum cell count (decision 4), and the characterization's tables are never touched.
+            # No minimum cell count (OD-20), and the characterization's tables are never touched.
             self.assertNotIn("< 5", text, ct)
             for name in CHARACTERIZATION_TABLES:
                 self.assertNotIn("DB.RES.%s " % name, text + " ", ct)
@@ -171,7 +171,7 @@ class RunStatements(unittest.TestCase):
                 self.assertRegex(text, r"CREATE (TEMP )?TABLE %s(?!\w)" % re.escape(name), ct)
 
     def test_every_qualified_omop_column_has_its_table_in_scope(self):
-        # Step 4 part 5: `condition_era.person_id` fails once the table has a quoted full name.
+        # W4.5: `condition_era.person_id` fails once the table has a quoted full name.
         for ct in st.FOLDERS:
             for statement in self.statements(ct)[0]:
                 for name in set(re.findall(r"\b(%s)\.\w+" % "|".join(pc.OMOP_TABLES), statement)):
@@ -245,7 +245,7 @@ class OutputSqlRuns(unittest.TestCase):
         return sorted(self.db.execute("SELECT * FROM %s" % table).fetchall())
 
     def test_one_row_per_entry_in_its_preset_and_the_reference(self):
-        # Subject 7 has two entries in cohort 1: each keeps its own rows (decision 3).
+        # Subject 7 has two entries in cohort 1: each keeps its own rows (OD-19).
         self.load([(1, 1, 7, "2020-01-01"), (2, 1, 7, "2020-06-01"), (3, 2, 8, "2020-02-01")],
                   [("cov_3", 1, 8507001, 1), ("cov_3", 2, 8507001, 1), ("cov_3", 3, 8532001, 1),
                    ("cov_9", 1, 1002, 71), ("cov_9", 2, 1002, 72), ("cov_1", 3, 201826210, 1)])

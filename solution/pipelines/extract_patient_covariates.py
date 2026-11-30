@@ -10,7 +10,7 @@ the "Extraction batch" tile in `extraction_submission`:
 - one FeatureExtraction run in non-aggregated mode covers all of them, in one session
   (`extraction.extraction_statements`), and writes one row per cohort entry and covariate into
   the dataset of its preset, and the new covariates into `patient_cov_ref`. Complete cohorts: no
-  sampling, matching, trimming or minimum cell count (R9 decision 4);
+  sampling, matching, trimming or minimum cell count (OD-20);
 - `patient_cov_log` gets one row per cohort: SUCCESS with its entries and rows per preset, or
   FAILED with the error for every cohort of a failed run; the saved batch is cleared after a
   success. Characterization's tables are never read or written.

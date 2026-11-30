@@ -1,5 +1,5 @@
-# Python backend of the "Compare cohorts" standard webapp (solution-revision-plan.md R3, decisions 10, 12, 13).
-# After writing a pair it rebuilds the dashboard's page 2 datasets (step 4 part 6, owner 2026-11-27).
+# Python backend of the "Compare cohorts" standard webapp (docs/solution_v1-2/scope.md R3; OD-10, OD-12, OD-13).
+# After writing a pair it rebuilds the dashboard's page 2 datasets (W4.6, OD-38).
 # DSS provides the Flask `app`. Each route calls one service in solution/compare/services.py, which
 # holds the logic and its tests; this file only wires DSS and Flask to it.
 import dataiku

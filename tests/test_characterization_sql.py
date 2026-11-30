@@ -1,4 +1,4 @@
-"""The checked-in FeatureExtraction SQL (step 4 parts 1 and 2; R9 stage 1).
+"""The checked-in FeatureExtraction SQL (W4.1 and W4.2; W4b.1).
 
 Part 1: complete, rendered, in its folder's dialect. Part 2: it fits the build machinery (R5, R6):
 it splits into statements, its scratch tables are created before use and dropped, Databricks scratch
@@ -75,7 +75,7 @@ class RenderedSql(unittest.TestCase):
         self.assertTrue(modes["aggregated"]["aggregated"])
         self.assertFalse(modes["person"]["aggregated"])
         self.assertEqual(modes["person"]["row_id_field"], "row_id")
-        # One scratch table per preset, each holding one of its analyses (R9 decision 7).
+        # One scratch table per preset, each holding one of its analyses (OD-23).
         self.assertEqual(len(modes["person"]["scratch_tables"]), len(self.manifest["presets"]))
         self.assertEqual(len(set(modes["person"]["scratch_tables"].values())), len(self.manifest["presets"]))
 

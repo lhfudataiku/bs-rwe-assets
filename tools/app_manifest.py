@@ -10,7 +10,7 @@ layout to it. Applying the output to DSS is a separate, approved step:
                                                                      # or a Setup key is outside the
                                                                      # variable contract
 
-What the repo owns (solution-revision-plan.md, R1 and R2):
+What the repo owns (docs/solution_v1-2/scope.md, R1 and R2):
 - the Python of the tiles in PYTHON_TILES, found by what they are, not by position;
 - the whole of the custom tiles in CUSTOM_TILES (Python, HTML and JS in app_manifest/tiles/); the
   batch tiles in BATCH_TILES share one HTML and JS template, `batch_tile.template.{html,js}`;
@@ -74,7 +74,7 @@ CUSTOM_TILES = {
         "own_section": "extraction"},
 }
 
-# Batch tiles built from one HTML and JS template (step 4 part 5 anticipated it; R9 stage 3). Each
+# Batch tiles built from one HTML and JS template (W4.5 anticipated it; W4b.3). Each
 # `[[key]]` in the template is replaced by the tile's value; `labels` comes from the status labels
 # of its solution module, so the tile and the library name a status the same way.
 BATCH_TEMPLATE = "batch_tile.template"
@@ -128,7 +128,7 @@ OWN_SECTIONS = {
                        "matches your scripts below. If you change it later, register the affected "
                        "scripts again with Replace.",
     },
-    # R3, decision 14: after "Build Cohorts", with its own button.
+    # R3, OD-14: after "Build Cohorts", with its own button.
     "characterization": {
         "after": "Build Cohorts",
         "sectionTitle": "Characterize Cohorts",
@@ -148,7 +148,7 @@ OWN_SECTIONS = {
                       "Explore the characterization log dataset"),
         ],
     },
-    # R9 decision 9: after "Characterize Cohorts", under its own part heading.
+    # R9, OD-25: after "Characterize Cohorts", under its own part heading.
     "extraction": {
         "after": "Characterize Cohorts",
         "sectionTitle": "Extract Patient Covariates",

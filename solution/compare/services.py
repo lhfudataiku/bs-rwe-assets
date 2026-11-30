@@ -1,14 +1,14 @@
-"""The "Compare cohorts" webapp's services (solution-revision-plan.md, R3 decisions 10, 12, 13).
+"""The "Compare cohorts" webapp's services (docs/solution_v1-2/scope.md, R3; OD-10, OD-12, OD-13).
 
 A requested pair is computed by the webapp backend itself, in the database, with no scenario
-(decision 10 as revised, 2026-11-25): the arithmetic takes about a second, where a scenario adds
+(OD-10 as revised, 2026-11-25): the arithmetic takes about a second, where a scenario adds
 about a minute of DSS job overhead.
 
 The backend stays thin: each route calls one method here, so the v2.0 Cohort Workbench can reuse
 them. DSS handles are passed in, so the tests pass stand-ins.
 
 - `choices`: the characterized cohorts for A, and the population plus those cohorts for B (default
-  the population, decision 13).
+  the population, OD-13).
 - `Comparisons.request`: checks the pair; a pair already on the dashboard is answered at once;
   otherwise it checks the viewer's rights on the project, then computes the pair in the background
   (one session: record the request in `comparison_requests`, delete and insert the pair).

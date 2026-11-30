@@ -25,7 +25,7 @@ def scenario(sid):
     return {"type": "SCENARIO_RUN", "scenarioId": sid, "prompt": sid}
 
 
-# The live layout before step 3, reduced to what the tool looks at.
+# The live layout before W3, reduced to what the tool looks at.
 MANIFEST = {"homepageSections": [
     {"sectionTitle": "**Pipeline Configuration** (One-time)"},
     {"sectionTitle": "Connections", "tiles": [{"type": "PROJECT_VARIABLES_EDIT", "params": [{"name": "main_connection"}]}]},
@@ -82,7 +82,7 @@ class Apply(unittest.TestCase):
             self.assertIn("/datasets/%s/explore/" % name, tile["html"])
             self.assertIn('target="_blank"', tile["html"])
             self.assertNotIn("SOL_", tile["html"])  # the key comes from the page URL
-        # R3, decision 14: characterization has its own section after Build Cohorts, with its button.
+        # R3, OD-14: characterization has its own section after Build Cohorts, with its button.
         titles = [s.get("sectionTitle") for s in self.m["homepageSections"]]
         # A part heading of its own, like **Cohort Ingestion**: a stand-alone operation.
         self.assertEqual(titles[titles.index("Build Cohorts") + 1:titles.index("Build Cohorts") + 3],
@@ -93,7 +93,7 @@ class Apply(unittest.TestCase):
         self.assertEqual([t.get("module") or t.get("scenarioId") or t.get("prompt") for t in char],
                          ["characterization_batch", "Characterize_Cohorts", "Review Characterization Log"])
         self.assertIn("/datasets/characterization_log/explore/", char[2]["html"])
-        # R9 decision 9: its own part, after the characterization.
+        # R9, OD-25: its own part, after the characterization.
         titles = [s.get("sectionTitle") for s in self.m["homepageSections"]]
         self.assertEqual(titles[titles.index("Characterize Cohorts") + 1:],
                          ["**Patient Covariates**", "Extract Patient Covariates"])

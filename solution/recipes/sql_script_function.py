@@ -121,7 +121,7 @@ def get_sql_path(table):
     """Return the table's SQL name exactly as DSS writes it in its own recipes.
 
     DSS resolves the catalog or database, the schema, variables such as ${projectKey} and the
-    quoting of each dialect (spike 2026-11-20, solution-revision-plan.md R4). Works in recipes that do
+    quoting of each dialect (W0 spike 2026-11-20, docs/solution_v1-2/scope.md R4). Works in recipes that do
     not declare the dataset as an input or output. Only the connection
     types in SQL_SCRIPT are supported; any other raises before SQL is built.
     """

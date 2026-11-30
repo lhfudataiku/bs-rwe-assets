@@ -1,4 +1,4 @@
-"""Which comparisons to compute (solution-revision-plan.md, R3 decisions 9, 10, 12, 13).
+"""Which comparisons to compute (docs/solution_v1-2/scope.md, R3; OD-09, OD-10, OD-12, OD-13).
 
 A comparison is a pair (cohort A, comparator B), B being another cohort or the population (-1). It
 can be computed when both sides have stored aggregates: their latest characterization succeeded.
@@ -83,7 +83,7 @@ def cohort_choices(definitions, characterization_logs):
     """The webapp's lists: cohort A from the characterized cohorts; cohort B adds the population first.
 
     definitions: [{"id", "name"}] from `cohort_definition`. Returns {"cohorts": [{"id", "label",
-    "filter"}], "comparators": [...]} with the population as cohort B's default (decision 13);
+    "filter"}], "comparators": [...]} with the population as cohort B's default (OD-13);
     `filter` is the value the dashboard's filters show, so the webapp can follow them.
     """
     names = {as_int(d.get("id")): d.get("name") or "" for d in definitions}

@@ -1,4 +1,4 @@
-"""Step 4 part 3: what to characterize, the SQL of one run, and the recipe (DSS stubbed)."""
+"""W4.3: what to characterize, the SQL of one run, and the recipe (DSS stubbed)."""
 import re
 import unittest
 from unittest import mock

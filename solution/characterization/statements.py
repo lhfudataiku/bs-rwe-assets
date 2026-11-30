@@ -1,11 +1,11 @@
-"""The SQL of one characterization run (solution-revision-plan.md, R3; step 4 part 3).
+"""The SQL of one characterization run (docs/solution_v1-2/scope.md, R3; W4.3).
 
 Builds, as plain statement lists, everything `characterize_cohorts` runs in one session:
 
 1. create the result tables if they do not exist yet;
 2. one scratch cohort table holding every cohort of the run, and the population when it is
    included (id -1: every person whose first observation period lasts 365 days or more, from one
-   year after its start to its end; decision 5);
+   year after its start to its end; OD-05);
 3. FeatureExtraction's construction script (`sql/<connection>/construction.sql`, part 1), once for
    all of them;
 4. per result table, delete the run's cohorts and insert the new rows; `covariate_ref` and
@@ -42,7 +42,7 @@ OMOP_TOKEN_WITH_FOLLOWER = re.compile(
     r"LIMIT|QUALIFY|WINDOW)\b)[A-Za-z_]\w*)?)", re.IGNORECASE)
 COHORT_TOKEN = "@characterization_cohort"
 
-# Result tables: FeatureExtraction's aggregated format (decision 2), plus the run log.
+# Result tables: FeatureExtraction's aggregated format (OD-02), plus the run log.
 INT, BIG, NUM, TEXT, SHORT = "int", "bigint", "float", "text", "short"
 RESULT_TABLES = {
     "covariate": [("cohort_definition_id", BIG), ("covariate_id", BIG), ("sum_value", BIG),
@@ -134,7 +134,7 @@ def fill(sql, tables, cohort_name, cohort_token=COHORT_TOKEN):
     FeatureExtraction leaves some tables unaliased and then qualifies their columns by the bare
     table name (`FROM @cdm_database_schema.condition_era ... condition_era.person_id`). A resolved
     name such as `"DB"."SCHEMA"."KEY_condition_era"` no longer answers to `condition_era`, so an
-    unaliased table keeps its bare name as its alias (step 4 part 5, first run on SOL).
+    unaliased table keeps its bare name as its alias (W4.5, first run on SOL).
     """
     def table(match):
         name = match.group(1).lower()

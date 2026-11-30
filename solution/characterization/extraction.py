@@ -1,8 +1,8 @@
-"""The SQL of one patient-level extract (solution-revision-plan.md, R9).
+"""The SQL of one patient-level extract (docs/solution_v1-2/scope.md, R9).
 
 Builds, as plain statement lists, everything `extract_patient_covariates` runs in one session:
 
-1. create the output tables if they do not exist yet: one per preset (R9 decision 7),
+1. create the output tables if they do not exist yet: one per preset (OD-23),
    `patient_cov_ref` and `patient_cov_log`;
 2. one scratch cohort table holding every entry of the run's cohorts, numbered by `row_id`
    (FeatureExtraction's non-aggregated mode writes one row per `row_id`);
@@ -10,7 +10,7 @@ Builds, as plain statement lists, everything `extract_patient_covariates` runs i
    for all of them;
 4. per preset, delete the run's cohorts and insert its rows from that preset's scratch table,
    joined back to the entry (cohort, subject, start date); complete cohorts, no minimum cell count
-   (decision 4);
+   (OD-20);
 5. `patient_cov_ref` gains the ids it does not hold yet, with the dataset that holds each;
 6. FeatureExtraction's cleanup script.
 

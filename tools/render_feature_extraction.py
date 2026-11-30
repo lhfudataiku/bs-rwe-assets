@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render FeatureExtraction's covariate SQL for the solution's presets (solution-revision-plan.md, step 4 part 1; R9).
+"""Render FeatureExtraction's covariate SQL for the solution's presets (docs/solution_v1-2/scope.md, W4.1; R9).
 
 The characterization runs FeatureExtraction's own SQL, as Atlas does: `FeatureExtraction.createSql`
 assembles the presets from its templates, and SqlRender translates the result to each dialect. Both
@@ -63,7 +63,7 @@ JARS = [  # (file, source, SHA-256)
      "dc152542636e6f48d689a17b71cce31ce2d77160b76ce599b76f1e06a7e4d211"),
 ]
 
-# R3 decision 6 (owner, 2026-11-24; visits long-term only, 2026-11-25; any-time-prior dropped,
+# OD-06 (owner, 2026-11-24; visits long-term only, 2026-11-25; any-time-prior dropped,
 # 2026-11-25: the population has exactly one year of history, so any-time-prior equals long-term for
 # it and inflates every cohort against it).
 PRESETS = [

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn a cohort metadata CSV into a `cohort_submission` (solution-revision-plan.md, R2).
+"""Turn a cohort metadata CSV into a `cohort_submission` (docs/solution_v1-2/scope.md, R2).
 
 The metadata CSV upload left Project Setup in 1.2.0. This helper registers a library of cohorts in
 one go (the 45-cohort demo library, `cohort_scripts/snowflake/cohort_metadata_sf.csv`), with the

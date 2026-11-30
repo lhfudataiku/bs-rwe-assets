@@ -1,4 +1,4 @@
-"""SQL text helpers for the cohort build (solution-revision-plan.md, R2, R5 and R6).
+"""SQL text helpers for the cohort build (docs/solution_v1-2/scope.md, R2, R5 and R6).
 
 Import-free on purpose: no DSS module is needed, so everything here is tested offline.
 """
@@ -97,7 +97,7 @@ def is_project_scratch_table(name, project_key):
 
 
 def characterization_scratch_prefix(project_key):
-    """`rwdtmp_<project key>__ch_`: the characterization's scratch tables (R3, step 4 part 3).
+    """`rwdtmp_<project key>__ch_`: the characterization's scratch tables (R3, W4.3).
 
     One run covers many cohorts, so the prefix carries no cohort id. `ch` is not a number, so the
     cohort build's sweep never drops these, and the characterization's sweep (below) never drops the

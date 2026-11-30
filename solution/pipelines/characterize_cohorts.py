@@ -1,10 +1,10 @@
-"""`characterize_cohorts`: the static Python recipe behind "Characterize cohorts" (R3, step 4 part 3).
+"""`characterize_cohorts`: the static Python recipe behind "Characterize cohorts" (R3, W4.3).
 
-Run from the "Characterize Cohorts" section of Project Setup (decision 14), on the batch saved by
+Run from the "Characterize Cohorts" section of Project Setup (OD-14), on the batch saved by
 the "Characterization batch" tile in `characterization_submission`:
 
 - the batch is checked again here, as the authority: every cohort must have a successful latest
-  build, and a characterized cohort needs *Replace* (decision 15). Entries a run already
+  build, and a characterized cohort needs *Replace* (OD-15). Entries a run already
   characterized after they were saved are dropped first (`live_submission`): an open Setup page can
   write the batch just run back;
 - the population (id -1) is added when it was never characterized or the data was imported since;
