@@ -5,7 +5,7 @@
 > with which results, commits and leftovers · **Update when:** a run completes; entries are appended
 > or annotated, never rewritten.
 
-Moved verbatim from [`solution-revision-plan.md`](solution-revision-plan.md) on 2026-11-30. The text
+Moved verbatim from `solution-revision-plan.md` (now [`scope.md`](scope.md)) on 2026-11-30. The text
 keeps its original labels (step, part, stage, decision N); [`README.md`](README.md#old-to-new) maps
 them to the current ids. Decisions recorded here have entries in [`decisions.md`](decisions.md).
 
@@ -429,7 +429,7 @@ DSS part as run, on `SOL_RWD_COHORT_DISCOVERY` and `TMP_RWD_SOL_V112_TEST`:
 
 ### W4 inputs: R3 first proposal and findings
 
-**Proposal (superseded on 2026-11-24 by [R3 as decided](solution-revision-plan.md#r3-as-decided-owner-2026-11-24)).** Precompute
+**Proposal (superseded on 2026-11-24 by [R3 as decided](scope.md#r3-as-decided-owner-2026-11-24)).** Precompute
 every cohort and filter on the dashboard.
 
 - Drop the `${cohort_definition_id}` filter. Carry `COHORT_DEFINITION_ID` and `COHORT_DEFINITION_NAME`

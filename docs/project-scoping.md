@@ -104,68 +104,10 @@ Part 2 is the released v1.1 solution plus one v1.1 demo instance on Snowflake; t
 
 **Owner:** Solution owner (to be named). They are accountable for the solution code in the solution repo (`dataiku/bs-rwd-cohort-discovery`), the library branch pinned in each project, and release testing on all three dialects.
 
-**Covariate presets: what v1.2 runs, and what FeatureExtraction's defaults would cost** (2026-11-30)
-
 v1.2 characterizes cohorts and extracts patient-level covariates with 11 of FeatureExtraction
-3.14.0's 118 prespecified analyses, a fixed set ([R3 decision 6, R9 decision 6](solution_v1-2/solution-revision-plan.md#r9-patient-level-covariates)).
-Choosing presets is reserved for v2.0. Windows: long term is the 365 days before index, medium 180,
-short 30. Analyses FeatureExtraction switches on by default are marked **(default)**.
-
-| Domain | In v1.2 | Not in v1.2 |
-| --- | --- | --- |
-| Demographics | 1 gender **(default)**, 2 age, 3 age group **(default)**, 4 race **(default)**, 8 prior observation, 9 post observation, 10 time in cohort | 5 ethnicity, 6 index year, 7 index month **(default)**; 11 index year-month, 12 care site |
-| Condition occurrence | — | 101–104 by window; 105–108 primary inpatient diagnosis by window |
-| Condition era | — | 201–204 by window, 205 overlapping, 206–208 era start by window |
-| Condition group era | 210 long term **(default)** | 212 short term **(default)**; 209 any time prior, 211 medium, 213 overlapping, 214–216 era start by window |
-| Drug exposure | — | 301–304 by window |
-| Drug era | — | 401–404 by window, 405 overlapping, 406–408 era start by window |
-| Drug group era | 410 long term **(default)** | 412 short term, 413 overlapping the index day **(default)**; 409 any time prior, 411 medium, 414–416 era start by window |
-| Procedure | — | 502 long, 504 short **(default)**; 501, 503 |
-| Device | — | 602 long, 604 short **(default)**; 601, 603 |
-| Measurement | — | 702, 704; 710, 712 range groups; 714, 716 value as concept **(default)**; 701, 703, 705–709, 711, 713, 715 |
-| Observation | — | 802, 804; 806, 808 value as concept **(default)**; 801, 803, 805, 807, 809–812 |
-| Risk scores | 901 Charlson **(default)** | 902 DCSI, 903 CHADS2, 904 CHA2DS2-VASc **(default)**; 926 HFRS |
-| Distinct counts | — | 905–919 conditions, ingredients, procedures, measurements, observations by window |
-| Visits | 923 visit concept count, long term | 920–922 visit counts; 924 medium, 925 short term visit concept counts |
-
-Six of the 11 are defaults; the other five (2, 8, 9, 10, 923) cover what the v1.1 dashboard showed.
-The "any time prior" analyses were dropped on purpose (owner, 2026-11-25): the population has one
-year of history. Analysis 925 (visits in the 30 days before index) is the one `DEMO_SF_RWE`'s
-propensity model would need ([Part 2/3 boundary analysis](solution_v1-2/solution-revision-plan.md#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30)).
-
-*Cost of adding the 23 remaining defaults.* Measured on `SOL_RWD_COHORT_DISCOVERY` (1K Snowflake,
-cohorts 1–3, 1,451 entries) by read-only queries; group-era rows are scaled from the ancestors per
-era in 210 and 410; times are estimates, not runs.
-
-| Added default | Extract rows |
-| --- | --- |
-| 212 condition groups, 30 days | ~56,000 |
-| 412 drug groups, 30 days | ~49,000 |
-| 413 drug groups overlapping the index day | ~28,000 |
-| 502 / 504 procedures | 18,337 / 5,100 |
-| 802 / 804 observations | 4,943 / 1,337 |
-| 702 / 704 measurements | 1,200 / 347 |
-| 602 / 604 devices | 388 / 95 |
-| 5, 6, 7 ethnicity, index year and month | ~4,300 |
-| 902–904 risk scores | at most 4,350 |
-| 710/712, 714/716, 806/808 | 0 on SYNPUF (no ranges, no value concepts) |
-| **Total** | **~173,000** |
-
-- **Patient-level extract:** 362,873 rows today (about 250 per entry) to about 536,000 (+48%, about
-  370 per entry). Three quarters of the increase is the three group-era analyses. On 2.3M, a cohort
-  of 188,113 entries would go from about 47M to about 70M rows.
-- **Characterization:** `covariate_ref` from 10,935 to about 21,700 covariates; `covariate` and
-  `covariate_balance` roughly double before the minimum cell count, and on 1K most new covariates fall
-  under it.
-- **Time:** on 1K it follows the statement count (184 aggregated, 88 non-aggregated for 11 analyses),
-  which roughly triples with 34. Estimate: characterization from about 190 s to 7–9 min, an extract
-  from about 100 s to 4–5 min. On 2.3M the group-era joins on `concept_ancestor` dominate; about
-  +40–60% is expected, not measured (the 2.3M timing for the 11 analyses is itself still open).
-- **Beyond size:** `procedure_occurrence`, `device_exposure`, `measurement` and `observation` would
-  become mandatory tables (schema check, every prep project); six analyses would be empty datasets on
-  SYNPUF; every cohort would need characterizing again. Existing covariate ids would not change.
-- **A narrower set** that fits SYNPUF and the RWE study: 212, 412, 502, 504, 902–904 and 925, about
-  +40% rows. A candidate for v2.0's preset selection, to be measured by rendering it before any choice.
+3.14.0's 118 prespecified analyses, a fixed set; choosing presets is reserved for v2.0. Which analyses
+it runs, and what FeatureExtraction's defaults would cost, is in
+[the v1.2 scope](solution_v1-2/scope.md#covariate-presets).
 
 ## Part 3 — Real World Evidence
 

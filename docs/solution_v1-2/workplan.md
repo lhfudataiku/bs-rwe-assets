@@ -4,7 +4,7 @@
 > **Authority:** order, gates and status of the v1.2 revision (phase 4, E5) · **Update when:** a step
 > or gate changes status, or a question opens or closes.
 
-Moved verbatim from [`solution-revision-plan.md`](solution-revision-plan.md) on 2026-11-30. The text
+Moved verbatim from `solution-revision-plan.md` (now [`scope.md`](scope.md)) on 2026-11-30. The text
 keeps its original labels (step, part, stage); [`README.md`](README.md#old-to-new) maps them to the
 current ids. What each step ran is in [`records.md`](records.md), the owner's decisions in
 [`decisions.md`](decisions.md).
@@ -51,7 +51,7 @@ The repo part comes first, with offline tests. The DSS part follows, with the ow
 **Map today's figures to the decided presets.** Decisions 5–8 settle the open items. Output: a
 mapping table in this plan, from each of today's figures to its preset and window (or to the
 quarterly and county views), noting where figures will differ and why.
-*Drafted 2026-11-25:* [part 0 mapping](solution-revision-plan.md#step-4-part-0-todays-figures-mapped-to-the-presets-2026-11-25),
+*Drafted 2026-11-25:* [part 0 mapping](scope.md#step-4-part-0-todays-figures-mapped-to-the-presets-2026-11-25),
 accepted by the owner on 2026-11-25 with its two points (visits long-term only, the preset's
 Charlson rules).
 
@@ -424,10 +424,10 @@ Cited by the migration plan as the gate of E5 (`G-E5`).
 - [ ] **Q1.** Databricks scratch schema: the connection default, or a dedicated `temp_schema`
 - [ ] **Q2.** Boundary between Part 2 and Part 3 (R9): option A in 1.2, option C reserved for v2.0; to
   discuss with the team before the decision register. Analysis for that discussion:
-  [Part 2/3 boundary](solution-revision-plan.md#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30)
+  [Part 2/3 boundary](scope.md#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30)
 - [ ] **Q3.** Quarterly prevalence per cohort (R3 decision 7): a change of the characterization recipe; the
   dashboard has no tile for it yet (part 6 closed without it, 2026-11-27). The county views are dropped
 - [ ] **Q4.** When `DEMO_SF_RWE` moves from the 5 hand-built tables to the `patient_cov_` datasets, and with which
   presets for its propensity models (LEGEND used thousands of characteristics; today's 11 presets
   are a review set). Proposed after D2, against its Cox baseline; the 30-day visits have no preset
-  among the 11 ([analysis](solution-revision-plan.md#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30))
+  among the 11 ([analysis](scope.md#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30))

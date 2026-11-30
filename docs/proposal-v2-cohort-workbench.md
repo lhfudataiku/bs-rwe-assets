@@ -24,7 +24,7 @@ library in one place.
 - **Study extraction (option C):** an application owned by the data team, one instance per
   approved study, extracts only that study's cohorts and patient-level covariates for the analysts,
   who never read the solution project. See [Study extraction](#study-extraction-option-c).
-- **Release line:** v1.2 ([`solution-revision-plan.md`](solution_v1-2/solution-revision-plan.md)) stays the release
+- **Release line:** v1.2 ([`solution-revision-plan.md`](solution_v1-2/scope.md)) stays the release
   the demo suite is recreated from. v2.0 starts after the migration plan closes, unless the owner
   starts M0 earlier, and the demo is rebuilt on it afterwards (migration plan, Workstream D).
 
@@ -91,7 +91,7 @@ decision 6, R9). v2.0 lets the user choose (owner, 2026-11-26).
 ## Study extraction (option C)
 
 v1.2 extracts patient-level covariates inside the solution project and shares them to Part 3
-([R9](solution_v1-2/solution-revision-plan.md#r9-patient-level-covariates), option A). The personas of the two
+([R9](solution_v1-2/scope.md#r9-patient-level-covariates), option A). The personas of the two
 parts differ: the data team builds and reviews cohorts on the full OMOP data, and analysts answer
 one study question at a time. v2.0 separates them, so analysts never read the solution project or
 the OMOP data (owner, 2026-11-26; reserved for v2.0, boundary to be discussed with the team).

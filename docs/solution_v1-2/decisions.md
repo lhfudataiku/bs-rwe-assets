@@ -7,7 +7,7 @@
 
 Ids are flat and never renumbered ([ID scheme](README.md#id-scheme)). A revision is added to its
 entry with its date; a replacement gets a new id and names the one it supersedes. Entries OD-01 to
-OD-28 were moved verbatim from [`solution-revision-plan.md`](solution-revision-plan.md) on
+OD-28 were moved verbatim from `solution-revision-plan.md` (now [`scope.md`](scope.md)) on
 2026-11-30, where each is now a one-line link; entries for decisions made during a run summarize
 the [record](records.md) they link to.
 
@@ -24,7 +24,7 @@ the [record](records.md) they link to.
 
 ### OD-01 Reference group: the population
 
-*2026-11-24 · R3 · from [plan](solution-revision-plan.md#r3-as-decided-owner-2026-11-24), decision 1*
+*2026-11-24 · R3 · from [plan](scope.md#r3-as-decided-owner-2026-11-24), decision 1*
 
 **Reference group: the population.** The cohort is compared with the whole population, not with
 "everyone else". The population is characterized once per import and shared by every cohort.
@@ -34,11 +34,11 @@ Closed in the plan's open questions:
 
 - [x] R3 design. Decided (owner, 2026-11-24): the population is the reference, FeatureExtraction's
   format and presets only, standardized differences added. See
-  [R3 as decided](solution-revision-plan.md#r3-as-decided-owner-2026-11-24)
+  [R3 as decided](scope.md#r3-as-decided-owner-2026-11-24)
 
 ### OD-02 Format and definitions: FeatureExtraction's
 
-*2026-11-24 · R3 · from [plan](solution-revision-plan.md#r3-as-decided-owner-2026-11-24), decision 2*
+*2026-11-24 · R3 · from [plan](scope.md#r3-as-decided-owner-2026-11-24), decision 2*
 
 **Format and definitions: FeatureExtraction's.** The results are written as FeatureExtraction's
 aggregated output:
@@ -49,7 +49,7 @@ aggregated output:
 
 ### OD-03 Standardized differences against the population
 
-*2026-11-24 · R3 · from [plan](solution-revision-plan.md#r3-as-decided-owner-2026-11-24), decision 3*
+*2026-11-24 · R3 · from [plan](scope.md#r3-as-decided-owner-2026-11-24), decision 3*
 
 **Standardized differences are added.** Each cohort is compared with the population:
 - binary: `(p1 − p2) / sqrt((p1(1−p1) + p2(1−p2)) / 2)`;
@@ -57,7 +57,7 @@ aggregated output:
 
 ### OD-04 Covariates: FeatureExtraction presets only
 
-*2026-11-24 · R3 · from [plan](solution-revision-plan.md#r3-as-decided-owner-2026-11-24), decision 4*
+*2026-11-24 · R3 · from [plan](scope.md#r3-as-decided-owner-2026-11-24), decision 4*
 
 **Covariates: FeatureExtraction presets only.** No hand-built covariates and no after-index views
 on the dashboard.
@@ -70,7 +70,7 @@ Revised (owner, 2026-11-25), from the plan's R3 figure mapping:
 
 ### OD-05 The population
 
-*2026-11-24 · R3 · from [plan](solution-revision-plan.md#r3-as-decided-owner-2026-11-24), decision 5*
+*2026-11-24 · R3 · from [plan](scope.md#r3-as-decided-owner-2026-11-24), decision 5*
 
 **The population** is every person with at least 365 days of observation. Their index date is one
 year after the start of their first observation period, and the end is the end of that period,
@@ -83,7 +83,7 @@ Closed in the plan's open questions:
 
 ### OD-06 Presets and windows
 
-*2026-11-24 · R3 · from [plan](solution-revision-plan.md#r3-as-decided-owner-2026-11-24), decision 6*
+*2026-11-24 · R3 · from [plan](scope.md#r3-as-decided-owner-2026-11-24), decision 6*
 
 **Presets and windows:**
 - DemographicsGender, DemographicsRace, DemographicsAge, DemographicsAgeGroup,
@@ -111,7 +111,7 @@ Closed in the plan's open questions:
 
 ### OD-07 Prevalence by quarter and incidence by county stay
 
-*2026-11-24 · R3 · from [plan](solution-revision-plan.md#r3-as-decided-owner-2026-11-24), decision 7* · revised by [OD-39](decisions.md#od-39-county-views-dropped-quarterly-deferred)
+*2026-11-24 · R3 · from [plan](scope.md#r3-as-decided-owner-2026-11-24), decision 7* · revised by [OD-39](decisions.md#od-39-county-views-dropped-quarterly-deferred)
 
 **Prevalence by quarter and incidence by county stay** as cohort-level views. They are not
 covariates, and the v2.0 proposal keeps them too.
@@ -123,7 +123,7 @@ Closed in the plan's open questions:
 
 ### OD-08 Standardized differences between two cohorts
 
-*2026-11-24 · R3 · from [plan](solution-revision-plan.md#r3-as-decided-owner-2026-11-24), decision 8*
+*2026-11-24 · R3 · from [plan](scope.md#r3-as-decided-owner-2026-11-24), decision 8*
 
 **Standardized differences between two cohorts are added**, as well as against the population.
 
@@ -134,7 +134,7 @@ Closed in the plan's open questions:
 
 ### OD-09 What is precomputed and what is computed on request
 
-*2026-11-24 · R3 · from [plan](solution-revision-plan.md#r3-as-decided-owner-2026-11-24), decision 9*
+*2026-11-24 · R3 · from [plan](scope.md#r3-as-decided-owner-2026-11-24), decision 9*
 
 **What is precomputed, and what is computed on request** (owner, 2026-11-24). Results that every
 comparison reuses are precomputed, incrementally. A comparison between two chosen cohorts is
@@ -143,7 +143,7 @@ the number of cohorts.
 
 ### OD-10 A requested comparison is computed by the webapp backend and cached
 
-*2026-11-24 · R3 · from [plan](solution-revision-plan.md#r3-as-decided-owner-2026-11-24), decision 10*
+*2026-11-24 · R3 · from [plan](scope.md#r3-as-decided-owner-2026-11-24), decision 10*
 
 **A requested comparison is computed by the webapp backend and cached** (owner, 2026-11-24;
 revised 2026-11-25), in `covariate_balance` next to the precomputed rows against the population.
@@ -164,14 +164,14 @@ Closed in the plan's open questions:
 
 ### OD-11 Project Setup has no dashboard section
 
-*2026-11-24 · R3 · from [plan](solution-revision-plan.md#r3-as-decided-owner-2026-11-24), decision 11*
+*2026-11-24 · R3 · from [plan](scope.md#r3-as-decided-owner-2026-11-24), decision 11*
 
 **Project Setup has no dashboard section** (owner, 2026-11-24; R3 as first proposed). Neither
 the dashboard nor the comparison is driven from Setup.
 
 ### OD-12 A code webapp requests comparisons
 
-*2026-11-24 · R3 · from [plan](solution-revision-plan.md#r3-as-decided-owner-2026-11-24), decision 12*
+*2026-11-24 · R3 · from [plan](scope.md#r3-as-decided-owner-2026-11-24), decision 12*
 
 **A code webapp requests comparisons** (owner, 2026-11-24). It selects the cohorts, has the pair
 computed (decision 10), and is inserted into the dashboard as a webapp tile.
@@ -183,14 +183,14 @@ Closed in the plan's open questions:
 
 ### OD-13 Cohort B defaults to the population
 
-*2026-11-24 · R3 · from [plan](solution-revision-plan.md#r3-as-decided-owner-2026-11-24), decision 13*
+*2026-11-24 · R3 · from [plan](scope.md#r3-as-decided-owner-2026-11-24), decision 13*
 
 **Cohort B defaults to the population** (owner, 2026-11-24). That pair is precomputed, so the
 default never computes anything.
 
 ### OD-14 Characterization has its own Setup section
 
-*2026-11-25 · R3 · from [plan](solution-revision-plan.md#r3-as-decided-owner-2026-11-24), decision 14*
+*2026-11-25 · R3 · from [plan](scope.md#r3-as-decided-owner-2026-11-24), decision 14*
 
 **Characterization has its own Setup section** (owner, 2026-11-25), "Characterize Cohorts",
 after "Build Cohorts", with its own button.
@@ -204,7 +204,7 @@ after "Build Cohorts", with its own button.
 
 ### OD-15 A characterized cohort is never recomputed without an explicit request
 
-*2026-11-25 · R3 · from [plan](solution-revision-plan.md#r3-as-decided-owner-2026-11-24), decision 15*
+*2026-11-25 · R3 · from [plan](scope.md#r3-as-decided-owner-2026-11-24), decision 15*
 
 **A characterized cohort is never recomputed without an explicit request** (owner,
 2026-11-25). As with registering an existing id, a characterized cohort ticked *In batch* is
@@ -213,7 +213,7 @@ characterization out of date in the tile but leaves it as it is.
 
 ### OD-16 Minimum cell count of 5
 
-*2026-11-25 · R3 · from [plan](solution-revision-plan.md#r3-as-decided-owner-2026-11-24), decision 16*
+*2026-11-25 · R3 · from [plan](scope.md#r3-as-decided-owner-2026-11-24), decision 16*
 
 **Minimum cell count of 5** (owner, 2026-11-25). No binary covariate held by 1 to 4 people is
 stored or shown. It is a privacy rule, as in OHDSI's tools, not a way to save space.
@@ -236,14 +236,14 @@ stored or shown. It is a privacy rule, as in OHDSI's tools, not a way to save sp
 
 ### OD-17 A separate function, `extract_patient_covariates`
 
-*2026-11-26 · R9 · from [plan](solution-revision-plan.md#r9-patient-level-covariates), decision 1*
+*2026-11-26 · R9 · from [plan](scope.md#r9-patient-level-covariates), decision 1*
 
 **A separate function, `extract_patient_covariates`,** run on request for the cohorts a study
 needs, never as part of characterization.
 
 ### OD-18 Option A for 1.2: it runs in SOL
 
-*2026-11-26 · R9 · from [plan](solution-revision-plan.md#r9-patient-level-covariates), decision 2*
+*2026-11-26 · R9 · from [plan](scope.md#r9-patient-level-covariates), decision 2*
 
 **Option A for 1.2: it runs in SOL**, in its own zone "Patient Covariates", and its outputs are
 shared to Part 3. A study extraction application owned by the data team (option C) is reserved
@@ -253,26 +253,26 @@ register before that.
 
 ### OD-19 One row per cohort entry
 
-*2026-11-26 · R9 · from [plan](solution-revision-plan.md#r9-patient-level-covariates), decision 3*
+*2026-11-26 · R9 · from [plan](scope.md#r9-patient-level-covariates), decision 3*
 
 **One row per cohort entry**, not per person: the study decides first entry or all entries.
 
 ### OD-20 No minimum cell count for the extract
 
-*2026-11-26 · R9 · from [plan](solution-revision-plan.md#r9-patient-level-covariates), decision 4*
+*2026-11-26 · R9 · from [plan](scope.md#r9-patient-level-covariates), decision 4*
 
 **No minimum cell count.** Decision 16 applies to aggregates shown or stored for review only.
 The extract stays internal; the SYNPUF rules are unchanged.
 
 ### OD-21 Geolocation is not a preset
 
-*2026-11-26 · R9 · from [plan](solution-revision-plan.md#r9-patient-level-covariates), decision 5*
+*2026-11-26 · R9 · from [plan](scope.md#r9-patient-level-covariates), decision 5*
 
 **Geolocation is not a preset.** `person_location_joined` stays outside FeatureExtraction.
 
 ### OD-22 Presets: today's 11, fixed
 
-*2026-11-26 · R9 · from [plan](solution-revision-plan.md#r9-patient-level-covariates), decision 6*
+*2026-11-26 · R9 · from [plan](scope.md#r9-patient-level-covariates), decision 6*
 
 **Presets: today's 11, fixed.** The extraction uses the 11 presets of R3 decision 6, as
 characterization does. Choosing presets, for characterization or extraction, is reserved for
@@ -280,7 +280,7 @@ v2.0.
 
 ### OD-23 One output dataset per preset
 
-*2026-11-26 · R9 · from [plan](solution-revision-plan.md#r9-patient-level-covariates), decision 7*
+*2026-11-26 · R9 · from [plan](scope.md#r9-patient-level-covariates), decision 7*
 
 **One output dataset per preset.** An extract holds thousands of covariates, so each preset
 gets its own dataset, which analysts find by name. Characterization keeps its single
@@ -288,7 +288,7 @@ gets its own dataset, which analysts find by name. Characterization keeps its si
 
 ### OD-24 Its own reference dataset
 
-*2026-11-26 · R9 · from [plan](solution-revision-plan.md#r9-patient-level-covariates), decision 8*
+*2026-11-26 · R9 · from [plan](scope.md#r9-patient-level-covariates), decision 8*
 
 **Its own reference dataset.** The extract does not use `covariate_ref` or `analysis_ref`. It
 writes its own reference, so it can be shared to the analytic team with the covariates, and it
@@ -296,7 +296,7 @@ names only covariates found in extracted cohorts.
 
 ### OD-25 Setup: its own part
 
-*2026-11-26 · R9 · from [plan](solution-revision-plan.md#r9-patient-level-covariates), decision 9*
+*2026-11-26 · R9 · from [plan](scope.md#r9-patient-level-covariates), decision 9*
 
 **Setup: its own part,** designed like "Cohort Characterization" and "Characterize Cohorts": a
 part heading **Patient Covariates** and a section "Extract Patient Covariates".
@@ -305,7 +305,7 @@ part heading **Patient Covariates** and a section "Extract Patient Covariates".
 
 ### OD-26 `condition_count_for_charlson_score` dropped
 
-*2026-11-23 · R7 · from [plan](solution-revision-plan.md#r7-project-variables)*
+*2026-11-23 · R7 · from [plan](scope.md#r7-project-variables)*
 
 **Decided 2026-11-23 (owner).** `condition_count_for_charlson_score` is unused: the Charlson recipes do
 not read it. It is dropped with the other unused keys.
@@ -317,7 +317,7 @@ Closed in the plan's open questions:
 
 ### OD-27 Values stay in project variables
 
-*2026-11-23 · R7 · from [plan](solution-revision-plan.md#r7-project-variables)*
+*2026-11-23 · R7 · from [plan](scope.md#r7-project-variables)*
 
 Values stay in the project's variables (owner, 2026-11-23). The library holds the reader and the
 contract of keys, not the values: Setup writes `local`, and `${...}` in recipes and scenarios
@@ -325,7 +325,7 @@ resolves only project variables.
 
 ### OD-28 Metadata CSV dropped
 
-*2026-11-23 · R2 · from [plan](solution-revision-plan.md#r2-cohort-registration-ticket-2)*
+*2026-11-23 · R2 · from [plan](scope.md#r2-cohort-registration-ticket-2)*
 
 Dropped: no hidden bulk-import path. `tools/register_cohorts.py` registers a library from a
 metadata CSV.
@@ -366,7 +366,7 @@ FeatureExtraction's rendered SQL keeps `@cdm_database_schema.<table>` as one fix
 resolved to the project's OMOP datasets. R1's table-naming setting describes only the uploaded
 cohort scripts and does not apply to it. Customised schemas never reach the SQL: each token
 becomes the dataset's resolved name. Also stated in the plan's
-[R3 design](solution-revision-plan.md#r3-dashboard-for-all-cohorts-ticket-3).
+[R3 design](scope.md#r3-dashboard-for-all-cohorts-ticket-3).
 
 ### OD-32 Page 1 reads flow-built tables
 
@@ -463,8 +463,8 @@ test. Definitions are saved outside the repo before a retirement ([W4.7 record](
 
 `DEMO_SF_RWE` keeps reading the 5 hand-built tables in 1.2, unchanged. Moving it to the
 `patient_cov_` datasets is Part 3 work after 1.2 (open as Q4). Stated in the plan's
-[R9 design](solution-revision-plan.md#r9-patient-level-covariates) and its
-[Part 2/3 boundary analysis](solution-revision-plan.md#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30).
+[R9 design](scope.md#r9-patient-level-covariates) and its
+[Part 2/3 boundary analysis](scope.md#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30).
 
 ### OD-45 Statistics cards become charts and dataset tables
 

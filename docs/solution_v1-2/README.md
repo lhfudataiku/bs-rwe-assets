@@ -10,13 +10,12 @@
 
 ## Files
 
-The plan is being split into the files below. Until a file exists, its content is still in
-[`solution-revision-plan.md`](solution-revision-plan.md).
+The former `solution-revision-plan.md` was split into these files on 2026-11-30; what was left of it
+is `scope.md`.
 
 | File | Holds | Read it for |
 | --- | --- | --- |
-| [`solution-revision-plan.md`](solution-revision-plan.md) | Everything, until the split is done | — |
-| `scope.md` (to come) | Summary, the v1.1 Setup baseline, R1–R9 as built, covariate presets, the Part 2/3 boundary analysis, what is accepted as is | What 1.2 delivers and how it works |
+| [`scope.md`](scope.md) | Summary, the v1.1 Setup baseline, R1–R9 as built, covariate presets, the Part 2/3 boundary analysis, what is accepted as is | What 1.2 delivers and how it works |
 | [`decisions.md`](decisions.md) | Owner decisions OD-01…, each with date, requirement, reason and revisions; candidates for the decision register | Why something is the way it is; ids cited by code |
 | [`workplan.md`](workplan.md) | Steps W0–W5, their items, gates, risks, the exit gate G-E5, carry-overs and open questions Q1… | What is done, what is next, what blocks release |
 | [`records.md`](records.md) | What each step ran, on which project, with which results, commits and leftovers; append-only | Reproducing or auditing a run |
