@@ -726,6 +726,66 @@ manuscript NIHMS1546136, Methods):
 - An extracted cohort is redone only with *Replace*; a run with nothing ticked extracts nothing.
 - Characterization's outputs and `covariate_ref` are unchanged by an extraction.
 
+### Part 2/3 boundary and replacing the 5 tables (analysis, 2026-11-30)
+
+Input to the team discussion in the open questions; nothing here is decided. Read from
+`DEMO_SF_RWE`'s live flow (48 recipes, the propensity model's columns), the R9 design and the v2.0
+[option C](proposal-v2-cohort-workbench.md#study-extraction-option-c). No change to the repo or DSS.
+
+**Where the boundary sits today.** Part 2 hands over event rows; Part 3 builds its covariates in
+about 25 of its 48 recipes, then estimates:
+- each event table is joined to the target entries on `SUBJECT_ID` and kept in the 1 to 365 days
+  before index (30 days for visits);
+- condition groups: SNOMED descendants of 441840 at separation level 3, held by at least 1% of the
+  target cohort; drug groups: ATC 3rd level, at least 1%;
+- each is pivoted to one presence column per group; Charlson weights are summed.
+
+With R9, Part 2 hands over each entry's covariates as FeatureExtraction ids, and Part 3 keeps the
+study-specific work: choosing features, pivoting, propensity and Cox. That is the split R9 draws from
+LEGEND-HTN.
+
+**Each input against its replacement.**
+
+| `DEMO_SF_RWE` input | What the flow uses | Replacement | Fit |
+| --- | --- | --- | --- |
+| `person_location_joined` | Gender, age, observation end (censors `TIME_TO_EVENT`). `STATE` and `COUNTY` reach no model | `patient_cov_demographics_gender` (1), `_age` (2), `_post_observation_time` (9), which gives the censoring time directly | Full; geography stays in SOL, unused by Part 3 |
+| `condition_group_occurrence` | About 200 condition groups, selected as above | `patient_cov_condition_group_era_long_term` (210), same selection in Part 3 | Close: condition eras, not occurrences; the window includes the index day |
+| `drug_class_exposure` | About 80 ATC 3rd-level classes at 1% or more | `patient_cov_drug_group_era_long_term` (410), filtered to ATC 3rd | Close: drug eras, not exposures; same index-day difference |
+| `charlson_score_occurrence` | The hand-built Charlson score | `patient_cov_charlson_index` (901, Romano) | Different method, scores change (as R3 decision 4 accepted for the dashboard) |
+| `visit_occurrence_labeled` | Visit types in the 30 days before index (propensity model); 365 days (characteristics table) | `patient_cov_visit_concept_count_long_term` (923), as count > 0 | 365 days only. **No preset of the 11 covers 30 days** |
+| `cohort`, `cohort_definition` | Treatment, outcome and the 36 feature cohorts | Unchanged | — |
+| `concept`, `concept_ancestor` | The separation-level and ATC-class filters | Still needed: `patient_cov_ref` has no hierarchy level or concept class | Not needed if the ref gains both |
+
+The 30-day visit gap has three ways out: keep sharing `visit_occurrence_labeled` for it; move the model
+to 365-day visits (a method change); or add VisitConceptCountShortTerm, which breaks R9 decision 6
+until v2.0's preset selection.
+
+**Also found.**
+- The features join on `SUBJECT_ID` alone, so a person with several target entries would repeat;
+  `patient_cov_` rows are keyed per entry.
+- `TREATMENT` is hard-coded to cohort ids 10 and 0, and cohorts are selected by name: D1 must keep the
+  library's ids and names.
+
+**For the team.**
+1. **The contract after 1.2:** `cohort`, `cohort_definition`, the 11 `patient_cov_` datasets and
+   `patient_cov_ref`; `concept` and `concept_ancestor` until the ref carries class and level; perhaps
+   `visit_occurrence_labeled` for the 30-day visits. The v2.0 proposal's data-contract row, which
+   still lists the 5 tables, changes once Part 3 has moved.
+2. **Feature selection belongs to Part 3:** the 1% and level filters depend on the study's target cohort.
+3. **Who starts an extract:** the data team, from SOL's Setup, in 1.2.
+4. **Access:** option A shares project-wide, so a reader of the shared datasets sees every extracted
+   cohort. Acceptable for the internal demo; not for several studies with different analysts, which
+   is the case for option C.
+
+**Proposed order.**
+1. 1.2: option A as built; `DEMO_SF_RWE` keeps its 5 tables (decided).
+2. D1, then D2: repoint the 9 inputs unchanged and reproduce the Cox report through a flow build, which
+   fixes the baseline.
+3. The replacement, as Part 3 work after D2: about 20 join, window, count and pivot recipes become
+   one filter and pivot per preset; the propensity and Cox models are rerun and their hazard ratios
+   compared with D2's. Shifts from Charlson and the index day are expected.
+4. v2.0: option C, carrying this contract into the per-study extract.
+
 ### Step 4b execution sequence (2026-11-27, done 2026-11-30)
 
 **Step 4b status (2026-11-30): repo part done (`cb94a16`, `1b70539`, `b15b6ff`); DSS part done on
@@ -2222,11 +2282,13 @@ Then D1 copies the solution on the head of `solution-revision-v1-2`.
   2026-11-23; R7)
 - [ ] Databricks scratch schema: the connection default, or a dedicated `temp_schema`
 - [ ] Boundary between Part 2 and Part 3 (R9): option A in 1.2, option C reserved for v2.0; to
-  discuss with the team before the decision register
+  discuss with the team before the decision register. Analysis for that discussion:
+  [Part 2/3 boundary](#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30)
 - [ ] Quarterly prevalence per cohort (R3 decision 7): a change of the characterization recipe; the
   dashboard has no tile for it yet (part 6 closed without it, 2026-11-27). The county views are dropped
 - [ ] When `DEMO_SF_RWE` moves from the 5 hand-built tables to the `patient_cov_` datasets, and with which
   presets for its propensity models (LEGEND used thousands of characteristics; today's 11 presets
-  are a review set)
+  are a review set). Proposed after D2, against its Cox baseline; the 30-day visits have no preset
+  among the 11 ([analysis](#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30))
 - [x] If dashboard filters do not reach statistics cards: charts or a summary table instead. They do not
   (spike, 2026-11-20): charts for the distributions, dataset-table tiles for the frequency tables (R3)
