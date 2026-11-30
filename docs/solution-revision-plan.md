@@ -914,6 +914,28 @@ separately. Tools as in step 4: the repo and `dku`; Setup and tile checks in the
 
    Gate: identical to Snowflake, compared only through aggregates computed in each database
    (rows, distinct ids, value sums per dataset and cohort; `patient_cov_ref` rows).
+
+   *Done (2026-11-30): gate passed on TMP_RWD_SOL_V112_TEST.*
+   - **Objects.** Variables and the 12 scenarios saved in
+     `~/Documents/bs-rwe-assets-backups/step4b-stage5-2026-11-30/`. Library resynced from `09ed6ae`
+     to `b15b6ff`. The 13 datasets (managed on `redshift-solutions`, SOL's schemas and
+     descriptions), the recipe and the inactive scenario, as on SOL but in no zone, like TMP's
+     characterization objects. The batch was saved in `extraction_submission` directly; each run
+     cleared it.
+   - **Redshift** (`PREP_RWD_RS_1K`): 31 s for the scenario, 17 s for the SQL.
+   - **Databricks** (`PREP_RWD_DB_1K` on `bs-databricks-per-user`, switched as in step 4): the E4
+     cohorts rebuilt to 611 / 593 / 247 with Snowflake's subject sums; the extract took 269 s
+     (247 s SQL) on a cold warehouse. No `rwdtmp_` table was left.
+   - **Same results as Snowflake.** One aggregate query per database over the 11 datasets per cohort
+     and `patient_cov_ref`: rows, distinct covariates and subjects, sums of subject ids, covariate
+     ids and values, and a subject-by-covariate checksum. All 34 rows are identical on SF, RS and
+     DB. Unlike the characterization, the extract has no rounding difference by dialect.
+   - **Back on Redshift.** Variables restored from the backup, "Reconfigure Connections" and
+     "Import Datasets" run, the Redshift E4 scripts registered and built again (same counts and
+     sums). The Redshift extract tables were untouched by the round trip.
+   - **Left on Databricks:** 52 managed `tmp_rwd_sol_v112_test_*` tables in
+     `business_solutions.default`, the 39 of step 4 and the 13 of the extract. Dropping them waits
+     for the owner.
 6. **Write-up.** Results in this plan, the step table row, the registry pin. Commit and push with
    the owner's approval.
 
