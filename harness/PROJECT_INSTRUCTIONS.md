@@ -16,6 +16,9 @@ Route documentation tasks through `docs/README.md`.
   searches. Do not open `.index/dss_snapshot.json` whole; it is large.
 - Scope, personas and business value: `docs/project-scoping.md`. Steps, order and gates:
   `docs/migration-revision-plan.md`. Durable choices: `docs/decisions/DECISION_REGISTER.md`.
+- v1.2 solution revision (E5): scope, owner decisions (OD-nn), work plan and run records are in
+  `docs/solution_v1-2/`; start at its README, which also maps old labels ("R3 decision 6",
+  "step 4 part 5") to the current ids.
 - Live DSS state: the index is a snapshot. When the answer or the change depends on current state,
   confirm with `dku` and say when the snapshot was taken: each project entry has its own
   `fetched_at`, and `SUMMARY.md` names the oldest when a partial refresh left the snapshot mixed.
