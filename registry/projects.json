@@ -633,6 +633,44 @@
       }
     },
     {
+      "key": "PREP_RWD_SF_100K",
+      "part": 1,
+      "role": "variant",
+      "sample_size": "100K",
+      "connections": [
+        "bs-snowflake"
+      ],
+      "upstream": [
+        "PREP_RWD_S3_100K"
+      ],
+      "owner": "data-foundation",
+      "personas": [
+        "solution-developer"
+      ],
+      "library": null,
+      "lifecycle": "active",
+      "decision": "Created 2026-11-30 for the v1.2 preset revision (W4b, OD-46): sync-only Snowflake variant of PREP_RWD_S3_100K on bs-snowflake, built like PREP_RWD_SF_1K (DEC-RWD-002, DEC-RWD-005); 15 shared-in tables, 15 sync recipes to <omop_table>_sf. Columns upper case, as in the 100K canonical tables",
+      "omop_sets": {
+        "snowflake": {
+          "person": "person_sf",
+          "observation_period": "observation_period_sf",
+          "visit_occurrence": "visit_occurrence_sf",
+          "condition_occurrence": "condition_occurrence_sf",
+          "drug_exposure": "drug_exposure_sf",
+          "procedure_occurrence": "procedure_occurrence_sf",
+          "device_exposure": "device_exposure_sf",
+          "measurement": "measurement_sf",
+          "observation": "observation_sf",
+          "death": "death_sf",
+          "location": "location_sf",
+          "drug_era": "drug_era_sf",
+          "condition_era": "condition_era_sf",
+          "concept": "concept_sf",
+          "concept_ancestor": "concept_ancestor_sf"
+        }
+      }
+    },
+    {
       "key": "PREP_RWD_DB_1K",
       "part": 1,
       "role": "variant",

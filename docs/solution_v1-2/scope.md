@@ -777,8 +777,8 @@ other 24 are W4b.7–W4b.12's work. Windows: long term is the 365 days before in
 30. Analyses FeatureExtraction switches on by default are marked **(default)**; *empty* means no rows
 on SYNPUF: no measurement has `range_low`, `range_high` and `value_as_number` together, and no
 measurement or observation has a `value_as_concept_id` other than 0. Counted on `PREP_RWD_SF_1K`
-(2,858 measurements, 13,481 observations) and `DEMO_SF_PREP_OMOP_2M3` (74,128,429 and 37,531,051),
-2026-11-30; `PREP_RWD_S3_100K` is on S3 and was not counted.
+(2,858 measurements, 13,481 observations), `PREP_RWD_SF_100K` (2,909,229 and 1,655,312) and
+`DEMO_SF_PREP_OMOP_2M3` (74,128,429 and 37,531,051), 2026-11-30.
 
 | Domain (extract dataset) | In v1.2 | Not in v1.2 |
 | --- | --- | --- |
