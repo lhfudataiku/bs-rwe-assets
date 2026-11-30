@@ -19,6 +19,7 @@ is `scope.md`.
 | [`decisions.md`](decisions.md) | Owner decisions OD-01…, each with date, requirement, reason and revisions; candidates for the decision register | Why something is the way it is; ids cited by code |
 | [`workplan.md`](workplan.md) | Steps W0–W5, their items, gates, risks, the exit gate G-E5, carry-overs and open questions Q1… | What is done, what is next, what blocks release |
 | [`records.md`](records.md) | What each step ran, on which project, with which results, commits and leftovers; append-only | Reproducing or auditing a run |
+| [`wiki-revision.md`](wiki-revision.md) | Review of the project wiki against 1.2: every article's verdict, the changes per article, new articles, a Release Notes 1.2.0 draft, open points | Writing and pushing the wiki in W5 |
 
 Durable choices that meet the admission rule go to the
 [decision register](../decisions/DECISION_REGISTER.md), not here.
