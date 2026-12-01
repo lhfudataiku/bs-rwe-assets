@@ -534,6 +534,11 @@ manuscript NIHMS1546136, Methods):
 11. [OD-47](decisions.md#od-47-the-extract-runs-the-analyses-chosen-for-its-batch) The extract runs the analyses chosen for its batch.
 12. [OD-48](decisions.md#od-48-one-output-dataset-per-domain-each-built-by-its-own-recipe) One output dataset per domain, each built by its own recipe.
 
+**W4b.8 (owner, 2026-12-01).** [OD-52](decisions.md#od-52-part-3-keeps-its-vocabulary-reads-and-pivots-per-domain) Part 3 keeps its vocabulary reads and pivots per domain;
+[OD-53](decisions.md#od-53-710-and-712-kept-their-1k-rows-documented) 710 and 712 kept and documented;
+[OD-54](decisions.md#od-54-a-tenth-recipe-writes-patient_cov_ref-and-patient_cov_log) a tenth recipe writes the ref and the log;
+[OD-55](decisions.md#od-55-the-dashboards-covariate-tables-show-all-35-analyses) the dashboard's covariate tables show all 35.
+
 The design below is R9 as built in W4b.1–W4b.6 (11 presets, one dataset each). What changes is in
 [R9 revised](#r9-revised-35-analyses-chosen-per-batch-one-dataset-per-domain-2026-11-30); work and
 gates in [W4b.7–W4b.12](workplan.md#w4b-patient-level-covariates-step-4b).
@@ -619,7 +624,7 @@ gates in [W4b.7–W4b.12](workplan.md#w4b-patient-level-covariates-step-4b).
 
 ### R9 revised: 35 analyses, chosen per batch, one dataset per domain (2026-11-30)
 
-Proposed design for OD-46–OD-49; W4b.7 measures it and W4b.8 settles what is still open (Q6).
+Proposed design for OD-46–OD-49; W4b.7 measured it and W4b.8 settled what was open (OD-50–OD-55).
 
 - **Analyses.** The 35 of OD-46, listed by domain in [Covariate presets](#covariate-presets).
   `tools/render_feature_extraction.py` renders them:
@@ -644,7 +649,7 @@ Proposed design for OD-46–OD-49; W4b.7 measures it and W4b.8 settles what is s
   `analysis_ref`, `covariate_balance`, `covariate_censored`). Every cohort and the population need
   characterizing again; the "Characterization batch" tile offers them with a new status, *Analyses
   changed since characterized*. The dashboard's charts and filters are checked against the new
-  domains; whether page 1 shows any of the new analyses is the owner's call in W4b.8.
+  domains; the dashboard's covariate tables show all 35 analyses (OD-55).
 - **Outputs: one dataset per domain** (OD-48), zone "Patient Covariates", managed on the main
   connection, each written by its own recipe:
 
@@ -670,9 +675,8 @@ Proposed design for OD-46–OD-49; W4b.7 measures it and W4b.8 settles what is s
   analysis, and adds its new ids to `patient_cov_ref`. The scenario builds the nine datasets in one
   step, so DSS runs them in parallel, then clears the batch only when all nine succeeded. Consequences
   to settle in W4b.9:
-  - `patient_cov_ref` and `patient_cov_log` get nine writers. Either each recipe writes its own rows
-    of one shared table (concurrent inserts, no deletes), or the ref is rebuilt by a tenth recipe
-    after the nine. The second keeps one writer per dataset, as DSS expects.
+  - `patient_cov_ref` and `patient_cov_log` are written by a tenth recipe after the nine (OD-54),
+    so each dataset keeps one writer, as DSS expects.
   - Databricks scratch tables need the domain in their prefix (`rwdtmp_<key>__pc_<domain>_`).
   - The log gains `domain` and `analysis_ids` columns; its per-preset row counts become one `rows`
     column per domain row.
@@ -683,7 +687,8 @@ Proposed design for OD-46–OD-49; W4b.7 measures it and W4b.8 settles what is s
   to the local variable `extraction_analyses_<domain>`. No custom HTML or JS, so no inlined library
   code. Defaults (OD-49): 1, 2, 9; 210; 410; 901; 923, 925; procedure, device, measurement and
   observation start empty. The section text says that 710, 712, 714, 716, 806 and 808 return nothing
-  on SYNPUF, and that characterization always runs all 35.
+  on SYNPUF (710 and 712 on 100K; on 1K they give a spurious "within normal range" row per
+  measurement, kept and documented by OD-53), and that characterization always runs all 35.
   - "Save batch" copies the nine selections into `extraction_submission`, so a tile changed between
     saving and running does not change the run; the recipes read that copy, and `patient_cov_log`
     records it per cohort.
@@ -705,9 +710,9 @@ Proposed design for OD-46–OD-49; W4b.7 measures it and W4b.8 settles what is s
   | `charlson_score_occurrence` | `patient_cov_risk_score` | 901 (Romano; scores change) |
   | `visit_occurrence_labeled` | `patient_cov_visit` | **925** for the propensity model's 30 days, 923 for the 365-day table: the 30-day gap closes |
 
-  Still open for Q6: whether Part 3 keeps `concept` and `concept_ancestor` for its level filters or
-  `patient_cov_ref` gains the hierarchy level and concept class; one pivot recipe per domain, or one
-  per analysis; and whether the newly available analyses (212, 412, 413, 502/504, 902–904) enter the
+  Decided by OD-52 (closes Q6): Part 3 keeps `concept` and `concept_ancestor` for its level
+  filters, so `patient_cov_ref` gains no hierarchy level or concept class; one pivot recipe per
+  domain; the newly available analyses (212, 412, 413, 502/504, 902–904) are evaluated for the
   propensity model. When `DEMO_SF_RWE` moves stays Q4.
 
 ### Part 2/3 boundary and replacing the 5 tables (analysis, 2026-11-30)

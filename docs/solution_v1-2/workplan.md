@@ -425,6 +425,15 @@ OD entry.
 
 Gate G4b.8: no open item blocks W4b.9.
 
+*Done (2026-12-01):* Q6 by [OD-52](decisions.md#od-52-part-3-keeps-its-vocabulary-reads-and-pivots-per-domain)
+(Part 3 keeps `concept` and `concept_ancestor`, one pivot per domain, the new analyses evaluated for
+its propensity model with Q4); 710/712 kept and documented,
+[OD-53](decisions.md#od-53-710-and-712-kept-their-1k-rows-documented); a tenth recipe writes
+`patient_cov_ref` and `patient_cov_log`,
+[OD-54](decisions.md#od-54-a-tenth-recipe-writes-patient_cov_ref-and-patient_cov_log); the dashboard's
+covariate tables show all 35,
+[OD-55](decisions.md#od-55-the-dashboards-covariate-tables-show-all-35-analyses). Nothing open blocks W4b.9.
+
 ### W4b.9 Engine and Setup (repo only)
 
 - Prep projects (Part 1, each named for the owner's approval first): `concept_relationship` built in
@@ -432,18 +441,22 @@ Gate G4b.8: no open item blocks W4b.9.
 - `solution/variables.py`: the four tables in `MANDATORY_TABLES` and `concept_relationship` in
   `MANDATORY_VOCABULARY` (OD-50); the schema check and the recipes' inputs follow.
 - Characterization: the 35 analyses; the batch status *Analyses changed since characterized*;
-  dashboard queries checked against the new domains.
+  dashboard queries checked against the new domains; the dashboard's covariate tables show all 35
+  analyses (OD-55).
 - Extract: `solution/characterization/extraction.py` keyed by domain (`PRESETS` gains the domain, the
   nine datasets replace the eleven); the library function takes the domain and runs the
   `person/<analysis_id>/` files of its chosen analyses one after another (OD-51); nine recipes
   `extract_patient_covariates_<domain>` in `dss/recipes/`; per cohort and analysis delete and insert;
-  the selection read from `extraction_submission`; Databricks scratch prefix with the domain; the
-  log's new columns; the batch cleared by the scenario after all nine succeed.
+  the selection read from `extraction_submission`; Databricks scratch prefix with the domain. The
+  nine recipes write only their domain dataset; a tenth recipe after them writes `patient_cov_ref`
+  and `patient_cov_log` with its new columns (OD-54); the batch cleared by the scenario after the
+  tenth succeeds.
 - Setup: a section "Choose Patient Covariates" with nine native `MULTISELECT` tiles, one per domain,
   saving `extraction_analyses_<domain>` with the defaults of OD-49 (`HEADINGS`, `OWN_SECTIONS` in
   `tools/app_manifest.py`); the nine keys in `LOCAL_KEYS`. The "Extraction batch" tile copies the
   selections into `extraction_submission` on "Save batch" and shows status per analysis; *Replace*
-  per cohort and analysis. Tiles regenerated with `tools/app_manifest.py`.
+  per cohort and analysis. The section text documents 710/712's spurious rows on 1K (OD-53). Tiles
+  regenerated with `tools/app_manifest.py`.
 - Tests: the selection rules, a run of one domain with part of its analyses, *Replace* per analysis,
   a tile changed after "Save batch" does not change the run, the inlined tiles.
 
@@ -555,9 +568,8 @@ Cited by the migration plan as the gate of E5 (`G-E5`).
   among the 11; 925 closes that gap in the 35 ([analysis](scope.md#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30))
 - [x] **Q5.** Which analyses an extract ticks by default: the Part 3 set, as the domain tiles' defaults
   ([OD-49](decisions.md#od-49-default-selection-the-part-3-set))
-- [ ] **Q6.** How `DEMO_SF_RWE` maps the domain datasets: hierarchy level and concept class in
-  `patient_cov_ref` or `concept` and `concept_ancestor` kept; one pivot per domain or per analysis;
-  which new analyses enter its propensity model ([R9 revised](scope.md#r9-revised-35-analyses-chosen-per-batch-one-dataset-per-domain-2026-11-30)).
-  To discuss in W4b.8
+- [x] **Q6.** How `DEMO_SF_RWE` maps the domain datasets: it keeps `concept` and `concept_ancestor`,
+  pivots per domain, and evaluates the new analyses for its propensity model with Q4
+  ([OD-52](decisions.md#od-52-part-3-keeps-its-vocabulary-reads-and-pivots-per-domain))
 - [x] **Q7.** Analysis 902 (DCSI) reads `concept_relationship`: it becomes mandatory and every prep
   project imports it ([OD-50](decisions.md#od-50-concept_relationship-becomes-a-mandatory-vocabulary-table))

@@ -557,6 +557,45 @@ shares nothing between its analyses beyond 4 setup statements, so the split lose
 analyses then cost nothing (Part 3 default set on 1K: 53 s summed, 24 s the longest recipe, against
 123 s and 64 s with domain files). Each file has one scratch table, `cov_1`.
 
+## W4b.8 owner decisions (2026-12-01)
+
+### OD-52 Part 3 keeps its vocabulary reads and pivots per domain
+
+*2026-12-01 · R9 · owner* · closes Q6
+
+When `DEMO_SF_RWE` reads the domain datasets (when stays Q4):
+
+- **It keeps reading `concept` and `concept_ancestor`** for its hierarchy-level and ATC-class
+  filters. `patient_cov_ref` keeps its columns: no hierarchy level or concept class.
+- **One pivot recipe per domain dataset**, not one per analysis.
+- **The new analyses are evaluated for the propensity model** (212, 412, 413, 502/504, 902–904 and
+  the others now available) against its current features; which enter is decided by that
+  evaluation, with Q4.
+
+### OD-53 710 and 712 kept, their 1K rows documented
+
+*2026-12-01 · R9 · owner* · from [W4b.7](records.md#w4b7-render-and-measure-the-35-analyses)
+
+**710 and 712 stay in the 35 and in the measurement tile's defaults**, unchanged. On 1K every
+measurement has `range_low = range_high = 0` and no value, so each gets a spurious "within normal
+range" row; on 100K they are empty. This is documented where the analyses are chosen (the section
+text of "Choose Patient Covariates") and in the wiki, not filtered in the SQL.
+
+### OD-54 A tenth recipe writes `patient_cov_ref` and `patient_cov_log`
+
+*2026-12-01 · R9 · owner*
+
+The nine domain recipes write only their own domain dataset. **A tenth recipe, after the nine,
+writes `patient_cov_ref` and `patient_cov_log`**, so each dataset has one writer, as DSS expects. It
+reads the nine datasets and the saved batch; the scenario clears the batch after it succeeds.
+
+### OD-55 The dashboard's covariate tables show all 35 analyses
+
+*2026-12-01 · R9 · owner*
+
+**The 24 new analyses appear in the dashboard's covariate tables**, alongside the 11 of today.
+The charts are not extended for them.
+
 ## Register candidates
 
 For the owner: these are contracts between projects and costly to reverse, so they may meet the
