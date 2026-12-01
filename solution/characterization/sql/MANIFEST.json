@@ -8,31 +8,79 @@
  },
  "presets": [
   "DemographicsGender",
-  "DemographicsRace",
   "DemographicsAge",
   "DemographicsAgeGroup",
-  "DemographicsTimeInCohort",
+  "DemographicsRace",
+  "DemographicsEthnicity",
+  "DemographicsIndexYear",
+  "DemographicsIndexMonth",
   "DemographicsPriorObservationTime",
   "DemographicsPostObservationTime",
-  "CharlsonIndex",
+  "DemographicsTimeInCohort",
   "ConditionGroupEraLongTerm",
+  "ConditionGroupEraShortTerm",
   "DrugGroupEraLongTerm",
-  "VisitConceptCountLongTerm"
+  "DrugGroupEraShortTerm",
+  "DrugGroupEraOverlapping",
+  "ProcedureOccurrenceLongTerm",
+  "ProcedureOccurrenceShortTerm",
+  "DeviceExposureLongTerm",
+  "DeviceExposureShortTerm",
+  "MeasurementLongTerm",
+  "MeasurementShortTerm",
+  "MeasurementRangeGroupLongTerm",
+  "MeasurementRangeGroupShortTerm",
+  "MeasurementValueAsConceptLongTerm",
+  "MeasurementValueAsConceptShortTerm",
+  "ObservationLongTerm",
+  "ObservationShortTerm",
+  "ObservationValueAsConceptLongTerm",
+  "ObservationValueAsConceptShortTerm",
+  "CharlsonIndex",
+  "Dcsi",
+  "Chads2",
+  "Chads2Vasc",
+  "VisitConceptCountLongTerm",
+  "VisitConceptCountShortTerm"
  ],
  "settings": {
   "temporal": false,
   "temporalSequence": false,
   "DemographicsGender": true,
-  "DemographicsRace": true,
   "DemographicsAge": true,
   "DemographicsAgeGroup": true,
-  "DemographicsTimeInCohort": true,
+  "DemographicsRace": true,
+  "DemographicsEthnicity": true,
+  "DemographicsIndexYear": true,
+  "DemographicsIndexMonth": true,
   "DemographicsPriorObservationTime": true,
   "DemographicsPostObservationTime": true,
-  "CharlsonIndex": true,
+  "DemographicsTimeInCohort": true,
   "ConditionGroupEraLongTerm": true,
+  "ConditionGroupEraShortTerm": true,
   "DrugGroupEraLongTerm": true,
+  "DrugGroupEraShortTerm": true,
+  "DrugGroupEraOverlapping": true,
+  "ProcedureOccurrenceLongTerm": true,
+  "ProcedureOccurrenceShortTerm": true,
+  "DeviceExposureLongTerm": true,
+  "DeviceExposureShortTerm": true,
+  "MeasurementLongTerm": true,
+  "MeasurementShortTerm": true,
+  "MeasurementRangeGroupLongTerm": true,
+  "MeasurementRangeGroupShortTerm": true,
+  "MeasurementValueAsConceptLongTerm": true,
+  "MeasurementValueAsConceptShortTerm": true,
+  "ObservationLongTerm": true,
+  "ObservationShortTerm": true,
+  "ObservationValueAsConceptLongTerm": true,
+  "ObservationValueAsConceptShortTerm": true,
+  "CharlsonIndex": true,
+  "Dcsi": true,
+  "Chads2": true,
+  "Chads2Vasc": true,
   "VisitConceptCountLongTerm": true,
+  "VisitConceptCountShortTerm": true,
   "longTermStartDays": -365,
   "mediumTermStartDays": -180,
   "shortTermStartDays": -30,
@@ -55,6 +103,358 @@
   "databricks": "spark=@temp_database_schema",
   "redshift": "redshift"
  },
+ "analyses": [
+  {
+   "analysis_id": 1,
+   "name": "DemographicsGender",
+   "domain": "demographics",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "person"
+   ]
+  },
+  {
+   "analysis_id": 2,
+   "name": "DemographicsAge",
+   "domain": "demographics",
+   "default": false,
+   "omop_tables": [
+    "person"
+   ]
+  },
+  {
+   "analysis_id": 3,
+   "name": "DemographicsAgeGroup",
+   "domain": "demographics",
+   "default": true,
+   "omop_tables": [
+    "person"
+   ]
+  },
+  {
+   "analysis_id": 4,
+   "name": "DemographicsRace",
+   "domain": "demographics",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "person"
+   ]
+  },
+  {
+   "analysis_id": 5,
+   "name": "DemographicsEthnicity",
+   "domain": "demographics",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "person"
+   ]
+  },
+  {
+   "analysis_id": 6,
+   "name": "DemographicsIndexYear",
+   "domain": "demographics",
+   "default": true,
+   "omop_tables": [
+    "person"
+   ]
+  },
+  {
+   "analysis_id": 7,
+   "name": "DemographicsIndexMonth",
+   "domain": "demographics",
+   "default": true,
+   "omop_tables": [
+    "person"
+   ]
+  },
+  {
+   "analysis_id": 8,
+   "name": "DemographicsPriorObservationTime",
+   "domain": "demographics",
+   "default": false,
+   "omop_tables": [
+    "observation_period"
+   ]
+  },
+  {
+   "analysis_id": 9,
+   "name": "DemographicsPostObservationTime",
+   "domain": "demographics",
+   "default": false,
+   "omop_tables": [
+    "observation_period"
+   ]
+  },
+  {
+   "analysis_id": 10,
+   "name": "DemographicsTimeInCohort",
+   "domain": "demographics",
+   "default": false,
+   "omop_tables": []
+  },
+  {
+   "analysis_id": 210,
+   "name": "ConditionGroupEraLongTerm",
+   "domain": "condition",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "concept_ancestor",
+    "condition_era"
+   ]
+  },
+  {
+   "analysis_id": 212,
+   "name": "ConditionGroupEraShortTerm",
+   "domain": "condition",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "concept_ancestor",
+    "condition_era"
+   ]
+  },
+  {
+   "analysis_id": 410,
+   "name": "DrugGroupEraLongTerm",
+   "domain": "drug",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "concept_ancestor",
+    "drug_era"
+   ]
+  },
+  {
+   "analysis_id": 412,
+   "name": "DrugGroupEraShortTerm",
+   "domain": "drug",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "concept_ancestor",
+    "drug_era"
+   ]
+  },
+  {
+   "analysis_id": 413,
+   "name": "DrugGroupEraOverlapping",
+   "domain": "drug",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "concept_ancestor",
+    "drug_era"
+   ]
+  },
+  {
+   "analysis_id": 502,
+   "name": "ProcedureOccurrenceLongTerm",
+   "domain": "procedure",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "procedure_occurrence"
+   ]
+  },
+  {
+   "analysis_id": 504,
+   "name": "ProcedureOccurrenceShortTerm",
+   "domain": "procedure",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "procedure_occurrence"
+   ]
+  },
+  {
+   "analysis_id": 602,
+   "name": "DeviceExposureLongTerm",
+   "domain": "device",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "device_exposure"
+   ]
+  },
+  {
+   "analysis_id": 604,
+   "name": "DeviceExposureShortTerm",
+   "domain": "device",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "device_exposure"
+   ]
+  },
+  {
+   "analysis_id": 702,
+   "name": "MeasurementLongTerm",
+   "domain": "measurement",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "measurement"
+   ]
+  },
+  {
+   "analysis_id": 704,
+   "name": "MeasurementShortTerm",
+   "domain": "measurement",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "measurement"
+   ]
+  },
+  {
+   "analysis_id": 710,
+   "name": "MeasurementRangeGroupLongTerm",
+   "domain": "measurement",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "measurement"
+   ]
+  },
+  {
+   "analysis_id": 712,
+   "name": "MeasurementRangeGroupShortTerm",
+   "domain": "measurement",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "measurement"
+   ]
+  },
+  {
+   "analysis_id": 714,
+   "name": "MeasurementValueAsConceptLongTerm",
+   "domain": "measurement",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "measurement"
+   ]
+  },
+  {
+   "analysis_id": 716,
+   "name": "MeasurementValueAsConceptShortTerm",
+   "domain": "measurement",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "measurement"
+   ]
+  },
+  {
+   "analysis_id": 802,
+   "name": "ObservationLongTerm",
+   "domain": "observation",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "observation"
+   ]
+  },
+  {
+   "analysis_id": 804,
+   "name": "ObservationShortTerm",
+   "domain": "observation",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "observation"
+   ]
+  },
+  {
+   "analysis_id": 806,
+   "name": "ObservationValueAsConceptLongTerm",
+   "domain": "observation",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "observation"
+   ]
+  },
+  {
+   "analysis_id": 808,
+   "name": "ObservationValueAsConceptShortTerm",
+   "domain": "observation",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "observation"
+   ]
+  },
+  {
+   "analysis_id": 901,
+   "name": "CharlsonIndex",
+   "domain": "risk_score",
+   "default": true,
+   "omop_tables": [
+    "concept_ancestor",
+    "condition_era"
+   ]
+  },
+  {
+   "analysis_id": 902,
+   "name": "Dcsi",
+   "domain": "risk_score",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "concept_relationship",
+    "condition_era"
+   ]
+  },
+  {
+   "analysis_id": 903,
+   "name": "Chads2",
+   "domain": "risk_score",
+   "default": true,
+   "omop_tables": [
+    "concept_ancestor",
+    "condition_era",
+    "person"
+   ]
+  },
+  {
+   "analysis_id": 904,
+   "name": "Chads2Vasc",
+   "domain": "risk_score",
+   "default": true,
+   "omop_tables": [
+    "concept",
+    "concept_ancestor",
+    "condition_era",
+    "person"
+   ]
+  },
+  {
+   "analysis_id": 923,
+   "name": "VisitConceptCountLongTerm",
+   "domain": "visit",
+   "default": false,
+   "omop_tables": [
+    "concept",
+    "visit_occurrence"
+   ]
+  },
+  {
+   "analysis_id": 925,
+   "name": "VisitConceptCountShortTerm",
+   "domain": "visit",
+   "default": false,
+   "omop_tables": [
+    "concept",
+    "visit_occurrence"
+   ]
+  }
+ ],
  "modes": {
   "aggregated": {
    "aggregated": true,
@@ -76,7 +476,7 @@
    "aggregated": false,
    "row_id_field": "row_id",
    "cohort_table": "@extraction_cohort",
-   "subfolder": "person",
+   "subfolder": "person/<analysis_id>",
    "files": {
     "sqlConstruction": "construction.sql",
     "sqlQueryFeatures": "query_covariates.sql",
@@ -84,20 +484,63 @@
     "sqlQueryAnalysisRef": "query_analysis_ref.sql",
     "sqlCleanup": "cleanup.sql"
    },
-   "folder": "<connection>/person/",
+   "folder": "<connection>/person/<analysis_id>/",
    "rows": "one per cohort entry (row_id) and covariate (patient-level extract, R9)",
-   "scratch_tables": {
-    "cov_1": 210,
-    "cov_2": 10,
-    "cov_3": 1,
-    "cov_4": 4,
-    "cov_5": 9,
-    "cov_6": 923,
-    "cov_7": 901,
-    "cov_8": 3,
-    "cov_9": 2,
-    "cov_10": 8,
-    "cov_11": 410
+   "scratch_table": "cov_1",
+   "domains": {
+    "demographics": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "condition": [
+     210,
+     212
+    ],
+    "drug": [
+     410,
+     412,
+     413
+    ],
+    "procedure": [
+     502,
+     504
+    ],
+    "device": [
+     602,
+     604
+    ],
+    "measurement": [
+     702,
+     704,
+     710,
+     712,
+     714,
+     716
+    ],
+    "observation": [
+     802,
+     804,
+     806,
+     808
+    ],
+    "risk_score": [
+     901,
+     902,
+     903,
+     904
+    ],
+    "visit": [
+     923,
+     925
+    ]
    }
   }
  }

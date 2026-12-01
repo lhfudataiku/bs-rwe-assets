@@ -6,13 +6,53 @@ SELECT all_covariates.cohort_definition_id,
   CAST(all_covariates.sum_value / (1.0 * total.total_count) AS FLOAT) AS average_value
 FROM (SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_1
  UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_2
+ UNION ALL
 SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_3
  UNION ALL
 SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_4
  UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_6
+ UNION ALL
 SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_8
  UNION ALL
 SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_11
+ UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_13
+ UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_14
+ UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_15
+ UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_16
+ UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_17
+ UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_18
+ UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_19
+ UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_21
+ UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_22
+ UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_23
+ UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_25
+ UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_27
+ UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_28
+ UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_30
+ UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_31
+ UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_32
+ UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_33
+ UNION ALL
+SELECT cohort_definition_id, covariate_id, sum_value FROM #cov_34
 ) all_covariates
 INNER JOIN (
 SELECT cohort_definition_id, COUNT(*) AS total_count

@@ -60,7 +60,7 @@ CREATE TABLE #cov_1
  DISTSTYLE ALL
 AS
 SELECT
-CAST(ancestor_concept_id AS BIGINT) * 1000 + 210 AS covariate_id,
+CAST(ancestor_concept_id AS BIGINT) * 1000 + 212 AS covariate_id,
 	cohort_definition_id,
 	COUNT(*) AS sum_value
 FROM
@@ -77,7 +77,7 @@ FROM
 	WHERE condition_era_start_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
 AND 
 condition_era_end_date 
->= DATEADD(DAY,CAST(-365 as int),cohort.cohort_start_date)
+>= DATEADD(DAY,CAST(-30 as int),cohort.cohort_start_date)
 		AND condition_concept_id != 0
 ) temp
 GROUP BY cohort_definition_id,
@@ -93,15 +93,15 @@ INSERT INTO #cov_ref (
 	concept_id
 	)
 SELECT covariate_id,
-	CAST(CONCAT('condition_era group (ConditionGroupEraLongTerm) during day -365 through 0 days relative to index: ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END ) AS VARCHAR(512)) AS covariate_name,
-	210 AS analysis_id,
-	CAST((covariate_id - 210) / 1000 AS INT) AS concept_id
+	CAST(CONCAT('condition_era group (ConditionGroupEraShortTerm) during day -30 through 0 days relative to index: ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END ) AS VARCHAR(512)) AS covariate_name,
+	212 AS analysis_id,
+	CAST((covariate_id - 212) / 1000 AS INT) AS concept_id
 FROM (
 	SELECT DISTINCT covariate_id
 	FROM #cov_1
 	) t1
 LEFT JOIN @cdm_database_schema.concept
-	ON concept_id = CAST((covariate_id - 210) / 1000 AS INT);
+	ON concept_id = CAST((covariate_id - 212) / 1000 AS INT);
 INSERT INTO #analysis_ref (
 	analysis_id,
 	analysis_name,
@@ -111,13 +111,208 @@ INSERT INTO #analysis_ref (
 	is_binary,
 	missing_means_zero
 	)
-SELECT 210 AS analysis_id,
-	CAST('ConditionGroupEraLongTerm' AS VARCHAR(512)) AS analysis_name,
+SELECT 212 AS analysis_id,
+	CAST('ConditionGroupEraShortTerm' AS VARCHAR(512)) AS analysis_name,
 	CAST('Condition' AS VARCHAR(20)) AS domain_id,
-	-365  AS start_day,
+	-30  AS start_day,
 	0 AS end_day,
 	CAST('Y' AS VARCHAR(1)) AS is_binary,
 	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;	
+-- Feature construction
+CREATE TABLE #cov_2
+ DISTSTYLE ALL
+AS
+SELECT
+CAST(observation_concept_id AS BIGINT) * 1000 + 804 AS covariate_id,
+	cohort_definition_id,
+	COUNT(*) AS sum_value
+FROM
+(
+	SELECT DISTINCT observation_concept_id,
+		cohort_definition_id,
+		cohort.subject_id,
+		cohort.cohort_start_date
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.observation
+		ON cohort.subject_id = observation.person_id
+	WHERE observation_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+		AND 
+observation_date
+>= DATEADD(DAY,CAST(-30 as int),cohort.cohort_start_date)
+		AND observation_concept_id != 0
+) by_row_id
+GROUP BY cohort_definition_id,
+	observation_concept_id
+;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT('observation during day -30 through 0 days relative to index: ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END ) AS VARCHAR(512)) AS covariate_name,
+	804 AS analysis_id,
+	CAST((covariate_id - 804) / 1000 AS INT) AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_2
+	) t1
+LEFT JOIN @cdm_database_schema.concept
+	ON concept_id = CAST((covariate_id - 804) / 1000 AS INT);
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 804 AS analysis_id,
+	CAST('ObservationShortTerm' AS VARCHAR(512)) AS analysis_name,
+	CAST('Observation' AS VARCHAR(20)) AS domain_id,
+	-30  AS start_day,
+	0 AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
+-- Feature construction
+CREATE TABLE #cov_3
+ DISTSTYLE ALL
+AS
+SELECT
+CAST(device_concept_id AS BIGINT) * 1000 + 602 AS covariate_id,
+	cohort_definition_id,
+	COUNT(*) AS sum_value
+FROM
+(
+	SELECT DISTINCT device_concept_id,
+		cohort_definition_id,
+		cohort.subject_id,
+		cohort.cohort_start_date
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.device_exposure
+		ON cohort.subject_id = device_exposure.person_id
+	WHERE device_exposure_start_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+		AND 
+device_exposure_start_date
+>= DATEADD(DAY,CAST(-365 as int),cohort.cohort_start_date)
+		AND device_concept_id != 0
+) by_row_id
+GROUP BY cohort_definition_id,
+	device_concept_id
+;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT('device_exposure during day -365 through 0 days relative to index: ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END ) AS VARCHAR(512)) AS covariate_name,
+	602 AS analysis_id,
+	CAST((covariate_id - 602) / 1000 AS INT) AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_3
+	) t1
+LEFT JOIN @cdm_database_schema.concept
+	ON concept_id = CAST((covariate_id - 602) / 1000 AS INT);
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 602 AS analysis_id,
+	CAST('DeviceExposureLongTerm' AS VARCHAR(512)) AS analysis_name,
+	CAST('Device' AS VARCHAR(20)) AS domain_id,
+	-365  AS start_day,
+	0 AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
+-- Feature construction
+CREATE TABLE #cov_4
+ DISTSTYLE ALL
+AS
+SELECT
+(CAST(measurement_concept_id AS BIGINT) * 10000) + (range_group * 1000) + 712 AS covariate_id,
+	cohort_definition_id,
+	COUNT(*) AS sum_value
+FROM
+(
+	SELECT DISTINCT measurement_concept_id,
+		range_group,		
+		cohort_definition_id,
+		subject_id,
+		cohort_start_date
+    FROM (      
+	SELECT measurement_concept_id,
+		CASE 
+			WHEN value_as_number < range_low THEN 1
+			WHEN value_as_number > range_high THEN 3
+			ELSE 2
+		END AS range_group,		
+		cohort_definition_id,
+		cohort.subject_id,
+		cohort.cohort_start_date
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.measurement
+		ON cohort.subject_id = measurement.person_id
+	WHERE measurement_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+				AND measurement_date >= DATEADD(DAY,CAST(-30 as int),cohort.cohort_start_date)
+		AND measurement_concept_id != 0
+		AND range_low IS NOT NULL
+		AND range_high IS NOT NULL
+	)  grouped_1
+) grouped_2
+GROUP BY measurement_concept_id,
+	range_group
+	,cohort_definition_id
+;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT('measurement ',CONCAT(range_name,CONCAT(' during day -30 through 0 days relative to index: ',CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END))) AS VARCHAR(512)) AS covariate_name,
+	712 AS analysis_id,
+	CAST(FLOOR(covariate_id / 10000.0) AS INT) AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id,
+	   CASE 
+			WHEN FLOOR(covariate_id / 1000.0) - (FLOOR(covariate_id / 10000.0) * 10) = 1 THEN 'below normal range'
+			WHEN FLOOR(covariate_id / 1000.0) - (FLOOR(covariate_id / 10000.0) * 10) = 2 THEN 'within normal range'
+			WHEN FLOOR(covariate_id / 1000.0) - (FLOOR(covariate_id / 10000.0) * 10) = 3 THEN 'above normal range'
+	  END AS range_name
+	FROM #cov_4
+	) t1
+LEFT JOIN @cdm_database_schema.concept
+	ON concept_id = FLOOR(covariate_id / 10000.0);
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 712 AS analysis_id,
+	CAST('MeasurementRangeGroupShortTerm' AS VARCHAR(512)) AS analysis_name,
+	CAST('' AS VARCHAR(20)) AS domain_id,
+	-30 AS start_day,
+	0 AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
 -- Feature construction
 DROP TABLE IF EXISTS #dem_time_data;
 DROP TABLE IF EXISTS #dem_time_stats;
@@ -201,7 +396,7 @@ INNER JOIN #dem_time_prep p
 		AND p.cohort_definition_id = s.cohort_definition_id
 GROUP BY s.cohort_definition_id,
 	s.days;
-CREATE TABLE #cov_2
+CREATE TABLE #cov_5
  DISTSTYLE ALL
 AS
 SELECT
@@ -265,7 +460,7 @@ SELECT covariate_id,
 	0 AS concept_id
 FROM (
 	SELECT DISTINCT covariate_id
-	FROM #cov_2
+	FROM #cov_5
 	) t1;
 INSERT INTO #analysis_ref (
 	analysis_id,
@@ -284,56 +479,7 @@ SELECT 10 AS analysis_id,
 	CAST('N' AS VARCHAR(1)) AS is_binary,
 	CAST('Y' AS VARCHAR(1)) AS missing_means_zero;
 -- Feature construction
-CREATE TABLE #cov_3
- DISTSTYLE ALL
-AS
-SELECT
-CAST(gender_concept_id AS BIGINT) * 1000 + 1 AS covariate_id,
-	cohort_definition_id,
-	COUNT(*) AS sum_value
-FROM
-@characterization_cohort cohort
-INNER JOIN @cdm_database_schema.person
-	ON cohort.subject_id = person.person_id
-WHERE gender_concept_id != 0
-GROUP BY cohort_definition_id,
-	gender_concept_id
-;
--- Reference construction
-INSERT INTO #cov_ref (
-	covariate_id,
-	covariate_name,
-	analysis_id,
-	concept_id
-	)
-SELECT covariate_id,
-	CAST(CONCAT('gender = ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END) AS VARCHAR(512)) AS covariate_name,
-	1 AS analysis_id,
-	 CAST((covariate_id - 1) / 1000 AS INT) AS concept_id
-FROM (
-	SELECT DISTINCT covariate_id
-	FROM #cov_3
-	) t1
-LEFT JOIN @cdm_database_schema.concept
-	ON concept_id = CAST((covariate_id - 1) / 1000 AS INT);
-INSERT INTO #analysis_ref (
-	analysis_id,
-	analysis_name,
-	domain_id,
-	start_day,
-	end_day,
-	is_binary,
-	missing_means_zero
-	)
-SELECT 1 AS analysis_id,
-	CAST('DemographicsGender' AS VARCHAR(512)) AS analysis_name,
-	CAST('Demographics' AS VARCHAR(20)) AS domain_id,
-	CAST(NULL AS INT) AS start_day,
-	CAST(NULL AS INT) AS end_day,
-	CAST('Y' AS VARCHAR(1)) AS is_binary,
-	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
--- Feature construction
-CREATE TABLE #cov_4
+CREATE TABLE #cov_6
  DISTSTYLE ALL
 AS
 SELECT
@@ -365,7 +511,7 @@ SELECT covariate_id,
 	CAST((covariate_id - 4) / 1000 AS INT) AS concept_id
 FROM (
 	SELECT DISTINCT covariate_id
-	FROM #cov_4
+	FROM #cov_6
 	) t1
 LEFT JOIN @cdm_database_schema.concept
 	ON concept_id = CAST((covariate_id - 4) / 1000 AS INT);
@@ -385,368 +531,6 @@ SELECT 4 AS analysis_id,
 	CAST(NULL AS INT) AS end_day,
 	CAST('Y' AS VARCHAR(1)) AS is_binary,
 	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
--- Feature construction
-DROP TABLE IF EXISTS #dem_time_data;
-DROP TABLE IF EXISTS #dem_time_stats;
-DROP TABLE IF EXISTS #dem_time_prep;
-DROP TABLE IF EXISTS #dem_time_prep2;
-CREATE TABLE #dem_time_data
-DISTKEY(subject_id)
-AS
-SELECT
- subject_id ,
-	cohort_definition_id,
-	cohort_start_date,
-	days
-FROM
-(
-	SELECT 
-		cohort_definition_id,
-		subject_id,
-		cohort_start_date,	
-		DATEDIFF(DAY, cohort_start_date, op.observation_period_end_date) AS days
-	FROM @characterization_cohort cohort
-	INNER JOIN @cdm_database_schema.observation_period op
-		ON op.person_id = cohort.subject_id 
-		AND op.observation_period_start_date <= cohort_start_date
-		AND op.observation_period_end_date >= cohort_start_date
-	) raw_data;
-CREATE TABLE #dem_time_stats
- DISTSTYLE ALL
-AS
-WITH
-t1 
-AS
-(
-	SELECT cohort_definition_id,
-		COUNT(*) AS cnt 
-	FROM @characterization_cohort 
-	GROUP BY cohort_definition_id
-	),
-t2 AS (
-	SELECT cohort_definition_id,
-		COUNT(*) AS cnt, 
-		MIN(days) AS min_days, 
-		MAX(days) AS max_days, 
-		SUM(CAST(days AS BIGINT)) AS sum_days, 
-		SUM(CAST(days AS BIGINT) * CAST(days AS BIGINT)) AS squared_days 
-	FROM #dem_time_data
-	GROUP BY cohort_definition_id
-	)
-SELECT
-t1.cohort_definition_id,
-	CASE WHEN t2.cnt = t1.cnt THEN t2.min_days ELSE 0 END AS min_value,
-	t2.max_days AS max_value,
-	CAST(t2.sum_days / (1.0 * t1.cnt) AS FLOAT) AS average_value,
-	CAST(CASE WHEN t2.cnt = 1 THEN 0 ELSE SQRT((1.0 * t2.cnt*t2.squared_days - 1.0 * t2.sum_days*t2.sum_days) / (1.0 * t2.cnt*(1.0 * t2.cnt - 1))) END AS FLOAT) AS standard_deviation,
-	t2.cnt AS count_value,
-	t1.cnt - t2.cnt AS count_no_value,
-	t1.cnt AS population_size
-FROM
-t1
-INNER JOIN t2
-	ON t1.cohort_definition_id = t2.cohort_definition_id;
-CREATE TABLE #dem_time_prep
- DISTSTYLE ALL
-AS
-SELECT
-cohort_definition_id,
-	days,
-	COUNT(*) AS total,
-	ROW_NUMBER() OVER (PARTITION BY cohort_definition_id  ORDER BY days ) AS rn
-FROM
-#dem_time_data
-GROUP BY cohort_definition_id,
-	days;
-CREATE TABLE #dem_time_prep2	
- DISTSTYLE ALL
-AS
-SELECT
-s.cohort_definition_id,
-	s.days,
-	SUM(p.total) AS accumulated
-FROM
-#dem_time_prep s
-INNER JOIN #dem_time_prep p
-	ON p.rn <= s.rn
-		AND p.cohort_definition_id = s.cohort_definition_id
-GROUP BY s.cohort_definition_id,
-	s.days;
-CREATE TABLE #cov_5
- DISTSTYLE ALL
-AS
-SELECT
-o.cohort_definition_id,
-	CAST(1000 + 9 AS BIGINT) AS covariate_id,
-	o.count_value,
-	o.min_value,
-	o.max_value,
-	CAST(o.average_value AS FLOAT) average_value,
-	CAST(o.standard_deviation AS FLOAT) standard_deviation,
-	CASE 
-		WHEN .50 * o.population_size < count_no_value THEN 0
-		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .50 * o.population_size THEN days	END) 
-		END AS median_value,
-	CASE 
-		WHEN .10 * o.population_size < count_no_value THEN 0
-		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .10 * o.population_size THEN days	END) 
-		END AS p10_value,		
-	CASE 
-		WHEN .25 * o.population_size < count_no_value THEN 0
-		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .25 * o.population_size THEN days	END) 
-		END AS p25_value,	
-	CASE 
-		WHEN .75 * o.population_size < count_no_value THEN 0
-		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .75 * o.population_size THEN days	END) 
-		END AS p75_value,	
-	CASE 
-		WHEN .90 * o.population_size < count_no_value THEN 0
-		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .90 * o.population_size THEN days	END) 
-		END AS p90_value		
-FROM
-#dem_time_prep2 p
-INNER JOIN #dem_time_stats o
-	ON p.cohort_definition_id = o.cohort_definition_id
-GROUP BY o.count_value,
-	o.count_no_value,
-	o.min_value,
-	o.max_value,
-	o.average_value,
-	o.standard_deviation,
-	o.population_size,
-	o.cohort_definition_id;
-TRUNCATE TABLE #dem_time_data;
-DROP TABLE #dem_time_data;
-TRUNCATE TABLE #dem_time_stats;
-DROP TABLE #dem_time_stats;
-TRUNCATE TABLE #dem_time_prep;
-DROP TABLE #dem_time_prep;
-TRUNCATE TABLE #dem_time_prep2;
-DROP TABLE #dem_time_prep2;	
--- Reference construction
-INSERT INTO #cov_ref (
-	covariate_id,
-	covariate_name,
-	analysis_id,
-	concept_id
-	)
-SELECT covariate_id,
-	CAST('observation time (days) after index' AS VARCHAR(512)) AS covariate_name,
-	9 AS analysis_id,
-	0 AS concept_id
-FROM (
-	SELECT DISTINCT covariate_id
-	FROM #cov_5
-	) t1;
-INSERT INTO #analysis_ref (
-	analysis_id,
-	analysis_name,
-	domain_id,
-	start_day,
-	end_day,
-	is_binary,
-	missing_means_zero
-	)
-SELECT 9 AS analysis_id,
-	CAST('DemographicsPostObservationTime' AS VARCHAR(512)) AS analysis_name,
-	CAST('Demographics' AS VARCHAR(20)) AS domain_id,
-	CAST(NULL AS INT) AS start_day,
-	CAST(NULL AS INT) AS end_day,
-	CAST('N' AS VARCHAR(1)) AS is_binary,
-	CAST('Y' AS VARCHAR(1)) AS missing_means_zero;
--- Feature construction
-DROP TABLE IF EXISTS #concept_count_data;
-DROP TABLE IF EXISTS #concept_count_stats;
-DROP TABLE IF EXISTS #concept_count_prep;
-DROP TABLE IF EXISTS #concept_count_prep2;
-CREATE TABLE #concept_count_data
-DISTKEY(subject_id)
-AS
-SELECT
-cohort_definition_id,
-	 subject_id ,
-	cohort_start_date,
-	covariate_id,
-	concept_count
-FROM
-(
-	SELECT 
-		CAST(visit_concept_id AS BIGINT) * 1000 + 923 AS covariate_id,
-		cohort_definition_id,
-		subject_id,
-		cohort_start_date,
-		COUNT(*) AS concept_count
-	FROM @characterization_cohort cohort
-	INNER JOIN @cdm_database_schema.visit_occurrence
-		ON cohort.subject_id = visit_occurrence.person_id
-	WHERE visit_start_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
-		AND visit_end_date >= DATEADD(DAY,CAST(-365 as int),cohort.cohort_start_date)
-		AND visit_concept_id != 0
-	GROUP BY 
-		visit_concept_id,
-		cohort_definition_id,
-		subject_id,
-		cohort_start_date
-	) raw_data;
-CREATE TABLE #concept_count_stats
- DISTSTYLE ALL
-AS
-WITH
-t1 
-AS
-(
-	SELECT cohort_definition_id,
-		COUNT(*) AS cnt 
-	FROM @characterization_cohort 
-	GROUP BY cohort_definition_id
-	),
-t2 AS (
-	SELECT cohort_definition_id,
-		COUNT(*) AS cnt, 
-		covariate_id,
-		MIN(concept_count) AS min_concept_count, 
-		MAX(concept_count) AS max_concept_count, 
-		SUM(CAST(concept_count AS BIGINT)) AS sum_concept_count,
-		SUM(CAST(concept_count AS BIGINT) * CAST(concept_count AS BIGINT)) AS squared_concept_count
-	FROM #concept_count_data
-	GROUP BY cohort_definition_id
-		,covariate_id
-	)
-SELECT
-t1.cohort_definition_id,
-	CASE WHEN t2.cnt = t1.cnt THEN t2.min_concept_count ELSE 0 END AS min_value,
-	t2.max_concept_count AS max_value,
-	covariate_id,
-	CAST(t2.sum_concept_count / (1.0 * t1.cnt) AS FLOAT) AS average_value,
-	CAST(CASE
-		WHEN t2.cnt = 1 THEN 0 
-		ELSE SQRT((1.0 * t2.cnt*t2.squared_concept_count - 1.0 * t2.sum_concept_count*t2.sum_concept_count) / (1.0 * t2.cnt*(1.0 * t2.cnt - 1))) 
-	END AS FLOAT) AS standard_deviation,
-	t2.cnt AS count_value,
-	t1.cnt - t2.cnt AS count_no_value,
-	t1.cnt AS population_size
-FROM
-t1
-INNER JOIN t2
-	ON t1.cohort_definition_id = t2.cohort_definition_id;
-CREATE TABLE #concept_count_prep
- DISTSTYLE ALL
-AS
-SELECT
-cohort_definition_id, 
-	concept_count,
-	COUNT(*) AS total,
-	covariate_id,
-	ROW_NUMBER() OVER (PARTITION BY cohort_definition_id, covariate_id  ORDER BY concept_count ) AS rn
-FROM
-#concept_count_data
-GROUP BY cohort_definition_id,
-	covariate_id,
-	concept_count;
-CREATE TABLE #concept_count_prep2	
- DISTSTYLE ALL
-AS
-SELECT
-s.cohort_definition_id,
-	s.concept_count,
-	s.covariate_id,
-	SUM(p.total) AS accumulated
-FROM
-#concept_count_prep s
-INNER JOIN #concept_count_prep p
-	ON p.rn <= s.rn
-		AND p.cohort_definition_id = s.cohort_definition_id
-		AND p.covariate_id = s.covariate_id
-GROUP BY s.cohort_definition_id,
-	s.covariate_id,
-	s.concept_count;
-CREATE TABLE #cov_6
- DISTSTYLE ALL
-AS
-SELECT
-o.covariate_id,
-	o.cohort_definition_id,
-	o.count_value,
-	o.min_value,
-	o.max_value,
-	CAST(o.average_value AS FLOAT) average_value,
-	CAST(o.standard_deviation AS FLOAT) standard_deviation,
-	CASE 
-		WHEN .50 * o.population_size < count_no_value THEN 0
-		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .50 * o.population_size THEN concept_count	END) 
-		END AS median_value,
-	CASE 
-		WHEN .10 * o.population_size < count_no_value THEN 0
-		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .10 * o.population_size THEN concept_count	END) 
-		END AS p10_value,		
-	CASE 
-		WHEN .25 * o.population_size < count_no_value THEN 0
-		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .25 * o.population_size THEN concept_count	END) 
-		END AS p25_value,	
-	CASE 
-		WHEN .75 * o.population_size < count_no_value THEN 0
-		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .75 * o.population_size THEN concept_count	END) 
-		END AS p75_value,	
-	CASE 
-		WHEN .90 * o.population_size < count_no_value THEN 0
-		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .90 * o.population_size THEN concept_count	END) 
-		END AS p90_value		
-FROM
-#concept_count_prep2 p
-INNER JOIN #concept_count_stats o
-	ON p.covariate_id = o.covariate_id
-		AND p.cohort_definition_id = o.cohort_definition_id
-GROUP BY o.cohort_definition_id,
-	o.count_value,
-	o.count_no_value,
-	o.min_value,
-	o.max_value,
-	o.average_value,
-	o.standard_deviation,
-	o.covariate_id,
-	o.population_size;
-TRUNCATE TABLE #concept_count_data;
-DROP TABLE #concept_count_data;
-TRUNCATE TABLE #concept_count_stats;
-DROP TABLE #concept_count_stats;
-TRUNCATE TABLE #concept_count_prep;
-DROP TABLE #concept_count_prep;
-TRUNCATE TABLE #concept_count_prep2;
-DROP TABLE #concept_count_prep2;	
--- Reference construction
-INSERT INTO #cov_ref (
-	covariate_id,
-	covariate_name,
-	analysis_id,
-	concept_id
-	)
-SELECT covariate_id,
-	CAST(CONCAT('visit_occurrence concept count during day -365 through 0 concept_count relative to index: ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END) AS VARCHAR(512)) AS covariate_name,
-	923 AS analysis_id,
-	0 AS concept_id
-FROM (
-	SELECT DISTINCT covariate_id
-	FROM #cov_6
-	) t1
-LEFT JOIN @cdm_database_schema.concept
-	ON concept_id = CAST((covariate_id - 923) / 1000 AS INT)
-;
-INSERT INTO #analysis_ref (
-	analysis_id,
-	analysis_name,
-	domain_id,
-	start_day,
-	end_day,
-	is_binary,
-	missing_means_zero
-	)
-SELECT 923 AS analysis_id,
-	CAST('VisitConceptCountLongTerm' AS VARCHAR(512)) AS analysis_name,
-	CAST('Visit' AS VARCHAR(20)) AS domain_id,
-	CAST(NULL AS INT) AS start_day,
-	CAST(NULL AS INT) AS end_day,
-	CAST('N' AS VARCHAR(1)) AS is_binary,
-	CAST('Y' AS VARCHAR(1)) AS missing_means_zero;
 DROP TABLE IF EXISTS #charlson_concepts;
 CREATE TABLE #charlson_concepts  (diag_category_id INT,
 	concept_id INT
@@ -1262,36 +1046,96 @@ SELECT 901 AS analysis_id,
 	CAST('N' AS VARCHAR(1)) AS is_binary,
 	CAST('Y' AS VARCHAR(1)) AS missing_means_zero;
 -- Feature construction
+-- For description of covariate_id computation, see extras/TestHashForPostcoordinatedConcepts.R
+DROP TABLE IF EXISTS #temp_features;
+DROP TABLE IF EXISTS #no_collisions;
+CREATE TABLE #temp_features
+ DISTSTYLE ALL
+AS
+SELECT
+observation_concept_id,
+	value_as_concept_id,
+	(CAST(observation_concept_id * 2654435769 / 4096 AS BIGINT) & 1048575)*4194304000 +
+    (CAST(value_as_concept_id * 2654435769 / 1024 AS BIGINT) & 4194303)*1000 + 
+	808 AS covariate_id,
+	cohort_definition_id,
+	COUNT(DISTINCT row_id) AS sum_value
+FROM
+(
+	SELECT observation_concept_id,
+		value_as_concept_id,
+		cohort_definition_id,
+		cohort.subject_id AS row_id
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.observation
+		ON cohort.subject_id = observation.person_id
+	WHERE observation_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+				AND observation_date >= DATEADD(DAY,CAST(-30 as int),cohort.cohort_start_date)
+		AND observation_concept_id != 0
+		AND value_as_concept_id IS NOT NULL
+		AND value_as_concept_id != 0
+	) grouped_1
+GROUP BY observation_concept_id,
+	value_as_concept_id
+	,cohort_definition_id
+;
+CREATE TABLE #no_collisions
+ DISTSTYLE ALL
+AS
+SELECT
+covariate_id,
+	MIN(observation_concept_id) AS observation_concept_id,
+	MIN(value_as_concept_id) AS value_as_concept_id,
+	COUNT(*) - 1 AS collisions
+FROM
+(
+	SELECT DISTINCT 
+		covariate_id,
+		observation_concept_id,
+		value_as_concept_id
+	FROM #temp_features
+	) tmp
+GROUP BY covariate_id;
 CREATE TABLE #cov_8
  DISTSTYLE ALL
 AS
 SELECT
-CAST(FLOOR((EXTRACT(YEAR FROM cohort_start_date) - year_of_birth) / 5) * 1000 + 3 AS BIGINT) AS covariate_id,
+temp_features.covariate_id,
 	cohort_definition_id,
-	COUNT(*) AS sum_value
+  sum_value
 FROM
-@characterization_cohort cohort
-INNER JOIN @cdm_database_schema.person
-	ON cohort.subject_id = person.person_id
-GROUP BY cohort_definition_id,
-	FLOOR((EXTRACT(YEAR FROM cohort_start_date) - year_of_birth) / 5)
-;
+#temp_features temp_features
+INNER JOIN #no_collisions no_collisions
+  ON temp_features.covariate_id = no_collisions.covariate_id
+    AND temp_features.observation_concept_id = no_collisions.observation_concept_id
+    AND temp_features.value_as_concept_id = no_collisions.value_as_concept_id;
 -- Reference construction
 INSERT INTO #cov_ref (
 	covariate_id,
 	covariate_name,
 	analysis_id,
-	concept_id
+	concept_id,
+	value_as_concept_id,
+	collisions
 	)
 SELECT covariate_id,
-	CAST(CONCAT('age group: ',CONCAT(RIGHT(CONCAT('   ', CAST(CAST(5 * (covariate_id - 3) / 1000 AS INTEGER) AS VARCHAR)), 3),CONCAT(' - ',RIGHT(CONCAT('   ', CAST((CAST(5 * (covariate_id - 3) / 1000 AS INTEGER)) + 4 AS VARCHAR)), 3)
-		))) AS VARCHAR(512)) AS covariate_name,
-	3 AS analysis_id,
-	0 AS concept_id
+	CAST(CONCAT('observation during day -30 through 0 days relative to index: ',CONCAT(CASE WHEN c1.concept_name IS NULL THEN 'Unknown concept' ELSE c1.concept_name END,CONCAT(' = ',CASE WHEN c2.concept_name IS NULL THEN 'Unknown concept' ELSE c2.concept_name END
+			 ))) AS VARCHAR(512)) AS covariate_name,
+	808 AS analysis_id,
+	no_collisions.observation_concept_id AS concept_id,
+	no_collisions.value_as_concept_id AS concept_id,
+	no_collisions.collisions
 FROM (
-	SELECT DISTINCT covariate_id
-	FROM #cov_8
-	) t1;
+	SELECT covariate_id,
+	  observation_concept_id,
+	  value_as_concept_id,
+	  collisions
+	FROM #no_collisions
+	) no_collisions
+LEFT JOIN @cdm_database_schema.concept c1
+	ON c1.concept_id = no_collisions.observation_concept_id
+LEFT JOIN @cdm_database_schema.concept c2
+	ON c2.concept_id = no_collisions.value_as_concept_id;
 INSERT INTO #analysis_ref (
 	analysis_id,
 	analysis_name,
@@ -1301,38 +1145,161 @@ INSERT INTO #analysis_ref (
 	is_binary,
 	missing_means_zero
 	)
-SELECT 3 AS analysis_id,
-	CAST('DemographicsAgeGroup' AS VARCHAR(512)) AS analysis_name,
-	CAST('Demographics' AS VARCHAR(20)) AS domain_id,
-	CAST(NULL AS INT) AS start_day,
-	CAST(NULL AS INT) AS end_day,
+SELECT 808 AS analysis_id,
+	CAST('ObservationValueAsConceptShortTerm' AS VARCHAR(512)) AS analysis_name,
+	CAST('Observation' AS VARCHAR(20)) AS domain_id,
+	-30 AS start_day,
+	0 AS end_day,
 	CAST('Y' AS VARCHAR(1)) AS is_binary,
 	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
+TRUNCATE TABLE #temp_features;
+DROP TABLE #temp_features;
+TRUNCATE TABLE #no_collisions;
+DROP TABLE #no_collisions;
+DROP TABLE IF EXISTS #chads2vasc_concepts;
+CREATE TABLE #chads2vasc_concepts  (diag_category_id INT,
+	concept_id INT
+	)
+DISTSTYLE ALL;
+DROP TABLE IF EXISTS #chads2vasc_scoring;
+CREATE TABLE #chads2vasc_scoring  (diag_category_id INT,
+	diag_category_name VARCHAR(255),
+	weight INT
+	)
+DISTSTYLE ALL;
+-- C: Congestive heart failure
+INSERT INTO #chads2vasc_scoring (diag_category_id,diag_category_name,weight)
+VALUES (1,'Congestive heart failure',1);
+INSERT INTO #chads2vasc_concepts (
+	diag_category_id,
+	concept_id
+	)
+SELECT DISTINCT 1,
+	c.concept_id
+FROM (
+	SELECT concept_id
+	FROM @cdm_database_schema.concept
+	WHERE concept_id IN (316139, 314378, 318773, 321319)
+		AND invalid_reason IS NULL
+	UNION
+	SELECT descendant_concept_id AS concept_id
+	FROM @cdm_database_schema.concept_ancestor
+	WHERE ancestor_concept_id IN (316139, 314378)
+	) c;
+-- H: Hypertension
+INSERT INTO #chads2vasc_scoring (diag_category_id,diag_category_name,weight)
+VALUES (2,'Hypertension',1);
+INSERT INTO #chads2vasc_concepts (
+	diag_category_id,
+	concept_id
+	)
+SELECT DISTINCT 2,
+	i.descendant_concept_id
+FROM (
+	SELECT descendant_concept_id
+	FROM @cdm_database_schema.concept_ancestor
+	WHERE ancestor_concept_id IN (320128, 442604, 201313)
+	) i
+LEFT JOIN (
+	SELECT descendant_concept_id
+	FROM @cdm_database_schema.concept_ancestor
+	WHERE ancestor_concept_id IN (197930)
+	) e
+	ON i.descendant_concept_id = e.descendant_concept_id
+WHERE e.descendant_concept_id IS NULL;
+-- D: Diabetes
+INSERT INTO #chads2vasc_scoring (diag_category_id,diag_category_name,weight)
+VALUES (4,'Diabetes',1);
+INSERT INTO #chads2vasc_concepts (
+	diag_category_id,
+	concept_id
+	)
+SELECT DISTINCT 4,
+	i.descendant_concept_id
+FROM (
+	SELECT descendant_concept_id
+	FROM @cdm_database_schema.concept_ancestor
+	WHERE ancestor_concept_id IN (201820, 442793)
+	) i
+LEFT JOIN (
+	SELECT descendant_concept_id
+	FROM @cdm_database_schema.concept_ancestor
+	WHERE ancestor_concept_id IN (195771, 376112, 4174977, 4058243, 193323, 376979)
+	) e
+	ON i.descendant_concept_id = e.descendant_concept_id
+WHERE e.descendant_concept_id IS NULL;
+-- S2: Stroke
+INSERT INTO #chads2vasc_scoring (diag_category_id,diag_category_name,weight)
+VALUES (5,'Stroke',2);
+INSERT INTO #chads2vasc_concepts (
+	diag_category_id,
+	concept_id
+	)
+SELECT DISTINCT 5,
+	descendant_concept_id
+FROM @cdm_database_schema.concept_ancestor
+WHERE ancestor_concept_id IN (4043731, 4110192, 375557, 4108356, 373503, 434656, 433505, 376714, 312337);
+-- V: Vascular disease (e.g. peripheral artery disease, myocardial infarction, aortic plaque)
+INSERT INTO #chads2vasc_scoring (diag_category_id,diag_category_name,weight)
+VALUES (6,'Vascular Disease', 1);
+INSERT INTO #chads2vasc_concepts (diag_category_id,concept_id)
+SELECT DISTINCT 6,
+	c.concept_id
+FROM (
+	SELECT concept_id
+	FROM @cdm_database_schema.concept
+	WHERE concept_id IN (312327,43020432,314962,312939,315288,317309,134380,196438,200138,194393,319047,40486130,317003,4313767,321596,317305,321886,314659,321887,437312,134057)
+		AND invalid_reason IS NULL
+	UNION
+	SELECT descendant_concept_id AS concept_id
+	FROM @cdm_database_schema.concept_ancestor
+	WHERE ancestor_concept_id IN (312327,43020432,314962,312939,315288,317309,134380,196438,200138,194393,319047,40486130,317003,4313767,321596)
+	) c;
 -- Feature construction
-DROP TABLE IF EXISTS #dem_age_data;
-DROP TABLE IF EXISTS #dem_age_stats;
-DROP TABLE IF EXISTS #dem_age_prep;
-DROP TABLE IF EXISTS #dem_age_prep2;
-CREATE TABLE #dem_age_data
+DROP TABLE IF EXISTS #chads2Vasc_data;
+DROP TABLE IF EXISTS #chads2Vasc_stats;
+DROP TABLE IF EXISTS #chads2Vasc_prep;
+DROP TABLE IF EXISTS #chads2Vasc_prep2;
+CREATE TABLE #chads2Vasc_data
 DISTKEY(subject_id)
 AS
 SELECT
- subject_id ,
-	cohort_definition_id,
+cohort_definition_id,
+	 subject_id ,
 	cohort_start_date,
-	age
+	SUM(weight) AS score
 FROM
 (
-	SELECT 
-		subject_id,
+	SELECT DISTINCT chads2vasc_scoring.diag_category_id,
+		chads2vasc_scoring.weight,
 		cohort_definition_id,
-		cohort_start_date,	
-		EXTRACT(YEAR FROM cohort_start_date) - year_of_birth AS age
+		cohort.subject_id,
+		cohort.cohort_start_date
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.condition_era condition_era
+		ON cohort.subject_id = condition_era.person_id
+	INNER JOIN #chads2vasc_concepts chads2vasc_concepts
+		ON condition_era.condition_concept_id = chads2vasc_concepts.concept_id
+	INNER JOIN #chads2vasc_scoring chads2vasc_scoring
+		ON chads2vasc_concepts.diag_category_id = chads2vasc_scoring.diag_category_id
+	WHERE condition_era_start_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+	UNION
+	SELECT 3 AS diag_category_id,
+		CASE WHEN (EXTRACT(YEAR FROM cohort_start_date) - year_of_birth) >= 75 THEN 2 
+		     WHEN (EXTRACT(YEAR FROM cohort_start_date) - year_of_birth) >= 65 THEN 1 
+			 ELSE 0 END + CASE WHEN	gender_concept_id = 8532 THEN 1 ELSE 0 END AS weight,
+		cohort_definition_id,
+		cohort.subject_id,
+		cohort.cohort_start_date
 	FROM @characterization_cohort cohort
 	INNER JOIN @cdm_database_schema.person
 		ON cohort.subject_id = person.person_id
-	) raw_data;
-CREATE TABLE #dem_age_stats
+	) temp
+GROUP BY cohort_definition_id,
+	subject_id,
+	cohort_start_date
+;
+CREATE TABLE #chads2Vasc_stats
  DISTSTYLE ALL
 AS
 WITH
@@ -1347,19 +1314,19 @@ AS
 t2 AS (
 	SELECT cohort_definition_id,
 		COUNT(*) AS cnt, 
-		MIN(age) AS min_age, 
-		MAX(age) AS max_age, 
-		SUM(CAST(age AS BIGINT)) AS sum_age, 
-		SUM(CAST(age AS BIGINT) * CAST(age AS BIGINT)) AS squared_age 
-	FROM #dem_age_data
+		MIN(score) AS min_score, 
+		MAX(score) AS max_score, 
+		SUM(score) AS sum_score, 
+		SUM(score*score) AS squared_score 
+	FROM #chads2Vasc_data
 	GROUP BY cohort_definition_id
 	)
 SELECT
-t2.cohort_definition_id,
-	CASE WHEN t2.cnt = t1.cnt THEN t2.min_age ELSE 0 END AS min_value,
-	t2.max_age AS max_value,
-	CAST(t2.sum_age / (1.0 * t1.cnt) AS FLOAT) AS average_value,
-	CAST(CASE WHEN t2.cnt = 1 THEN 0 ELSE SQRT((1.0 * t2.cnt*t2.squared_age - 1.0 * t2.sum_age*t2.sum_age) / (1.0 * t2.cnt*(1.0 * t2.cnt - 1))) END AS FLOAT) AS standard_deviation,
+t1.cohort_definition_id,
+	CASE WHEN t2.cnt = t1.cnt THEN t2.min_score ELSE 0 END AS min_value,
+	t2.max_score AS max_value,
+	CAST(t2.sum_score / (1.0 * t1.cnt) AS FLOAT) AS average_value,
+	CAST(CASE WHEN t2.cnt = 1 THEN 0 ELSE SQRT((1.0 * t2.cnt*t2.squared_score - 1.0 * t2.sum_score*t2.sum_score) / (1.0 * t2.cnt*(1.0 * t2.cnt - 1))) END AS FLOAT) AS standard_deviation,
 	t2.cnt AS count_value,
 	t1.cnt - t2.cnt AS count_no_value,
 	t1.cnt AS population_size
@@ -1367,38 +1334,38 @@ FROM
 t1
 INNER JOIN t2
 	ON t1.cohort_definition_id = t2.cohort_definition_id;
-CREATE TABLE #dem_age_prep
+CREATE TABLE #chads2Vasc_prep
  DISTSTYLE ALL
 AS
 SELECT
 cohort_definition_id,
-	age,
+	score,
 	COUNT(*) AS total,
-	ROW_NUMBER() OVER (PARTITION BY cohort_definition_id  ORDER BY age ) AS rn
+	ROW_NUMBER() OVER (PARTITION BY cohort_definition_id  ORDER BY score ) AS rn
 FROM
-#dem_age_data
+#chads2Vasc_data
 GROUP BY cohort_definition_id,
-	age;
-CREATE TABLE #dem_age_prep2	
+	score;
+CREATE TABLE #chads2Vasc_prep2	
  DISTSTYLE ALL
 AS
 SELECT
 s.cohort_definition_id,
-	s.age,
+	s.score,
 	SUM(p.total) AS accumulated
 FROM
-#dem_age_prep s
-INNER JOIN #dem_age_prep p
+#chads2Vasc_prep s
+INNER JOIN #chads2Vasc_prep p
 	ON p.rn <= s.rn
 		AND p.cohort_definition_id = s.cohort_definition_id
-GROUP BY s.age,
-	s.cohort_definition_id;
+GROUP BY s.cohort_definition_id,
+	s.score;
 CREATE TABLE #cov_9
  DISTSTYLE ALL
 AS
 SELECT
 o.cohort_definition_id,
-	CAST(1000 + 2 AS BIGINT) AS covariate_id,
+	CAST(1000 + 904 AS BIGINT) AS covariate_id,
 	o.count_value,
 	o.min_value,
 	o.max_value,
@@ -1406,28 +1373,27 @@ o.cohort_definition_id,
 	CAST(o.standard_deviation AS FLOAT) standard_deviation,
 	CASE 
 		WHEN .50 * o.population_size < count_no_value THEN 0
-		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .50 * o.population_size THEN age	END) 
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .50 * o.population_size THEN score	END) 
 		END AS median_value,
 	CASE 
 		WHEN .10 * o.population_size < count_no_value THEN 0
-		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .10 * o.population_size THEN age	END) 
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .10 * o.population_size THEN score	END) 
 		END AS p10_value,		
 	CASE 
 		WHEN .25 * o.population_size < count_no_value THEN 0
-		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .25 * o.population_size THEN age	END) 
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .25 * o.population_size THEN score	END) 
 		END AS p25_value,	
 	CASE 
 		WHEN .75 * o.population_size < count_no_value THEN 0
-		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .75 * o.population_size THEN age	END) 
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .75 * o.population_size THEN score	END) 
 		END AS p75_value,	
 	CASE 
 		WHEN .90 * o.population_size < count_no_value THEN 0
-		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .90 * o.population_size THEN age	END) 
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .90 * o.population_size THEN score	END) 
 		END AS p90_value		
 FROM
-#dem_age_prep2 p
-INNER JOIN #dem_age_stats o
-	ON p.cohort_definition_id = o.cohort_definition_id
+#chads2Vasc_prep2 p
+CROSS JOIN #chads2Vasc_stats o
 GROUP BY o.count_value,
 	o.count_no_value,
 	o.min_value,
@@ -1436,14 +1402,18 @@ GROUP BY o.count_value,
 	o.standard_deviation,
 	o.population_size,
 	o.cohort_definition_id;
-TRUNCATE TABLE #dem_age_data;
-DROP TABLE #dem_age_data;
-TRUNCATE TABLE #dem_age_stats;
-DROP TABLE #dem_age_stats;
-TRUNCATE TABLE #dem_age_prep;
-DROP TABLE #dem_age_prep;
-TRUNCATE TABLE #dem_age_prep2;
-DROP TABLE #dem_age_prep2;	
+TRUNCATE TABLE #chads2Vasc_data;
+DROP TABLE #chads2Vasc_data;
+TRUNCATE TABLE #chads2Vasc_stats;
+DROP TABLE #chads2Vasc_stats;
+TRUNCATE TABLE #chads2Vasc_prep;
+DROP TABLE #chads2Vasc_prep;
+TRUNCATE TABLE #chads2Vasc_prep2;
+DROP TABLE #chads2Vasc_prep2;	
+TRUNCATE TABLE #chads2vasc_concepts;
+DROP TABLE #chads2vasc_concepts;
+TRUNCATE TABLE #chads2vasc_scoring;
+DROP TABLE #chads2vasc_scoring;
 -- Reference construction
 INSERT INTO #cov_ref (
 	covariate_id,
@@ -1452,8 +1422,8 @@ INSERT INTO #cov_ref (
 	concept_id
 	)
 SELECT covariate_id,
-	CAST('age in years' AS VARCHAR(512)) AS covariate_name,
-	2 AS analysis_id,
+	CAST('CHADS2VASc' AS VARCHAR(512)) AS covariate_name,
+	904 AS analysis_id,
 	0 AS concept_id
 FROM (
 	SELECT DISTINCT covariate_id
@@ -1468,11 +1438,11 @@ INSERT INTO #analysis_ref (
 	is_binary,
 	missing_means_zero
 	)
-SELECT 2 AS analysis_id,
-	CAST('DemographicsAge' AS VARCHAR(512)) AS analysis_name,
-	CAST('Demographics' AS VARCHAR(20)) AS domain_id,
+SELECT 904 AS analysis_id,
+	CAST('Chads2Vasc' AS VARCHAR(512)) AS analysis_name,
+	CAST('Condition' AS VARCHAR(20)) AS domain_id,
 	CAST(NULL AS INT) AS start_day,
-	CAST(NULL AS INT) AS end_day,
+	0 AS end_day,
 	CAST('N' AS VARCHAR(1)) AS is_binary,
 	CAST('Y' AS VARCHAR(1)) AS missing_means_zero;
 -- Feature construction
@@ -1644,6 +1614,525 @@ SELECT 8 AS analysis_id,
 	CAST(NULL AS INT) AS end_day,
 	CAST('N' AS VARCHAR(1)) AS is_binary,
 	CAST('Y' AS VARCHAR(1)) AS missing_means_zero;
+-- Feature construction
+CREATE TABLE #cov_11
+ DISTSTYLE ALL
+AS
+SELECT
+CAST(measurement_concept_id AS BIGINT) * 1000 + 704 AS covariate_id,
+	cohort_definition_id,
+	COUNT(*) AS sum_value
+FROM
+(
+	SELECT DISTINCT measurement_concept_id,
+		cohort_definition_id,
+		cohort.subject_id,
+		cohort.cohort_start_date
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.measurement
+		ON cohort.subject_id = measurement.person_id
+	WHERE measurement_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+		AND 
+measurement_date
+>= DATEADD(DAY,CAST(-30 as int),cohort.cohort_start_date)
+		AND measurement_concept_id != 0
+) by_row_id
+GROUP BY cohort_definition_id,
+	measurement_concept_id
+;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT('measurement during day -30 through 0 days relative to index: ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END ) AS VARCHAR(512)) AS covariate_name,
+	704 AS analysis_id,
+	CAST((covariate_id - 704) / 1000 AS INT) AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_11
+	) t1
+LEFT JOIN @cdm_database_schema.concept
+	ON concept_id = CAST((covariate_id - 704) / 1000 AS INT);
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 704 AS analysis_id,
+	CAST('MeasurementShortTerm' AS VARCHAR(512)) AS analysis_name,
+	CAST('Measurement' AS VARCHAR(20)) AS domain_id,
+	-30  AS start_day,
+	0 AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
+DROP TABLE IF EXISTS #dcsi_scoring;
+CREATE TABLE #dcsi_scoring  (dcsi_category VARCHAR(255),
+	dcsi_icd9_code VARCHAR(255),
+	dcsi_concept_id INT,
+	dcsi_score INT
+	)
+DISTSTYLE ALL;
+INSERT INTO #dcsi_scoring (
+	dcsi_category,
+	dcsi_icd9_code,
+	dcsi_concept_id,
+	dcsi_score
+	)
+SELECT CAST('Retinopathy' AS VARCHAR(255)) AS dcsi_category,
+	CAST(source_code AS VARCHAR(255)),
+	target_concept_id,
+	1 AS dcsi_score
+FROM (
+	SELECT source.concept_code AS source_code,
+		target.concept_id AS target_concept_id
+	FROM @cdm_database_schema.concept_relationship
+	INNER JOIN @cdm_database_schema.concept source
+		ON source.concept_id = concept_relationship.concept_id_1
+	INNER JOIN @cdm_database_schema.concept target
+		ON target.concept_id = concept_relationship.concept_id_2
+	WHERE source.vocabulary_id = 'ICD9CM'
+		AND target.vocabulary_id = 'SNOMED'
+		AND relationship_id = 'Maps to'
+	) source_to_concept_map
+WHERE source_code LIKE '250.5%'
+	OR source_code IN ('362.01', '362.1', '362.83', '362.53', '362.81', '362.82')
+UNION ALL
+SELECT CAST('Retinopathy' AS VARCHAR(255)) AS dcsi_category,
+	CAST(source_code AS VARCHAR(255)),
+	target_concept_id,
+	2 AS dcsi_score
+FROM (
+	SELECT source.concept_code AS source_code,
+		target.concept_id AS target_concept_id
+	FROM @cdm_database_schema.concept_relationship
+	INNER JOIN @cdm_database_schema.concept source
+		ON source.concept_id = concept_relationship.concept_id_1
+	INNER JOIN @cdm_database_schema.concept target
+		ON target.concept_id = concept_relationship.concept_id_2
+	WHERE source.vocabulary_id = 'ICD9CM'
+		AND target.vocabulary_id = 'SNOMED'
+		AND relationship_id = 'Maps to'
+	) source_to_concept_map
+WHERE source_code LIKE '361%'
+	OR source_code LIKE '369%'
+	OR source_code IN ('362.02', '379.23')
+UNION ALL
+SELECT CAST('Nephropathy' AS VARCHAR(255)) AS dcsi_category,
+	CAST(source_code AS VARCHAR(255)),
+	target_concept_id,
+	1 AS dcsi_score
+FROM (
+	SELECT source.concept_code AS source_code,
+		target.concept_id AS target_concept_id
+	FROM @cdm_database_schema.concept_relationship
+	INNER JOIN @cdm_database_schema.concept source
+		ON source.concept_id = concept_relationship.concept_id_1
+	INNER JOIN @cdm_database_schema.concept target
+		ON target.concept_id = concept_relationship.concept_id_2
+	WHERE source.vocabulary_id = 'ICD9CM'
+		AND target.vocabulary_id = 'SNOMED'
+		AND relationship_id = 'Maps to'
+	) source_to_concept_map
+WHERE source_code IN ('250.4', '580', '581', '581.81', '582', '583')
+	OR source_code LIKE '580%'
+	OR source_code LIKE '581%'
+	OR source_code LIKE '582%'
+	OR source_code LIKE '583%'
+UNION ALL
+SELECT CAST('Nephropathy' AS VARCHAR(255)) AS dcsi_category,
+	CAST(source_code AS VARCHAR(255)),
+	target_concept_id,
+	2 AS dcsi_score
+FROM (
+	SELECT source.concept_code AS source_code,
+		target.concept_id AS target_concept_id
+	FROM @cdm_database_schema.concept_relationship
+	INNER JOIN @cdm_database_schema.concept source
+		ON source.concept_id = concept_relationship.concept_id_1
+	INNER JOIN @cdm_database_schema.concept target
+		ON target.concept_id = concept_relationship.concept_id_2
+	WHERE source.vocabulary_id = 'ICD9CM'
+		AND target.vocabulary_id = 'SNOMED'
+		AND relationship_id = 'Maps to'
+	) source_to_concept_map
+WHERE source_code IN ('585', '586', '593.9')
+	OR source_code LIKE '585%'
+	OR source_code LIKE '586%'
+	OR source_code LIKE '593.9%'
+UNION ALL
+SELECT CAST('Neuropathy' AS VARCHAR(255)) AS dcsi_category,
+	CAST(source_code AS VARCHAR(255)),
+	target_concept_id,
+	1 AS dcsi_score
+FROM (
+	SELECT source.concept_code AS source_code,
+		target.concept_id AS target_concept_id
+	FROM @cdm_database_schema.concept_relationship
+	INNER JOIN @cdm_database_schema.concept source
+		ON source.concept_id = concept_relationship.concept_id_1
+	INNER JOIN @cdm_database_schema.concept target
+		ON target.concept_id = concept_relationship.concept_id_2
+	WHERE source.vocabulary_id = 'ICD9CM'
+		AND target.vocabulary_id = 'SNOMED'
+		AND relationship_id = 'Maps to'
+	) source_to_concept_map
+WHERE source_code IN ('356.9', '250.6', '358.1', '951.0', '951.1', '951.3', '713.5', '357.2', '596.54', '337.0', '337.1', '564.5', '536.3', '458.0')
+	OR (
+		source_code >= '354.0'
+		AND source_code <= '355.99'
+		)
+	OR source_code LIKE '356.9%'
+	OR source_code LIKE '250.6%'
+	OR source_code LIKE '358.1%'
+	OR source_code LIKE '951.0%'
+	OR source_code LIKE '951.1%'
+	OR source_code LIKE '951.3%'
+	OR source_code LIKE '713.5%'
+	OR source_code LIKE '357.2%'
+	OR source_code LIKE '337.0%'
+	OR source_code LIKE '337.1%'
+	OR source_code LIKE '564.5%'
+	OR source_code LIKE '536.3%'
+	OR source_code LIKE '458.0%'
+UNION ALL
+SELECT CAST('Cerebrovascular' AS VARCHAR(255)) AS dcsi_category,
+	CAST(source_code AS VARCHAR(255)),
+	target_concept_id,
+	1 AS dcsi_score
+FROM (
+	SELECT source.concept_code AS source_code,
+		target.concept_id AS target_concept_id
+	FROM @cdm_database_schema.concept_relationship
+	INNER JOIN @cdm_database_schema.concept source
+		ON source.concept_id = concept_relationship.concept_id_1
+	INNER JOIN @cdm_database_schema.concept target
+		ON target.concept_id = concept_relationship.concept_id_2
+	WHERE source.vocabulary_id = 'ICD9CM'
+		AND target.vocabulary_id = 'SNOMED'
+		AND relationship_id = 'Maps to'
+	) source_to_concept_map
+WHERE source_code LIKE '435%'
+UNION ALL
+SELECT CAST('Cerebrovascular' AS VARCHAR(255)) AS dcsi_category,
+	CAST(source_code AS VARCHAR(255)),
+	target_concept_id,
+	2 AS dcsi_score
+FROM (
+	SELECT source.concept_code AS source_code,
+		target.concept_id AS target_concept_id
+	FROM @cdm_database_schema.concept_relationship
+	INNER JOIN @cdm_database_schema.concept source
+		ON source.concept_id = concept_relationship.concept_id_1
+	INNER JOIN @cdm_database_schema.concept target
+		ON target.concept_id = concept_relationship.concept_id_2
+	WHERE source.vocabulary_id = 'ICD9CM'
+		AND target.vocabulary_id = 'SNOMED'
+		AND relationship_id = 'Maps to'
+	) source_to_concept_map
+WHERE source_code IN ('431', '433', '434', '436')
+	OR source_code LIKE '431%'
+	OR source_code LIKE '433%'
+	OR source_code LIKE '434%'
+	OR source_code LIKE '436%'
+UNION ALL
+SELECT CAST('Cardiovascular' AS VARCHAR(255)) AS dcsi_category,
+	CAST(source_code AS VARCHAR(255)),
+	target_concept_id,
+	1 AS dcsi_score
+FROM (
+	SELECT source.concept_code AS source_code,
+		target.concept_id AS target_concept_id
+	FROM @cdm_database_schema.concept_relationship
+	INNER JOIN @cdm_database_schema.concept source
+		ON source.concept_id = concept_relationship.concept_id_1
+	INNER JOIN @cdm_database_schema.concept target
+		ON target.concept_id = concept_relationship.concept_id_2
+	WHERE source.vocabulary_id = 'ICD9CM'
+		AND target.vocabulary_id = 'SNOMED'
+		AND relationship_id = 'Maps to'
+	) source_to_concept_map
+WHERE source_code LIKE '440%'
+	OR source_code LIKE '411%'
+	OR source_code LIKE '413%'
+	OR source_code LIKE '414%'
+	OR source_code LIKE '429.2%'
+UNION ALL
+SELECT CAST('Cardiovascular' AS VARCHAR(255)) AS dcsi_category,
+	CAST(source_code AS VARCHAR(255)),
+	target_concept_id,
+	2 AS dcsi_score
+FROM (
+	SELECT source.concept_code AS source_code,
+		target.concept_id AS target_concept_id
+	FROM @cdm_database_schema.concept_relationship
+	INNER JOIN @cdm_database_schema.concept source
+		ON source.concept_id = concept_relationship.concept_id_1
+	INNER JOIN @cdm_database_schema.concept target
+		ON target.concept_id = concept_relationship.concept_id_2
+	WHERE source.vocabulary_id = 'ICD9CM'
+		AND target.vocabulary_id = 'SNOMED'
+		AND relationship_id = 'Maps to'
+	) source_to_concept_map
+WHERE source_code LIKE '410%'
+	OR source_code LIKE '427.1%'
+	OR source_code LIKE '427.3%'
+	OR source_code LIKE '427.4%'
+	OR source_code LIKE '427.5%'
+	OR source_code LIKE '412%'
+	OR source_code LIKE '428%'
+	OR source_code LIKE '441%'
+	OR source_code IN ('440.23', '440.24')
+UNION ALL
+SELECT CAST('Peripheral vascular disease' AS VARCHAR(255)) AS dcsi_category,
+	CAST(source_code AS VARCHAR(255)),
+	target_concept_id,
+	1 AS dcsi_score
+FROM (
+	SELECT source.concept_code AS source_code,
+		target.concept_id AS target_concept_id
+	FROM @cdm_database_schema.concept_relationship
+	INNER JOIN @cdm_database_schema.concept source
+		ON source.concept_id = concept_relationship.concept_id_1
+	INNER JOIN @cdm_database_schema.concept target
+		ON target.concept_id = concept_relationship.concept_id_2
+	WHERE source.vocabulary_id = 'ICD9CM'
+		AND target.vocabulary_id = 'SNOMED'
+		AND relationship_id = 'Maps to'
+	) source_to_concept_map
+WHERE source_code LIKE '250.7%'
+	OR source_code LIKE '442.3%'
+	OR source_code LIKE '892.1%'
+	OR source_code LIKE '443.9%'
+	OR source_code IN ('443.81')
+UNION ALL
+SELECT CAST('Peripheral vascular disease' AS VARCHAR(255)) AS dcsi_category,
+	CAST(source_code AS VARCHAR(255)),
+	target_concept_id,
+	2 AS dcsi_score
+FROM (
+	SELECT source.concept_code AS source_code,
+		target.concept_id AS target_concept_id
+	FROM @cdm_database_schema.concept_relationship
+	INNER JOIN @cdm_database_schema.concept source
+		ON source.concept_id = concept_relationship.concept_id_1
+	INNER JOIN @cdm_database_schema.concept target
+		ON target.concept_id = concept_relationship.concept_id_2
+	WHERE source.vocabulary_id = 'ICD9CM'
+		AND target.vocabulary_id = 'SNOMED'
+		AND relationship_id = 'Maps to'
+	) source_to_concept_map
+WHERE source_code LIKE '785.4%'
+	OR source_code LIKE '707.1%'
+	OR source_code LIKE '040.0%'
+	OR source_code IN ('444.22')
+UNION ALL
+SELECT CAST('Metabolic' AS VARCHAR(255)) AS dcsi_category,
+	CAST(source_code AS VARCHAR(255)),
+	target_concept_id,
+	2 AS dcsi_score
+FROM (
+	SELECT source.concept_code AS source_code,
+		target.concept_id AS target_concept_id
+	FROM @cdm_database_schema.concept_relationship
+	INNER JOIN @cdm_database_schema.concept source
+		ON source.concept_id = concept_relationship.concept_id_1
+	INNER JOIN @cdm_database_schema.concept target
+		ON target.concept_id = concept_relationship.concept_id_2
+	WHERE source.vocabulary_id = 'ICD9CM'
+		AND target.vocabulary_id = 'SNOMED'
+		AND relationship_id = 'Maps to'
+	) source_to_concept_map
+WHERE source_code LIKE '250.1%'
+	OR source_code LIKE '250.2%'
+	OR source_code LIKE '250.3%';
+-- Feature construction
+DROP TABLE IF EXISTS #dcsi_data;
+DROP TABLE IF EXISTS #dcsi_stats;
+DROP TABLE IF EXISTS #dcsi_prep;
+DROP TABLE IF EXISTS #dcsi_prep2;
+CREATE TABLE #dcsi_data
+DISTKEY(subject_id)
+AS
+SELECT
+cohort_definition_id,
+	 subject_id ,
+	cohort_start_date,
+	SUM(max_score) AS score
+FROM
+(
+	SELECT dcsi_category,
+		MAX(dcsi_score) AS max_score,
+		cohort_definition_id,
+		cohort.subject_id,
+		cohort.cohort_start_date
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.condition_era condition_era
+		ON cohort.subject_id = condition_era.person_id
+	INNER JOIN #dcsi_scoring dcsi_scoring
+		ON condition_concept_id = dcsi_scoring.dcsi_concept_id
+	WHERE condition_era_start_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+	GROUP BY cohort_definition_id,
+		subject_id,
+		cohort_start_date,
+		dcsi_category
+	) temp
+GROUP BY cohort_definition_id,
+	subject_id,
+	cohort_start_date
+;
+CREATE TABLE #dcsi_stats
+ DISTSTYLE ALL
+AS
+WITH
+t1 
+AS
+(
+	SELECT cohort_definition_id,
+		COUNT(*) AS cnt 
+	FROM @characterization_cohort 
+	GROUP BY cohort_definition_id
+	),
+t2 AS (
+	SELECT cohort_definition_id,
+		COUNT(*) AS cnt, 
+		MIN(score) AS min_score, 
+		MAX(score) AS max_score, 
+		SUM(score) AS sum_score, 
+		SUM(score*score) AS squared_score 
+	FROM #dcsi_data
+	GROUP BY cohort_definition_id
+	)
+SELECT
+t1.cohort_definition_id,
+	CASE WHEN t2.cnt = t1.cnt THEN t2.min_score ELSE 0 END AS min_value,
+	t2.max_score AS max_value,
+	CAST(t2.sum_score / (1.0 * t1.cnt) AS FLOAT) AS average_value,
+	CAST(CASE WHEN t2.cnt = 1 THEN 0 ELSE SQRT((1.0 * t2.cnt*t2.squared_score - 1.0 * t2.sum_score*t2.sum_score) / (1.0 * t2.cnt*(1.0 * t2.cnt - 1))) END AS FLOAT) AS standard_deviation,
+	t2.cnt AS count_value,
+	t1.cnt - t2.cnt AS count_no_value,
+	t1.cnt AS population_size
+FROM
+t1
+INNER JOIN t2
+	ON t1.cohort_definition_id = t2.cohort_definition_id;
+CREATE TABLE #dcsi_prep
+ DISTSTYLE ALL
+AS
+SELECT
+cohort_definition_id,
+	score,
+	COUNT(*) AS total,
+	ROW_NUMBER() OVER (PARTITION BY cohort_definition_id  ORDER BY score ) AS rn
+FROM
+#dcsi_data
+GROUP BY cohort_definition_id,
+	score;
+CREATE TABLE #dcsi_prep2	
+ DISTSTYLE ALL
+AS
+SELECT
+s.cohort_definition_id,
+	s.score,
+	SUM(p.total) AS accumulated
+FROM
+#dcsi_prep s
+INNER JOIN #dcsi_prep p
+	ON p.rn <= s.rn
+	AND p.cohort_definition_id = s.cohort_definition_id
+GROUP BY s.cohort_definition_id,
+	s.score;
+CREATE TABLE #cov_12
+ DISTSTYLE ALL
+AS
+SELECT
+o.cohort_definition_id,
+	CAST(1000 + 902 AS BIGINT) AS covariate_id,
+	o.count_value,
+	o.min_value,
+	o.max_value,
+	CAST(o.average_value AS FLOAT) average_value,
+	CAST(o.standard_deviation AS FLOAT) standard_deviation,
+	CASE 
+		WHEN .50 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .50 * o.population_size THEN score	END) 
+		END AS median_value,
+	CASE 
+		WHEN .10 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .10 * o.population_size THEN score	END) 
+		END AS p10_value,		
+	CASE 
+		WHEN .25 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .25 * o.population_size THEN score	END) 
+		END AS p25_value,	
+	CASE 
+		WHEN .75 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .75 * o.population_size THEN score	END) 
+		END AS p75_value,	
+	CASE 
+		WHEN .90 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .90 * o.population_size THEN score	END) 
+		END AS p90_value		
+FROM
+#dcsi_prep2 p
+INNER JOIN #dcsi_stats o
+	ON p.cohort_definition_id = o.cohort_definition_id
+GROUP BY o.count_value,
+	o.count_no_value,
+	o.min_value,
+	o.max_value,
+	o.average_value,
+	o.standard_deviation,
+	o.population_size,
+	o.cohort_definition_id;
+TRUNCATE TABLE #dcsi_data;
+DROP TABLE #dcsi_data;
+TRUNCATE TABLE #dcsi_stats;
+DROP TABLE #dcsi_stats;
+TRUNCATE TABLE #dcsi_prep;
+DROP TABLE #dcsi_prep;
+TRUNCATE TABLE #dcsi_prep2;
+DROP TABLE #dcsi_prep2;	
+TRUNCATE TABLE #dcsi_scoring;
+DROP TABLE #dcsi_scoring;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST('Diabetes Comorbidity Severity Index (DCSI)' AS VARCHAR(512)) AS covariate_name,
+	902 AS analysis_id,
+	0 AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_12
+	) t1;
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 902 AS analysis_id,
+	CAST('Dcsi' AS VARCHAR(512)) AS analysis_name,
+	CAST('Condition' AS VARCHAR(20)) AS domain_id,
+	CAST(NULL AS INT) AS start_day,
+	0 AS end_day,
+	CAST('N' AS VARCHAR(1)) AS is_binary,
+	CAST('Y' AS VARCHAR(1)) AS missing_means_zero;
 DROP TABLE IF EXISTS #groups;
 CREATE TABLE #groups
  DISTSTYLE ALL
@@ -1663,7 +2152,7 @@ WHERE ((vocabulary_id = 'ATC'
 	AND concept_id != 0
 ;
 -- Feature construction
-CREATE TABLE #cov_11
+CREATE TABLE #cov_13
  DISTSTYLE ALL
 AS
 SELECT
@@ -1705,7 +2194,7 @@ SELECT covariate_id,
 	CAST((covariate_id - 410) / 1000 AS INT) AS concept_id
 FROM (
 	SELECT DISTINCT covariate_id
-	FROM #cov_11
+	FROM #cov_13
 	) t1
 LEFT JOIN @cdm_database_schema.concept
 	ON concept_id = CAST((covariate_id - 410) / 1000 AS INT);
@@ -1724,4 +2213,2209 @@ SELECT 410 AS analysis_id,
 	-365  AS start_day,
 	0 AS end_day,
 	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;	
+DROP TABLE IF EXISTS #groups;
+CREATE TABLE #groups
+ DISTSTYLE ALL
+AS
+SELECT
+DISTINCT descendant_concept_id,
+  ancestor_concept_id
+FROM
+@cdm_database_schema.concept_ancestor
+INNER JOIN @cdm_database_schema.concept
+	ON ancestor_concept_id = concept_id
+WHERE ((vocabulary_id = 'ATC'
+		AND CHAR_LENGTH(concept_code) IN (1, 3, 4, 5))
+	OR (standard_concept = 'S' 
+		AND concept_class_id = 'Ingredient'
+		AND domain_id = 'Drug'))
+	AND concept_id != 0
+;
+-- Feature construction
+CREATE TABLE #cov_14
+ DISTSTYLE ALL
+AS
+SELECT
+CAST(ancestor_concept_id AS BIGINT) * 1000 + 412 AS covariate_id,
+	cohort_definition_id,
+	COUNT(*) AS sum_value
+FROM
+(
+	SELECT DISTINCT ancestor_concept_id,
+		cohort_definition_id,
+		cohort.subject_id,
+		cohort.cohort_start_date
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.drug_era
+		ON cohort.subject_id = drug_era.person_id
+	INNER JOIN #groups
+		ON drug_concept_id = descendant_concept_id
+	WHERE drug_era_start_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+AND 
+drug_era_end_date 
+>= DATEADD(DAY,CAST(-30 as int),cohort.cohort_start_date)
+		AND drug_concept_id != 0
+) temp
+GROUP BY cohort_definition_id,
+	ancestor_concept_id
+;
+TRUNCATE TABLE #groups;
+DROP TABLE #groups;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT('drug_era group (DrugGroupEraShortTerm) during day -30 through 0 days relative to index: ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END ) AS VARCHAR(512)) AS covariate_name,
+	412 AS analysis_id,
+	CAST((covariate_id - 412) / 1000 AS INT) AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_14
+	) t1
+LEFT JOIN @cdm_database_schema.concept
+	ON concept_id = CAST((covariate_id - 412) / 1000 AS INT);
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 412 AS analysis_id,
+	CAST('DrugGroupEraShortTerm' AS VARCHAR(512)) AS analysis_name,
+	CAST('Drug' AS VARCHAR(20)) AS domain_id,
+	-30  AS start_day,
+	0 AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;	
+-- Feature construction
+CREATE TABLE #cov_15
+ DISTSTYLE ALL
+AS
+SELECT
+CAST(measurement_concept_id AS BIGINT) * 1000 + 702 AS covariate_id,
+	cohort_definition_id,
+	COUNT(*) AS sum_value
+FROM
+(
+	SELECT DISTINCT measurement_concept_id,
+		cohort_definition_id,
+		cohort.subject_id,
+		cohort.cohort_start_date
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.measurement
+		ON cohort.subject_id = measurement.person_id
+	WHERE measurement_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+		AND 
+measurement_date
+>= DATEADD(DAY,CAST(-365 as int),cohort.cohort_start_date)
+		AND measurement_concept_id != 0
+) by_row_id
+GROUP BY cohort_definition_id,
+	measurement_concept_id
+;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT('measurement during day -365 through 0 days relative to index: ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END ) AS VARCHAR(512)) AS covariate_name,
+	702 AS analysis_id,
+	CAST((covariate_id - 702) / 1000 AS INT) AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_15
+	) t1
+LEFT JOIN @cdm_database_schema.concept
+	ON concept_id = CAST((covariate_id - 702) / 1000 AS INT);
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 702 AS analysis_id,
+	CAST('MeasurementLongTerm' AS VARCHAR(512)) AS analysis_name,
+	CAST('Measurement' AS VARCHAR(20)) AS domain_id,
+	-365  AS start_day,
+	0 AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
 	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
+-- Feature construction
+CREATE TABLE #cov_16
+ DISTSTYLE ALL
+AS
+SELECT
+CAST(EXTRACT(YEAR FROM cohort_start_date) * 1000 + 6 AS BIGINT) AS covariate_id,
+	cohort_definition_id,
+	COUNT(*) AS sum_value
+FROM
+@characterization_cohort cohort
+INNER JOIN @cdm_database_schema.person
+	ON cohort.subject_id = person.person_id
+GROUP BY cohort_definition_id,
+	EXTRACT(YEAR FROM cohort_start_date)
+;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT ('index year: ', CAST((covariate_id - 6) / 1000 AS INTEGER)) AS VARCHAR(512)) AS covariate_name,
+	6 AS analysis_id,
+	0 AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_16
+	) t1;
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 6 AS analysis_id,
+	CAST('DemographicsIndexYear' AS VARCHAR(512)) AS analysis_name,
+	CAST('Demographics' AS VARCHAR(20)) AS domain_id,
+	CAST(NULL AS INT) AS start_day,
+	CAST(NULL AS INT) AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
+-- Feature construction
+CREATE TABLE #cov_17
+ DISTSTYLE ALL
+AS
+SELECT
+CAST(EXTRACT(MONTH FROM cohort_start_date) * 1000 + 7 AS BIGINT) AS covariate_id,
+	cohort_definition_id,
+	COUNT(*) AS sum_value
+FROM
+@characterization_cohort cohort
+INNER JOIN @cdm_database_schema.person
+	ON cohort.subject_id = person.person_id
+GROUP BY cohort_definition_id,
+	EXTRACT(MONTH FROM cohort_start_date)
+;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT ('index month: ', CAST((covariate_id - 7) / 1000 AS INTEGER)) AS VARCHAR(512)) AS covariate_name,
+	7 AS analysis_id,
+	0 AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_17
+	) t1;
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 7 AS analysis_id,
+	CAST('DemographicsIndexMonth' AS VARCHAR(512)) AS analysis_name,
+	CAST('Demographics' AS VARCHAR(20)) AS domain_id,
+	CAST(NULL AS INT) AS start_day,
+	CAST(NULL AS INT) AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
+-- Feature construction
+-- For description of covariate_id computation, see extras/TestHashForPostcoordinatedConcepts.R
+DROP TABLE IF EXISTS #temp_features;
+DROP TABLE IF EXISTS #no_collisions;
+CREATE TABLE #temp_features
+ DISTSTYLE ALL
+AS
+SELECT
+measurement_concept_id,
+	value_as_concept_id,
+	(CAST(measurement_concept_id * 2654435769 / 4096 AS BIGINT) & 1048575)*4194304000 +
+    (CAST(value_as_concept_id * 2654435769 / 1024 AS BIGINT) & 4194303)*1000 + 
+	714 AS covariate_id,
+	cohort_definition_id,
+	COUNT(DISTINCT row_id) AS sum_value
+FROM
+(
+	SELECT measurement_concept_id,
+		value_as_concept_id,
+		cohort_definition_id,
+		cohort.subject_id AS row_id
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.measurement
+		ON cohort.subject_id = measurement.person_id
+	WHERE measurement_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+				AND measurement_date >= DATEADD(DAY,CAST(-365 as int),cohort.cohort_start_date)
+		AND measurement_concept_id != 0
+		AND value_as_concept_id IS NOT NULL
+		AND value_as_concept_id != 0
+	) grouped_1
+GROUP BY measurement_concept_id,
+	value_as_concept_id
+	,cohort_definition_id
+;
+CREATE TABLE #no_collisions
+ DISTSTYLE ALL
+AS
+SELECT
+covariate_id,
+	MIN(measurement_concept_id) AS measurement_concept_id,
+	MIN(value_as_concept_id) AS value_as_concept_id,
+	COUNT(*) - 1 AS collisions
+FROM
+(
+	SELECT DISTINCT 
+		covariate_id,
+		measurement_concept_id,
+		value_as_concept_id
+	FROM #temp_features
+	) tmp
+GROUP BY covariate_id;
+CREATE TABLE #cov_18
+ DISTSTYLE ALL
+AS
+SELECT
+temp_features.covariate_id,
+	cohort_definition_id,
+  sum_value
+FROM
+#temp_features temp_features
+INNER JOIN #no_collisions no_collisions
+  ON temp_features.covariate_id = no_collisions.covariate_id
+    AND temp_features.measurement_concept_id = no_collisions.measurement_concept_id
+    AND temp_features.value_as_concept_id = no_collisions.value_as_concept_id;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id,
+	value_as_concept_id,
+	collisions
+	)
+SELECT covariate_id,
+	CAST(CONCAT('measurement during day -365 through 0 days relative to index: ',CONCAT(CASE WHEN c1.concept_name IS NULL THEN 'Unknown concept' ELSE c1.concept_name END,CONCAT(' = ',CASE WHEN c2.concept_name IS NULL THEN 'Unknown concept' ELSE c2.concept_name END
+			 ))) AS VARCHAR(512)) AS covariate_name,
+	714 AS analysis_id,
+	no_collisions.measurement_concept_id AS concept_id,
+	no_collisions.value_as_concept_id AS concept_id,
+	no_collisions.collisions
+FROM (
+	SELECT covariate_id,
+	  measurement_concept_id,
+	  value_as_concept_id,
+	  collisions
+	FROM #no_collisions
+	) no_collisions
+LEFT JOIN @cdm_database_schema.concept c1
+	ON c1.concept_id = no_collisions.measurement_concept_id
+LEFT JOIN @cdm_database_schema.concept c2
+	ON c2.concept_id = no_collisions.value_as_concept_id;
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 714 AS analysis_id,
+	CAST('MeasurementValueAsConceptLongTerm' AS VARCHAR(512)) AS analysis_name,
+	CAST('Measurement' AS VARCHAR(20)) AS domain_id,
+	-365 AS start_day,
+	0 AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
+TRUNCATE TABLE #temp_features;
+DROP TABLE #temp_features;
+TRUNCATE TABLE #no_collisions;
+DROP TABLE #no_collisions;
+DROP TABLE IF EXISTS #groups;
+CREATE TABLE #groups
+ DISTSTYLE ALL
+AS
+SELECT
+DISTINCT descendant_concept_id,
+  ancestor_concept_id
+FROM
+@cdm_database_schema.concept_ancestor
+INNER JOIN (
+	SELECT concept_id
+	FROM @cdm_database_schema.concept
+	INNER JOIN (
+	  SELECT *
+	  FROM @cdm_database_schema.concept_ancestor
+	  WHERE ancestor_concept_id = 441840 /* SNOMED clinical finding */
+	  AND (min_levels_of_separation > 2
+		OR descendant_concept_id IN (433736, 433595, 441408, 72404, 192671, 137977, 434621, 437312, 439847, 4171917, 438555, 4299449, 375258, 76784, 40483532, 4145627, 434157, 433778, 258449, 313878)
+		) 
+	) temp
+	  ON concept_id = descendant_concept_id
+	WHERE concept_name NOT LIKE '%finding'
+		AND concept_name NOT LIKE 'Disorder of%'
+		AND concept_name NOT LIKE 'Finding of%'
+		AND concept_name NOT LIKE 'Disease of%'
+		AND concept_name NOT LIKE 'Injury of%'
+		AND concept_name NOT LIKE '%by site'
+		AND concept_name NOT LIKE '%by body site'
+		AND concept_name NOT LIKE '%by mechanism'
+		AND concept_name NOT LIKE '%of body region'
+		AND concept_name NOT LIKE '%of anatomical site'
+		AND concept_name NOT LIKE '%of specific body structure%'
+		AND domain_id = 'Condition'
+) valid_groups
+	ON ancestor_concept_id = valid_groups.concept_id
+;
+-- Feature construction
+CREATE TABLE #cov_19
+ DISTSTYLE ALL
+AS
+SELECT
+CAST(ancestor_concept_id AS BIGINT) * 1000 + 210 AS covariate_id,
+	cohort_definition_id,
+	COUNT(*) AS sum_value
+FROM
+(
+	SELECT DISTINCT ancestor_concept_id,
+		cohort_definition_id,
+		cohort.subject_id,
+		cohort.cohort_start_date
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.condition_era
+		ON cohort.subject_id = condition_era.person_id
+	INNER JOIN #groups
+		ON condition_concept_id = descendant_concept_id
+	WHERE condition_era_start_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+AND 
+condition_era_end_date 
+>= DATEADD(DAY,CAST(-365 as int),cohort.cohort_start_date)
+		AND condition_concept_id != 0
+) temp
+GROUP BY cohort_definition_id,
+	ancestor_concept_id
+;
+TRUNCATE TABLE #groups;
+DROP TABLE #groups;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT('condition_era group (ConditionGroupEraLongTerm) during day -365 through 0 days relative to index: ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END ) AS VARCHAR(512)) AS covariate_name,
+	210 AS analysis_id,
+	CAST((covariate_id - 210) / 1000 AS INT) AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_19
+	) t1
+LEFT JOIN @cdm_database_schema.concept
+	ON concept_id = CAST((covariate_id - 210) / 1000 AS INT);
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 210 AS analysis_id,
+	CAST('ConditionGroupEraLongTerm' AS VARCHAR(512)) AS analysis_name,
+	CAST('Condition' AS VARCHAR(20)) AS domain_id,
+	-365  AS start_day,
+	0 AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;	
+-- Feature construction
+DROP TABLE IF EXISTS #concept_count_data;
+DROP TABLE IF EXISTS #concept_count_stats;
+DROP TABLE IF EXISTS #concept_count_prep;
+DROP TABLE IF EXISTS #concept_count_prep2;
+CREATE TABLE #concept_count_data
+DISTKEY(subject_id)
+AS
+SELECT
+cohort_definition_id,
+	 subject_id ,
+	cohort_start_date,
+	covariate_id,
+	concept_count
+FROM
+(
+	SELECT 
+		CAST(visit_concept_id AS BIGINT) * 1000 + 925 AS covariate_id,
+		cohort_definition_id,
+		subject_id,
+		cohort_start_date,
+		COUNT(*) AS concept_count
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.visit_occurrence
+		ON cohort.subject_id = visit_occurrence.person_id
+	WHERE visit_start_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+		AND visit_end_date >= DATEADD(DAY,CAST(-30 as int),cohort.cohort_start_date)
+		AND visit_concept_id != 0
+	GROUP BY 
+		visit_concept_id,
+		cohort_definition_id,
+		subject_id,
+		cohort_start_date
+	) raw_data;
+CREATE TABLE #concept_count_stats
+ DISTSTYLE ALL
+AS
+WITH
+t1 
+AS
+(
+	SELECT cohort_definition_id,
+		COUNT(*) AS cnt 
+	FROM @characterization_cohort 
+	GROUP BY cohort_definition_id
+	),
+t2 AS (
+	SELECT cohort_definition_id,
+		COUNT(*) AS cnt, 
+		covariate_id,
+		MIN(concept_count) AS min_concept_count, 
+		MAX(concept_count) AS max_concept_count, 
+		SUM(CAST(concept_count AS BIGINT)) AS sum_concept_count,
+		SUM(CAST(concept_count AS BIGINT) * CAST(concept_count AS BIGINT)) AS squared_concept_count
+	FROM #concept_count_data
+	GROUP BY cohort_definition_id
+		,covariate_id
+	)
+SELECT
+t1.cohort_definition_id,
+	CASE WHEN t2.cnt = t1.cnt THEN t2.min_concept_count ELSE 0 END AS min_value,
+	t2.max_concept_count AS max_value,
+	covariate_id,
+	CAST(t2.sum_concept_count / (1.0 * t1.cnt) AS FLOAT) AS average_value,
+	CAST(CASE
+		WHEN t2.cnt = 1 THEN 0 
+		ELSE SQRT((1.0 * t2.cnt*t2.squared_concept_count - 1.0 * t2.sum_concept_count*t2.sum_concept_count) / (1.0 * t2.cnt*(1.0 * t2.cnt - 1))) 
+	END AS FLOAT) AS standard_deviation,
+	t2.cnt AS count_value,
+	t1.cnt - t2.cnt AS count_no_value,
+	t1.cnt AS population_size
+FROM
+t1
+INNER JOIN t2
+	ON t1.cohort_definition_id = t2.cohort_definition_id;
+CREATE TABLE #concept_count_prep
+ DISTSTYLE ALL
+AS
+SELECT
+cohort_definition_id, 
+	concept_count,
+	COUNT(*) AS total,
+	covariate_id,
+	ROW_NUMBER() OVER (PARTITION BY cohort_definition_id, covariate_id  ORDER BY concept_count ) AS rn
+FROM
+#concept_count_data
+GROUP BY cohort_definition_id,
+	covariate_id,
+	concept_count;
+CREATE TABLE #concept_count_prep2	
+ DISTSTYLE ALL
+AS
+SELECT
+s.cohort_definition_id,
+	s.concept_count,
+	s.covariate_id,
+	SUM(p.total) AS accumulated
+FROM
+#concept_count_prep s
+INNER JOIN #concept_count_prep p
+	ON p.rn <= s.rn
+		AND p.cohort_definition_id = s.cohort_definition_id
+		AND p.covariate_id = s.covariate_id
+GROUP BY s.cohort_definition_id,
+	s.covariate_id,
+	s.concept_count;
+CREATE TABLE #cov_20
+ DISTSTYLE ALL
+AS
+SELECT
+o.covariate_id,
+	o.cohort_definition_id,
+	o.count_value,
+	o.min_value,
+	o.max_value,
+	CAST(o.average_value AS FLOAT) average_value,
+	CAST(o.standard_deviation AS FLOAT) standard_deviation,
+	CASE 
+		WHEN .50 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .50 * o.population_size THEN concept_count	END) 
+		END AS median_value,
+	CASE 
+		WHEN .10 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .10 * o.population_size THEN concept_count	END) 
+		END AS p10_value,		
+	CASE 
+		WHEN .25 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .25 * o.population_size THEN concept_count	END) 
+		END AS p25_value,	
+	CASE 
+		WHEN .75 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .75 * o.population_size THEN concept_count	END) 
+		END AS p75_value,	
+	CASE 
+		WHEN .90 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .90 * o.population_size THEN concept_count	END) 
+		END AS p90_value		
+FROM
+#concept_count_prep2 p
+INNER JOIN #concept_count_stats o
+	ON p.covariate_id = o.covariate_id
+		AND p.cohort_definition_id = o.cohort_definition_id
+GROUP BY o.cohort_definition_id,
+	o.count_value,
+	o.count_no_value,
+	o.min_value,
+	o.max_value,
+	o.average_value,
+	o.standard_deviation,
+	o.covariate_id,
+	o.population_size;
+TRUNCATE TABLE #concept_count_data;
+DROP TABLE #concept_count_data;
+TRUNCATE TABLE #concept_count_stats;
+DROP TABLE #concept_count_stats;
+TRUNCATE TABLE #concept_count_prep;
+DROP TABLE #concept_count_prep;
+TRUNCATE TABLE #concept_count_prep2;
+DROP TABLE #concept_count_prep2;	
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT('visit_occurrence concept count during day -30 through 0 concept_count relative to index: ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END) AS VARCHAR(512)) AS covariate_name,
+	925 AS analysis_id,
+	0 AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_20
+	) t1
+LEFT JOIN @cdm_database_schema.concept
+	ON concept_id = CAST((covariate_id - 925) / 1000 AS INT)
+;
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 925 AS analysis_id,
+	CAST('VisitConceptCountShortTerm' AS VARCHAR(512)) AS analysis_name,
+	CAST('Visit' AS VARCHAR(20)) AS domain_id,
+	CAST(NULL AS INT) AS start_day,
+	CAST(NULL AS INT) AS end_day,
+	CAST('N' AS VARCHAR(1)) AS is_binary,
+	CAST('Y' AS VARCHAR(1)) AS missing_means_zero;
+-- Feature construction
+CREATE TABLE #cov_21
+ DISTSTYLE ALL
+AS
+SELECT
+CAST(ethnicity_concept_id  AS BIGINT) * 1000 + 5 AS covariate_id,
+	cohort_definition_id,
+	COUNT(*) AS sum_value
+FROM
+@characterization_cohort cohort
+INNER JOIN @cdm_database_schema.person
+	ON cohort.subject_id = person.person_id
+WHERE ethnicity_concept_id  IN (
+		SELECT concept_id
+		FROM @cdm_database_schema.concept
+		WHERE LOWER(concept_class_id) = 'ethnicity'
+		)
+GROUP BY cohort_definition_id,
+	ethnicity_concept_id 
+;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT('ethnicity = ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END) AS VARCHAR(512)) AS covariate_name,
+	5 AS analysis_id,
+	CAST((covariate_id - 5) / 1000 AS INT) AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_21
+	) t1
+LEFT JOIN @cdm_database_schema.concept
+	ON concept_id = CAST((covariate_id - 5) / 1000 AS INT);
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 5 AS analysis_id,
+	CAST('DemographicsEthnicity' AS VARCHAR(512)) AS analysis_name,
+	CAST('Demographics' AS VARCHAR(20)) AS domain_id,
+	CAST(NULL AS INT) AS start_day,
+	CAST(NULL AS INT) AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
+-- Feature construction
+CREATE TABLE #cov_22
+ DISTSTYLE ALL
+AS
+SELECT
+CAST(gender_concept_id AS BIGINT) * 1000 + 1 AS covariate_id,
+	cohort_definition_id,
+	COUNT(*) AS sum_value
+FROM
+@characterization_cohort cohort
+INNER JOIN @cdm_database_schema.person
+	ON cohort.subject_id = person.person_id
+WHERE gender_concept_id != 0
+GROUP BY cohort_definition_id,
+	gender_concept_id
+;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT('gender = ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END) AS VARCHAR(512)) AS covariate_name,
+	1 AS analysis_id,
+	 CAST((covariate_id - 1) / 1000 AS INT) AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_22
+	) t1
+LEFT JOIN @cdm_database_schema.concept
+	ON concept_id = CAST((covariate_id - 1) / 1000 AS INT);
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 1 AS analysis_id,
+	CAST('DemographicsGender' AS VARCHAR(512)) AS analysis_name,
+	CAST('Demographics' AS VARCHAR(20)) AS domain_id,
+	CAST(NULL AS INT) AS start_day,
+	CAST(NULL AS INT) AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
+-- Feature construction
+CREATE TABLE #cov_23
+ DISTSTYLE ALL
+AS
+SELECT
+CAST(device_concept_id AS BIGINT) * 1000 + 604 AS covariate_id,
+	cohort_definition_id,
+	COUNT(*) AS sum_value
+FROM
+(
+	SELECT DISTINCT device_concept_id,
+		cohort_definition_id,
+		cohort.subject_id,
+		cohort.cohort_start_date
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.device_exposure
+		ON cohort.subject_id = device_exposure.person_id
+	WHERE device_exposure_start_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+		AND 
+device_exposure_start_date
+>= DATEADD(DAY,CAST(-30 as int),cohort.cohort_start_date)
+		AND device_concept_id != 0
+) by_row_id
+GROUP BY cohort_definition_id,
+	device_concept_id
+;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT('device_exposure during day -30 through 0 days relative to index: ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END ) AS VARCHAR(512)) AS covariate_name,
+	604 AS analysis_id,
+	CAST((covariate_id - 604) / 1000 AS INT) AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_23
+	) t1
+LEFT JOIN @cdm_database_schema.concept
+	ON concept_id = CAST((covariate_id - 604) / 1000 AS INT);
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 604 AS analysis_id,
+	CAST('DeviceExposureShortTerm' AS VARCHAR(512)) AS analysis_name,
+	CAST('Device' AS VARCHAR(20)) AS domain_id,
+	-30  AS start_day,
+	0 AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
+-- Feature construction
+DROP TABLE IF EXISTS #dem_time_data;
+DROP TABLE IF EXISTS #dem_time_stats;
+DROP TABLE IF EXISTS #dem_time_prep;
+DROP TABLE IF EXISTS #dem_time_prep2;
+CREATE TABLE #dem_time_data
+DISTKEY(subject_id)
+AS
+SELECT
+ subject_id ,
+	cohort_definition_id,
+	cohort_start_date,
+	days
+FROM
+(
+	SELECT 
+		cohort_definition_id,
+		subject_id,
+		cohort_start_date,	
+		DATEDIFF(DAY, cohort_start_date, op.observation_period_end_date) AS days
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.observation_period op
+		ON op.person_id = cohort.subject_id 
+		AND op.observation_period_start_date <= cohort_start_date
+		AND op.observation_period_end_date >= cohort_start_date
+	) raw_data;
+CREATE TABLE #dem_time_stats
+ DISTSTYLE ALL
+AS
+WITH
+t1 
+AS
+(
+	SELECT cohort_definition_id,
+		COUNT(*) AS cnt 
+	FROM @characterization_cohort 
+	GROUP BY cohort_definition_id
+	),
+t2 AS (
+	SELECT cohort_definition_id,
+		COUNT(*) AS cnt, 
+		MIN(days) AS min_days, 
+		MAX(days) AS max_days, 
+		SUM(CAST(days AS BIGINT)) AS sum_days, 
+		SUM(CAST(days AS BIGINT) * CAST(days AS BIGINT)) AS squared_days 
+	FROM #dem_time_data
+	GROUP BY cohort_definition_id
+	)
+SELECT
+t1.cohort_definition_id,
+	CASE WHEN t2.cnt = t1.cnt THEN t2.min_days ELSE 0 END AS min_value,
+	t2.max_days AS max_value,
+	CAST(t2.sum_days / (1.0 * t1.cnt) AS FLOAT) AS average_value,
+	CAST(CASE WHEN t2.cnt = 1 THEN 0 ELSE SQRT((1.0 * t2.cnt*t2.squared_days - 1.0 * t2.sum_days*t2.sum_days) / (1.0 * t2.cnt*(1.0 * t2.cnt - 1))) END AS FLOAT) AS standard_deviation,
+	t2.cnt AS count_value,
+	t1.cnt - t2.cnt AS count_no_value,
+	t1.cnt AS population_size
+FROM
+t1
+INNER JOIN t2
+	ON t1.cohort_definition_id = t2.cohort_definition_id;
+CREATE TABLE #dem_time_prep
+ DISTSTYLE ALL
+AS
+SELECT
+cohort_definition_id,
+	days,
+	COUNT(*) AS total,
+	ROW_NUMBER() OVER (PARTITION BY cohort_definition_id  ORDER BY days ) AS rn
+FROM
+#dem_time_data
+GROUP BY cohort_definition_id,
+	days;
+CREATE TABLE #dem_time_prep2	
+ DISTSTYLE ALL
+AS
+SELECT
+s.cohort_definition_id,
+	s.days,
+	SUM(p.total) AS accumulated
+FROM
+#dem_time_prep s
+INNER JOIN #dem_time_prep p
+	ON p.rn <= s.rn
+		AND p.cohort_definition_id = s.cohort_definition_id
+GROUP BY s.cohort_definition_id,
+	s.days;
+CREATE TABLE #cov_24
+ DISTSTYLE ALL
+AS
+SELECT
+o.cohort_definition_id,
+	CAST(1000 + 9 AS BIGINT) AS covariate_id,
+	o.count_value,
+	o.min_value,
+	o.max_value,
+	CAST(o.average_value AS FLOAT) average_value,
+	CAST(o.standard_deviation AS FLOAT) standard_deviation,
+	CASE 
+		WHEN .50 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .50 * o.population_size THEN days	END) 
+		END AS median_value,
+	CASE 
+		WHEN .10 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .10 * o.population_size THEN days	END) 
+		END AS p10_value,		
+	CASE 
+		WHEN .25 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .25 * o.population_size THEN days	END) 
+		END AS p25_value,	
+	CASE 
+		WHEN .75 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .75 * o.population_size THEN days	END) 
+		END AS p75_value,	
+	CASE 
+		WHEN .90 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .90 * o.population_size THEN days	END) 
+		END AS p90_value		
+FROM
+#dem_time_prep2 p
+INNER JOIN #dem_time_stats o
+	ON p.cohort_definition_id = o.cohort_definition_id
+GROUP BY o.count_value,
+	o.count_no_value,
+	o.min_value,
+	o.max_value,
+	o.average_value,
+	o.standard_deviation,
+	o.population_size,
+	o.cohort_definition_id;
+TRUNCATE TABLE #dem_time_data;
+DROP TABLE #dem_time_data;
+TRUNCATE TABLE #dem_time_stats;
+DROP TABLE #dem_time_stats;
+TRUNCATE TABLE #dem_time_prep;
+DROP TABLE #dem_time_prep;
+TRUNCATE TABLE #dem_time_prep2;
+DROP TABLE #dem_time_prep2;	
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST('observation time (days) after index' AS VARCHAR(512)) AS covariate_name,
+	9 AS analysis_id,
+	0 AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_24
+	) t1;
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 9 AS analysis_id,
+	CAST('DemographicsPostObservationTime' AS VARCHAR(512)) AS analysis_name,
+	CAST('Demographics' AS VARCHAR(20)) AS domain_id,
+	CAST(NULL AS INT) AS start_day,
+	CAST(NULL AS INT) AS end_day,
+	CAST('N' AS VARCHAR(1)) AS is_binary,
+	CAST('Y' AS VARCHAR(1)) AS missing_means_zero;
+-- Feature construction
+CREATE TABLE #cov_25
+ DISTSTYLE ALL
+AS
+SELECT
+CAST(observation_concept_id AS BIGINT) * 1000 + 802 AS covariate_id,
+	cohort_definition_id,
+	COUNT(*) AS sum_value
+FROM
+(
+	SELECT DISTINCT observation_concept_id,
+		cohort_definition_id,
+		cohort.subject_id,
+		cohort.cohort_start_date
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.observation
+		ON cohort.subject_id = observation.person_id
+	WHERE observation_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+		AND 
+observation_date
+>= DATEADD(DAY,CAST(-365 as int),cohort.cohort_start_date)
+		AND observation_concept_id != 0
+) by_row_id
+GROUP BY cohort_definition_id,
+	observation_concept_id
+;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT('observation during day -365 through 0 days relative to index: ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END ) AS VARCHAR(512)) AS covariate_name,
+	802 AS analysis_id,
+	CAST((covariate_id - 802) / 1000 AS INT) AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_25
+	) t1
+LEFT JOIN @cdm_database_schema.concept
+	ON concept_id = CAST((covariate_id - 802) / 1000 AS INT);
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 802 AS analysis_id,
+	CAST('ObservationLongTerm' AS VARCHAR(512)) AS analysis_name,
+	CAST('Observation' AS VARCHAR(20)) AS domain_id,
+	-365  AS start_day,
+	0 AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
+-- Feature construction
+DROP TABLE IF EXISTS #concept_count_data;
+DROP TABLE IF EXISTS #concept_count_stats;
+DROP TABLE IF EXISTS #concept_count_prep;
+DROP TABLE IF EXISTS #concept_count_prep2;
+CREATE TABLE #concept_count_data
+DISTKEY(subject_id)
+AS
+SELECT
+cohort_definition_id,
+	 subject_id ,
+	cohort_start_date,
+	covariate_id,
+	concept_count
+FROM
+(
+	SELECT 
+		CAST(visit_concept_id AS BIGINT) * 1000 + 923 AS covariate_id,
+		cohort_definition_id,
+		subject_id,
+		cohort_start_date,
+		COUNT(*) AS concept_count
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.visit_occurrence
+		ON cohort.subject_id = visit_occurrence.person_id
+	WHERE visit_start_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+		AND visit_end_date >= DATEADD(DAY,CAST(-365 as int),cohort.cohort_start_date)
+		AND visit_concept_id != 0
+	GROUP BY 
+		visit_concept_id,
+		cohort_definition_id,
+		subject_id,
+		cohort_start_date
+	) raw_data;
+CREATE TABLE #concept_count_stats
+ DISTSTYLE ALL
+AS
+WITH
+t1 
+AS
+(
+	SELECT cohort_definition_id,
+		COUNT(*) AS cnt 
+	FROM @characterization_cohort 
+	GROUP BY cohort_definition_id
+	),
+t2 AS (
+	SELECT cohort_definition_id,
+		COUNT(*) AS cnt, 
+		covariate_id,
+		MIN(concept_count) AS min_concept_count, 
+		MAX(concept_count) AS max_concept_count, 
+		SUM(CAST(concept_count AS BIGINT)) AS sum_concept_count,
+		SUM(CAST(concept_count AS BIGINT) * CAST(concept_count AS BIGINT)) AS squared_concept_count
+	FROM #concept_count_data
+	GROUP BY cohort_definition_id
+		,covariate_id
+	)
+SELECT
+t1.cohort_definition_id,
+	CASE WHEN t2.cnt = t1.cnt THEN t2.min_concept_count ELSE 0 END AS min_value,
+	t2.max_concept_count AS max_value,
+	covariate_id,
+	CAST(t2.sum_concept_count / (1.0 * t1.cnt) AS FLOAT) AS average_value,
+	CAST(CASE
+		WHEN t2.cnt = 1 THEN 0 
+		ELSE SQRT((1.0 * t2.cnt*t2.squared_concept_count - 1.0 * t2.sum_concept_count*t2.sum_concept_count) / (1.0 * t2.cnt*(1.0 * t2.cnt - 1))) 
+	END AS FLOAT) AS standard_deviation,
+	t2.cnt AS count_value,
+	t1.cnt - t2.cnt AS count_no_value,
+	t1.cnt AS population_size
+FROM
+t1
+INNER JOIN t2
+	ON t1.cohort_definition_id = t2.cohort_definition_id;
+CREATE TABLE #concept_count_prep
+ DISTSTYLE ALL
+AS
+SELECT
+cohort_definition_id, 
+	concept_count,
+	COUNT(*) AS total,
+	covariate_id,
+	ROW_NUMBER() OVER (PARTITION BY cohort_definition_id, covariate_id  ORDER BY concept_count ) AS rn
+FROM
+#concept_count_data
+GROUP BY cohort_definition_id,
+	covariate_id,
+	concept_count;
+CREATE TABLE #concept_count_prep2	
+ DISTSTYLE ALL
+AS
+SELECT
+s.cohort_definition_id,
+	s.concept_count,
+	s.covariate_id,
+	SUM(p.total) AS accumulated
+FROM
+#concept_count_prep s
+INNER JOIN #concept_count_prep p
+	ON p.rn <= s.rn
+		AND p.cohort_definition_id = s.cohort_definition_id
+		AND p.covariate_id = s.covariate_id
+GROUP BY s.cohort_definition_id,
+	s.covariate_id,
+	s.concept_count;
+CREATE TABLE #cov_26
+ DISTSTYLE ALL
+AS
+SELECT
+o.covariate_id,
+	o.cohort_definition_id,
+	o.count_value,
+	o.min_value,
+	o.max_value,
+	CAST(o.average_value AS FLOAT) average_value,
+	CAST(o.standard_deviation AS FLOAT) standard_deviation,
+	CASE 
+		WHEN .50 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .50 * o.population_size THEN concept_count	END) 
+		END AS median_value,
+	CASE 
+		WHEN .10 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .10 * o.population_size THEN concept_count	END) 
+		END AS p10_value,		
+	CASE 
+		WHEN .25 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .25 * o.population_size THEN concept_count	END) 
+		END AS p25_value,	
+	CASE 
+		WHEN .75 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .75 * o.population_size THEN concept_count	END) 
+		END AS p75_value,	
+	CASE 
+		WHEN .90 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .90 * o.population_size THEN concept_count	END) 
+		END AS p90_value		
+FROM
+#concept_count_prep2 p
+INNER JOIN #concept_count_stats o
+	ON p.covariate_id = o.covariate_id
+		AND p.cohort_definition_id = o.cohort_definition_id
+GROUP BY o.cohort_definition_id,
+	o.count_value,
+	o.count_no_value,
+	o.min_value,
+	o.max_value,
+	o.average_value,
+	o.standard_deviation,
+	o.covariate_id,
+	o.population_size;
+TRUNCATE TABLE #concept_count_data;
+DROP TABLE #concept_count_data;
+TRUNCATE TABLE #concept_count_stats;
+DROP TABLE #concept_count_stats;
+TRUNCATE TABLE #concept_count_prep;
+DROP TABLE #concept_count_prep;
+TRUNCATE TABLE #concept_count_prep2;
+DROP TABLE #concept_count_prep2;	
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT('visit_occurrence concept count during day -365 through 0 concept_count relative to index: ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END) AS VARCHAR(512)) AS covariate_name,
+	923 AS analysis_id,
+	0 AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_26
+	) t1
+LEFT JOIN @cdm_database_schema.concept
+	ON concept_id = CAST((covariate_id - 923) / 1000 AS INT)
+;
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 923 AS analysis_id,
+	CAST('VisitConceptCountLongTerm' AS VARCHAR(512)) AS analysis_name,
+	CAST('Visit' AS VARCHAR(20)) AS domain_id,
+	CAST(NULL AS INT) AS start_day,
+	CAST(NULL AS INT) AS end_day,
+	CAST('N' AS VARCHAR(1)) AS is_binary,
+	CAST('Y' AS VARCHAR(1)) AS missing_means_zero;
+-- Feature construction
+CREATE TABLE #cov_27
+ DISTSTYLE ALL
+AS
+SELECT
+CAST(procedure_concept_id AS BIGINT) * 1000 + 502 AS covariate_id,
+	cohort_definition_id,
+	COUNT(*) AS sum_value
+FROM
+(
+	SELECT DISTINCT procedure_concept_id,
+		cohort_definition_id,
+		cohort.subject_id,
+		cohort.cohort_start_date
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.procedure_occurrence
+		ON cohort.subject_id = procedure_occurrence.person_id
+	WHERE procedure_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+		AND 
+procedure_date
+>= DATEADD(DAY,CAST(-365 as int),cohort.cohort_start_date)
+		AND procedure_concept_id != 0
+) by_row_id
+GROUP BY cohort_definition_id,
+	procedure_concept_id
+;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT('procedure_occurrence during day -365 through 0 days relative to index: ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END ) AS VARCHAR(512)) AS covariate_name,
+	502 AS analysis_id,
+	CAST((covariate_id - 502) / 1000 AS INT) AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_27
+	) t1
+LEFT JOIN @cdm_database_schema.concept
+	ON concept_id = CAST((covariate_id - 502) / 1000 AS INT);
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 502 AS analysis_id,
+	CAST('ProcedureOccurrenceLongTerm' AS VARCHAR(512)) AS analysis_name,
+	CAST('Procedure' AS VARCHAR(20)) AS domain_id,
+	-365  AS start_day,
+	0 AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
+-- Feature construction
+CREATE TABLE #cov_28
+ DISTSTYLE ALL
+AS
+SELECT
+CAST(FLOOR((EXTRACT(YEAR FROM cohort_start_date) - year_of_birth) / 5) * 1000 + 3 AS BIGINT) AS covariate_id,
+	cohort_definition_id,
+	COUNT(*) AS sum_value
+FROM
+@characterization_cohort cohort
+INNER JOIN @cdm_database_schema.person
+	ON cohort.subject_id = person.person_id
+GROUP BY cohort_definition_id,
+	FLOOR((EXTRACT(YEAR FROM cohort_start_date) - year_of_birth) / 5)
+;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT('age group: ',CONCAT(RIGHT(CONCAT('   ', CAST(CAST(5 * (covariate_id - 3) / 1000 AS INTEGER) AS VARCHAR)), 3),CONCAT(' - ',RIGHT(CONCAT('   ', CAST((CAST(5 * (covariate_id - 3) / 1000 AS INTEGER)) + 4 AS VARCHAR)), 3)
+		))) AS VARCHAR(512)) AS covariate_name,
+	3 AS analysis_id,
+	0 AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_28
+	) t1;
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 3 AS analysis_id,
+	CAST('DemographicsAgeGroup' AS VARCHAR(512)) AS analysis_name,
+	CAST('Demographics' AS VARCHAR(20)) AS domain_id,
+	CAST(NULL AS INT) AS start_day,
+	CAST(NULL AS INT) AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
+-- Feature construction
+DROP TABLE IF EXISTS #dem_age_data;
+DROP TABLE IF EXISTS #dem_age_stats;
+DROP TABLE IF EXISTS #dem_age_prep;
+DROP TABLE IF EXISTS #dem_age_prep2;
+CREATE TABLE #dem_age_data
+DISTKEY(subject_id)
+AS
+SELECT
+ subject_id ,
+	cohort_definition_id,
+	cohort_start_date,
+	age
+FROM
+(
+	SELECT 
+		subject_id,
+		cohort_definition_id,
+		cohort_start_date,	
+		EXTRACT(YEAR FROM cohort_start_date) - year_of_birth AS age
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.person
+		ON cohort.subject_id = person.person_id
+	) raw_data;
+CREATE TABLE #dem_age_stats
+ DISTSTYLE ALL
+AS
+WITH
+t1 
+AS
+(
+	SELECT cohort_definition_id,
+		COUNT(*) AS cnt 
+	FROM @characterization_cohort 
+	GROUP BY cohort_definition_id
+	),
+t2 AS (
+	SELECT cohort_definition_id,
+		COUNT(*) AS cnt, 
+		MIN(age) AS min_age, 
+		MAX(age) AS max_age, 
+		SUM(CAST(age AS BIGINT)) AS sum_age, 
+		SUM(CAST(age AS BIGINT) * CAST(age AS BIGINT)) AS squared_age 
+	FROM #dem_age_data
+	GROUP BY cohort_definition_id
+	)
+SELECT
+t2.cohort_definition_id,
+	CASE WHEN t2.cnt = t1.cnt THEN t2.min_age ELSE 0 END AS min_value,
+	t2.max_age AS max_value,
+	CAST(t2.sum_age / (1.0 * t1.cnt) AS FLOAT) AS average_value,
+	CAST(CASE WHEN t2.cnt = 1 THEN 0 ELSE SQRT((1.0 * t2.cnt*t2.squared_age - 1.0 * t2.sum_age*t2.sum_age) / (1.0 * t2.cnt*(1.0 * t2.cnt - 1))) END AS FLOAT) AS standard_deviation,
+	t2.cnt AS count_value,
+	t1.cnt - t2.cnt AS count_no_value,
+	t1.cnt AS population_size
+FROM
+t1
+INNER JOIN t2
+	ON t1.cohort_definition_id = t2.cohort_definition_id;
+CREATE TABLE #dem_age_prep
+ DISTSTYLE ALL
+AS
+SELECT
+cohort_definition_id,
+	age,
+	COUNT(*) AS total,
+	ROW_NUMBER() OVER (PARTITION BY cohort_definition_id  ORDER BY age ) AS rn
+FROM
+#dem_age_data
+GROUP BY cohort_definition_id,
+	age;
+CREATE TABLE #dem_age_prep2	
+ DISTSTYLE ALL
+AS
+SELECT
+s.cohort_definition_id,
+	s.age,
+	SUM(p.total) AS accumulated
+FROM
+#dem_age_prep s
+INNER JOIN #dem_age_prep p
+	ON p.rn <= s.rn
+		AND p.cohort_definition_id = s.cohort_definition_id
+GROUP BY s.age,
+	s.cohort_definition_id;
+CREATE TABLE #cov_29
+ DISTSTYLE ALL
+AS
+SELECT
+o.cohort_definition_id,
+	CAST(1000 + 2 AS BIGINT) AS covariate_id,
+	o.count_value,
+	o.min_value,
+	o.max_value,
+	CAST(o.average_value AS FLOAT) average_value,
+	CAST(o.standard_deviation AS FLOAT) standard_deviation,
+	CASE 
+		WHEN .50 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .50 * o.population_size THEN age	END) 
+		END AS median_value,
+	CASE 
+		WHEN .10 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .10 * o.population_size THEN age	END) 
+		END AS p10_value,		
+	CASE 
+		WHEN .25 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .25 * o.population_size THEN age	END) 
+		END AS p25_value,	
+	CASE 
+		WHEN .75 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .75 * o.population_size THEN age	END) 
+		END AS p75_value,	
+	CASE 
+		WHEN .90 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .90 * o.population_size THEN age	END) 
+		END AS p90_value		
+FROM
+#dem_age_prep2 p
+INNER JOIN #dem_age_stats o
+	ON p.cohort_definition_id = o.cohort_definition_id
+GROUP BY o.count_value,
+	o.count_no_value,
+	o.min_value,
+	o.max_value,
+	o.average_value,
+	o.standard_deviation,
+	o.population_size,
+	o.cohort_definition_id;
+TRUNCATE TABLE #dem_age_data;
+DROP TABLE #dem_age_data;
+TRUNCATE TABLE #dem_age_stats;
+DROP TABLE #dem_age_stats;
+TRUNCATE TABLE #dem_age_prep;
+DROP TABLE #dem_age_prep;
+TRUNCATE TABLE #dem_age_prep2;
+DROP TABLE #dem_age_prep2;	
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST('age in years' AS VARCHAR(512)) AS covariate_name,
+	2 AS analysis_id,
+	0 AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_29
+	) t1;
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 2 AS analysis_id,
+	CAST('DemographicsAge' AS VARCHAR(512)) AS analysis_name,
+	CAST('Demographics' AS VARCHAR(20)) AS domain_id,
+	CAST(NULL AS INT) AS start_day,
+	CAST(NULL AS INT) AS end_day,
+	CAST('N' AS VARCHAR(1)) AS is_binary,
+	CAST('Y' AS VARCHAR(1)) AS missing_means_zero;
+-- Feature construction
+CREATE TABLE #cov_30
+ DISTSTYLE ALL
+AS
+SELECT
+(CAST(measurement_concept_id AS BIGINT) * 10000) + (range_group * 1000) + 710 AS covariate_id,
+	cohort_definition_id,
+	COUNT(*) AS sum_value
+FROM
+(
+	SELECT DISTINCT measurement_concept_id,
+		range_group,		
+		cohort_definition_id,
+		subject_id,
+		cohort_start_date
+    FROM (      
+	SELECT measurement_concept_id,
+		CASE 
+			WHEN value_as_number < range_low THEN 1
+			WHEN value_as_number > range_high THEN 3
+			ELSE 2
+		END AS range_group,		
+		cohort_definition_id,
+		cohort.subject_id,
+		cohort.cohort_start_date
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.measurement
+		ON cohort.subject_id = measurement.person_id
+	WHERE measurement_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+				AND measurement_date >= DATEADD(DAY,CAST(-365 as int),cohort.cohort_start_date)
+		AND measurement_concept_id != 0
+		AND range_low IS NOT NULL
+		AND range_high IS NOT NULL
+	)  grouped_1
+) grouped_2
+GROUP BY measurement_concept_id,
+	range_group
+	,cohort_definition_id
+;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT('measurement ',CONCAT(range_name,CONCAT(' during day -365 through 0 days relative to index: ',CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END))) AS VARCHAR(512)) AS covariate_name,
+	710 AS analysis_id,
+	CAST(FLOOR(covariate_id / 10000.0) AS INT) AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id,
+	   CASE 
+			WHEN FLOOR(covariate_id / 1000.0) - (FLOOR(covariate_id / 10000.0) * 10) = 1 THEN 'below normal range'
+			WHEN FLOOR(covariate_id / 1000.0) - (FLOOR(covariate_id / 10000.0) * 10) = 2 THEN 'within normal range'
+			WHEN FLOOR(covariate_id / 1000.0) - (FLOOR(covariate_id / 10000.0) * 10) = 3 THEN 'above normal range'
+	  END AS range_name
+	FROM #cov_30
+	) t1
+LEFT JOIN @cdm_database_schema.concept
+	ON concept_id = FLOOR(covariate_id / 10000.0);
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 710 AS analysis_id,
+	CAST('MeasurementRangeGroupLongTerm' AS VARCHAR(512)) AS analysis_name,
+	CAST('' AS VARCHAR(20)) AS domain_id,
+	-365 AS start_day,
+	0 AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
+DROP TABLE IF EXISTS #groups;
+CREATE TABLE #groups
+ DISTSTYLE ALL
+AS
+SELECT
+DISTINCT descendant_concept_id,
+  ancestor_concept_id
+FROM
+@cdm_database_schema.concept_ancestor
+INNER JOIN @cdm_database_schema.concept
+	ON ancestor_concept_id = concept_id
+WHERE ((vocabulary_id = 'ATC'
+		AND CHAR_LENGTH(concept_code) IN (1, 3, 4, 5))
+	OR (standard_concept = 'S' 
+		AND concept_class_id = 'Ingredient'
+		AND domain_id = 'Drug'))
+	AND concept_id != 0
+;
+-- Feature construction
+CREATE TABLE #cov_31
+ DISTSTYLE ALL
+AS
+SELECT
+CAST(ancestor_concept_id AS BIGINT) * 1000 + 413 AS covariate_id,
+	cohort_definition_id,
+	COUNT(*) AS sum_value
+FROM
+(
+	SELECT DISTINCT ancestor_concept_id,
+		cohort_definition_id,
+		cohort.subject_id,
+		cohort.cohort_start_date
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.drug_era
+		ON cohort.subject_id = drug_era.person_id
+	INNER JOIN #groups
+		ON drug_concept_id = descendant_concept_id
+	WHERE drug_era_start_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+AND 
+drug_era_end_date 
+>= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+		AND drug_concept_id != 0
+) temp
+GROUP BY cohort_definition_id,
+	ancestor_concept_id
+;
+TRUNCATE TABLE #groups;
+DROP TABLE #groups;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT('drug_era group (DrugGroupEraOverlapping) during day 0 through 0 days relative to index: ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END ) AS VARCHAR(512)) AS covariate_name,
+	413 AS analysis_id,
+	CAST((covariate_id - 413) / 1000 AS INT) AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_31
+	) t1
+LEFT JOIN @cdm_database_schema.concept
+	ON concept_id = CAST((covariate_id - 413) / 1000 AS INT);
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 413 AS analysis_id,
+	CAST('DrugGroupEraOverlapping' AS VARCHAR(512)) AS analysis_name,
+	CAST('Drug' AS VARCHAR(20)) AS domain_id,
+	0  AS start_day,
+	0 AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;	
+-- Feature construction
+-- For description of covariate_id computation, see extras/TestHashForPostcoordinatedConcepts.R
+DROP TABLE IF EXISTS #temp_features;
+DROP TABLE IF EXISTS #no_collisions;
+CREATE TABLE #temp_features
+ DISTSTYLE ALL
+AS
+SELECT
+observation_concept_id,
+	value_as_concept_id,
+	(CAST(observation_concept_id * 2654435769 / 4096 AS BIGINT) & 1048575)*4194304000 +
+    (CAST(value_as_concept_id * 2654435769 / 1024 AS BIGINT) & 4194303)*1000 + 
+	806 AS covariate_id,
+	cohort_definition_id,
+	COUNT(DISTINCT row_id) AS sum_value
+FROM
+(
+	SELECT observation_concept_id,
+		value_as_concept_id,
+		cohort_definition_id,
+		cohort.subject_id AS row_id
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.observation
+		ON cohort.subject_id = observation.person_id
+	WHERE observation_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+				AND observation_date >= DATEADD(DAY,CAST(-365 as int),cohort.cohort_start_date)
+		AND observation_concept_id != 0
+		AND value_as_concept_id IS NOT NULL
+		AND value_as_concept_id != 0
+	) grouped_1
+GROUP BY observation_concept_id,
+	value_as_concept_id
+	,cohort_definition_id
+;
+CREATE TABLE #no_collisions
+ DISTSTYLE ALL
+AS
+SELECT
+covariate_id,
+	MIN(observation_concept_id) AS observation_concept_id,
+	MIN(value_as_concept_id) AS value_as_concept_id,
+	COUNT(*) - 1 AS collisions
+FROM
+(
+	SELECT DISTINCT 
+		covariate_id,
+		observation_concept_id,
+		value_as_concept_id
+	FROM #temp_features
+	) tmp
+GROUP BY covariate_id;
+CREATE TABLE #cov_32
+ DISTSTYLE ALL
+AS
+SELECT
+temp_features.covariate_id,
+	cohort_definition_id,
+  sum_value
+FROM
+#temp_features temp_features
+INNER JOIN #no_collisions no_collisions
+  ON temp_features.covariate_id = no_collisions.covariate_id
+    AND temp_features.observation_concept_id = no_collisions.observation_concept_id
+    AND temp_features.value_as_concept_id = no_collisions.value_as_concept_id;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id,
+	value_as_concept_id,
+	collisions
+	)
+SELECT covariate_id,
+	CAST(CONCAT('observation during day -365 through 0 days relative to index: ',CONCAT(CASE WHEN c1.concept_name IS NULL THEN 'Unknown concept' ELSE c1.concept_name END,CONCAT(' = ',CASE WHEN c2.concept_name IS NULL THEN 'Unknown concept' ELSE c2.concept_name END
+			 ))) AS VARCHAR(512)) AS covariate_name,
+	806 AS analysis_id,
+	no_collisions.observation_concept_id AS concept_id,
+	no_collisions.value_as_concept_id AS concept_id,
+	no_collisions.collisions
+FROM (
+	SELECT covariate_id,
+	  observation_concept_id,
+	  value_as_concept_id,
+	  collisions
+	FROM #no_collisions
+	) no_collisions
+LEFT JOIN @cdm_database_schema.concept c1
+	ON c1.concept_id = no_collisions.observation_concept_id
+LEFT JOIN @cdm_database_schema.concept c2
+	ON c2.concept_id = no_collisions.value_as_concept_id;
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 806 AS analysis_id,
+	CAST('ObservationValueAsConceptLongTerm' AS VARCHAR(512)) AS analysis_name,
+	CAST('Observation' AS VARCHAR(20)) AS domain_id,
+	-365 AS start_day,
+	0 AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
+TRUNCATE TABLE #temp_features;
+DROP TABLE #temp_features;
+TRUNCATE TABLE #no_collisions;
+DROP TABLE #no_collisions;
+-- Feature construction
+CREATE TABLE #cov_33
+ DISTSTYLE ALL
+AS
+SELECT
+CAST(procedure_concept_id AS BIGINT) * 1000 + 504 AS covariate_id,
+	cohort_definition_id,
+	COUNT(*) AS sum_value
+FROM
+(
+	SELECT DISTINCT procedure_concept_id,
+		cohort_definition_id,
+		cohort.subject_id,
+		cohort.cohort_start_date
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.procedure_occurrence
+		ON cohort.subject_id = procedure_occurrence.person_id
+	WHERE procedure_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+		AND 
+procedure_date
+>= DATEADD(DAY,CAST(-30 as int),cohort.cohort_start_date)
+		AND procedure_concept_id != 0
+) by_row_id
+GROUP BY cohort_definition_id,
+	procedure_concept_id
+;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST(CONCAT('procedure_occurrence during day -30 through 0 days relative to index: ', CASE WHEN concept_name IS NULL THEN 'Unknown concept' ELSE concept_name END ) AS VARCHAR(512)) AS covariate_name,
+	504 AS analysis_id,
+	CAST((covariate_id - 504) / 1000 AS INT) AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_33
+	) t1
+LEFT JOIN @cdm_database_schema.concept
+	ON concept_id = CAST((covariate_id - 504) / 1000 AS INT);
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 504 AS analysis_id,
+	CAST('ProcedureOccurrenceShortTerm' AS VARCHAR(512)) AS analysis_name,
+	CAST('Procedure' AS VARCHAR(20)) AS domain_id,
+	-30  AS start_day,
+	0 AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
+-- Feature construction
+-- For description of covariate_id computation, see extras/TestHashForPostcoordinatedConcepts.R
+DROP TABLE IF EXISTS #temp_features;
+DROP TABLE IF EXISTS #no_collisions;
+CREATE TABLE #temp_features
+ DISTSTYLE ALL
+AS
+SELECT
+measurement_concept_id,
+	value_as_concept_id,
+	(CAST(measurement_concept_id * 2654435769 / 4096 AS BIGINT) & 1048575)*4194304000 +
+    (CAST(value_as_concept_id * 2654435769 / 1024 AS BIGINT) & 4194303)*1000 + 
+	716 AS covariate_id,
+	cohort_definition_id,
+	COUNT(DISTINCT row_id) AS sum_value
+FROM
+(
+	SELECT measurement_concept_id,
+		value_as_concept_id,
+		cohort_definition_id,
+		cohort.subject_id AS row_id
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.measurement
+		ON cohort.subject_id = measurement.person_id
+	WHERE measurement_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+				AND measurement_date >= DATEADD(DAY,CAST(-30 as int),cohort.cohort_start_date)
+		AND measurement_concept_id != 0
+		AND value_as_concept_id IS NOT NULL
+		AND value_as_concept_id != 0
+	) grouped_1
+GROUP BY measurement_concept_id,
+	value_as_concept_id
+	,cohort_definition_id
+;
+CREATE TABLE #no_collisions
+ DISTSTYLE ALL
+AS
+SELECT
+covariate_id,
+	MIN(measurement_concept_id) AS measurement_concept_id,
+	MIN(value_as_concept_id) AS value_as_concept_id,
+	COUNT(*) - 1 AS collisions
+FROM
+(
+	SELECT DISTINCT 
+		covariate_id,
+		measurement_concept_id,
+		value_as_concept_id
+	FROM #temp_features
+	) tmp
+GROUP BY covariate_id;
+CREATE TABLE #cov_34
+ DISTSTYLE ALL
+AS
+SELECT
+temp_features.covariate_id,
+	cohort_definition_id,
+  sum_value
+FROM
+#temp_features temp_features
+INNER JOIN #no_collisions no_collisions
+  ON temp_features.covariate_id = no_collisions.covariate_id
+    AND temp_features.measurement_concept_id = no_collisions.measurement_concept_id
+    AND temp_features.value_as_concept_id = no_collisions.value_as_concept_id;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id,
+	value_as_concept_id,
+	collisions
+	)
+SELECT covariate_id,
+	CAST(CONCAT('measurement during day -30 through 0 days relative to index: ',CONCAT(CASE WHEN c1.concept_name IS NULL THEN 'Unknown concept' ELSE c1.concept_name END,CONCAT(' = ',CASE WHEN c2.concept_name IS NULL THEN 'Unknown concept' ELSE c2.concept_name END
+			 ))) AS VARCHAR(512)) AS covariate_name,
+	716 AS analysis_id,
+	no_collisions.measurement_concept_id AS concept_id,
+	no_collisions.value_as_concept_id AS concept_id,
+	no_collisions.collisions
+FROM (
+	SELECT covariate_id,
+	  measurement_concept_id,
+	  value_as_concept_id,
+	  collisions
+	FROM #no_collisions
+	) no_collisions
+LEFT JOIN @cdm_database_schema.concept c1
+	ON c1.concept_id = no_collisions.measurement_concept_id
+LEFT JOIN @cdm_database_schema.concept c2
+	ON c2.concept_id = no_collisions.value_as_concept_id;
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 716 AS analysis_id,
+	CAST('MeasurementValueAsConceptShortTerm' AS VARCHAR(512)) AS analysis_name,
+	CAST('Measurement' AS VARCHAR(20)) AS domain_id,
+	-30 AS start_day,
+	0 AS end_day,
+	CAST('Y' AS VARCHAR(1)) AS is_binary,
+	CAST(NULL AS VARCHAR(1)) AS missing_means_zero;
+TRUNCATE TABLE #temp_features;
+DROP TABLE #temp_features;
+TRUNCATE TABLE #no_collisions;
+DROP TABLE #no_collisions;
+DROP TABLE IF EXISTS #chads2_concepts;
+CREATE TABLE #chads2_concepts  (diag_category_id INT,
+	concept_id INT
+	)
+DISTSTYLE ALL;
+DROP TABLE IF EXISTS #chads2_scoring;
+CREATE TABLE #chads2_scoring  (diag_category_id INT,
+	diag_category_name VARCHAR(255),
+	weight INT
+	)
+DISTSTYLE ALL;
+--Congestive heart failure
+INSERT INTO #chads2_scoring (
+	diag_category_id,
+	diag_category_name,
+	weight
+	)
+VALUES (
+	1,
+	'Congestive heart failure',
+	1
+	);
+INSERT INTO #chads2_concepts (
+	diag_category_id,
+	concept_id
+	)
+SELECT 1,
+	descendant_concept_id
+FROM @cdm_database_schema.concept_ancestor
+WHERE ancestor_concept_id IN (316139);
+--Hypertension
+INSERT INTO #chads2_scoring (
+	diag_category_id,
+	diag_category_name,
+	weight
+	)
+VALUES (
+	2,
+	'Hypertension',
+	1
+	);
+INSERT INTO #chads2_concepts (
+	diag_category_id,
+	concept_id
+	)
+SELECT 2,
+	descendant_concept_id
+FROM @cdm_database_schema.concept_ancestor
+WHERE ancestor_concept_id IN (316866);
+--Diabetes
+INSERT INTO #chads2_scoring (
+	diag_category_id,
+	diag_category_name,
+	weight
+	)
+VALUES (
+	4,
+	'Diabetes',
+	1
+	);
+INSERT INTO #chads2_concepts (
+	diag_category_id,
+	concept_id
+	)
+SELECT 4,
+	descendant_concept_id
+FROM @cdm_database_schema.concept_ancestor
+WHERE ancestor_concept_id IN (201820);
+--Stroke
+INSERT INTO #chads2_scoring (
+	diag_category_id,
+	diag_category_name,
+	weight
+	)
+VALUES (
+	5,
+	'Stroke',
+	2
+	);
+INSERT INTO #chads2_concepts (
+	diag_category_id,
+	concept_id
+	)
+SELECT 5,
+	descendant_concept_id
+FROM @cdm_database_schema.concept_ancestor
+WHERE ancestor_concept_id IN (381591, 434056);
+-- Feature construction
+DROP TABLE IF EXISTS #chads2_data;
+DROP TABLE IF EXISTS #chads2_stats;
+DROP TABLE IF EXISTS #chads2_prep;
+DROP TABLE IF EXISTS #chads2_prep2;
+CREATE TABLE #chads2_data
+DISTKEY(subject_id)
+AS
+SELECT
+cohort_definition_id,
+	 subject_id ,
+	cohort_start_date,
+	SUM(weight) AS score
+FROM
+(
+	SELECT DISTINCT chads2_scoring.diag_category_id,
+		chads2_scoring.weight,
+		cohort_definition_id,
+		cohort.subject_id,
+		cohort.cohort_start_date
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.condition_era
+		ON cohort.subject_id = condition_era.person_id
+	INNER JOIN #chads2_concepts chads2_concepts
+		ON condition_era.condition_concept_id = chads2_concepts.concept_id
+	INNER JOIN #chads2_scoring chads2_scoring
+		ON chads2_concepts.diag_category_id = chads2_scoring.diag_category_id
+	WHERE condition_era_start_date <= DATEADD(DAY,CAST(0 as int),cohort.cohort_start_date)
+	UNION
+	SELECT 3 AS diag_category_id,
+		CASE WHEN (EXTRACT(YEAR FROM cohort_start_date) - year_of_birth) >= 75 THEN 1 ELSE 0 END AS weight,
+		cohort_definition_id,
+		cohort.subject_id,
+		cohort.cohort_start_date
+	FROM @characterization_cohort cohort
+	INNER JOIN @cdm_database_schema.person
+		ON cohort.subject_id = person.person_id
+	) temp
+GROUP BY cohort_definition_id,
+	subject_id,
+	cohort_start_date
+;
+CREATE TABLE #chads2_stats
+ DISTSTYLE ALL
+AS
+WITH
+t1 
+AS
+(
+	SELECT cohort_definition_id,
+		COUNT(*) AS cnt 
+	FROM @characterization_cohort 
+	GROUP BY cohort_definition_id
+	),
+t2 AS (
+	SELECT cohort_definition_id,
+		COUNT(*) AS cnt, 
+		MIN(score) AS min_score, 
+		MAX(score) AS max_score, 
+		SUM(score) AS sum_score, 
+		SUM(score*score) AS squared_score 
+	FROM #chads2_data
+	GROUP BY cohort_definition_id
+	)
+SELECT
+t1.cohort_definition_id,
+	CASE WHEN t2.cnt = t1.cnt THEN t2.min_score ELSE 0 END AS min_value,
+	t2.max_score AS max_value,
+	CAST(t2.sum_score / (1.0 * t1.cnt) AS FLOAT) AS average_value,
+	CAST(CASE WHEN t2.cnt = 1 THEN 0 ELSE SQRT((1.0 * t2.cnt*t2.squared_score - 1.0 * t2.sum_score*t2.sum_score) / (1.0 * t2.cnt*(1.0 * t2.cnt - 1))) END AS FLOAT) AS standard_deviation,
+	t2.cnt AS count_value,
+	t1.cnt - t2.cnt AS count_no_value,
+	t1.cnt AS population_size
+FROM
+t1
+INNER JOIN t2
+	ON t1.cohort_definition_id = t2.cohort_definition_id;
+CREATE TABLE #chads2_prep
+ DISTSTYLE ALL
+AS
+SELECT
+cohort_definition_id,
+	score,
+	COUNT(*) AS total,
+	ROW_NUMBER() OVER (PARTITION BY cohort_definition_id  ORDER BY score ) AS rn
+FROM
+#chads2_data
+GROUP BY cohort_definition_id,
+	score;
+CREATE TABLE #chads2_prep2	
+ DISTSTYLE ALL
+AS
+SELECT
+s.cohort_definition_id,
+	s.score,
+	SUM(p.total) AS accumulated
+FROM
+#chads2_prep s
+INNER JOIN #chads2_prep p
+	ON p.rn <= s.rn
+		AND p.cohort_definition_id = s.cohort_definition_id
+GROUP BY s.cohort_definition_id,
+	s.score;
+CREATE TABLE #cov_35
+ DISTSTYLE ALL
+AS
+SELECT
+o.cohort_definition_id,
+	CAST(1000 + 903 AS BIGINT) AS covariate_id,
+	o.count_value,
+	o.min_value,
+	o.max_value,
+	CAST(o.average_value AS FLOAT) average_value,
+	CAST(o.standard_deviation AS FLOAT) standard_deviation,
+	CASE 
+		WHEN .50 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .50 * o.population_size THEN score	END) 
+		END AS median_value,
+	CASE 
+		WHEN .10 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .10 * o.population_size THEN score	END) 
+		END AS p10_value,		
+	CASE 
+		WHEN .25 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .25 * o.population_size THEN score	END) 
+		END AS p25_value,	
+	CASE 
+		WHEN .75 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .75 * o.population_size THEN score	END) 
+		END AS p75_value,	
+	CASE 
+		WHEN .90 * o.population_size < count_no_value THEN 0
+		ELSE MIN(CASE WHEN p.accumulated + count_no_value >= .90 * o.population_size THEN score	END) 
+		END AS p90_value		
+FROM
+#chads2_prep2 p
+INNER JOIN #chads2_stats o
+	ON p.cohort_definition_id = o.cohort_definition_id
+GROUP BY o.count_value,
+	o.count_no_value,
+	o.min_value,
+	o.max_value,
+	o.average_value,
+	o.standard_deviation,
+	o.population_size,
+	o.cohort_definition_id;
+TRUNCATE TABLE #chads2_data;
+DROP TABLE #chads2_data;
+TRUNCATE TABLE #chads2_stats;
+DROP TABLE #chads2_stats;
+TRUNCATE TABLE #chads2_prep;
+DROP TABLE #chads2_prep;
+TRUNCATE TABLE #chads2_prep2;
+DROP TABLE #chads2_prep2;	
+TRUNCATE TABLE #chads2_concepts;
+DROP TABLE #chads2_concepts;
+TRUNCATE TABLE #chads2_scoring;
+DROP TABLE #chads2_scoring;
+-- Reference construction
+INSERT INTO #cov_ref (
+	covariate_id,
+	covariate_name,
+	analysis_id,
+	concept_id
+	)
+SELECT covariate_id,
+	CAST('CHADS2' AS VARCHAR(512)) AS covariate_name,
+	903 AS analysis_id,
+	0 AS concept_id
+FROM (
+	SELECT DISTINCT covariate_id
+	FROM #cov_35
+	) t1;
+INSERT INTO #analysis_ref (
+	analysis_id,
+	analysis_name,
+	domain_id,
+	start_day,
+	end_day,
+	is_binary,
+	missing_means_zero
+	)
+SELECT 903 AS analysis_id,
+	CAST('Chads2' AS VARCHAR(512)) AS analysis_name,
+	CAST('Condition' AS VARCHAR(20)) AS domain_id,
+	CAST(NULL AS INT) AS start_day,
+	0 AS end_day,
+	CAST('N' AS VARCHAR(1)) AS is_binary,
+	CAST('Y' AS VARCHAR(1)) AS missing_means_zero;

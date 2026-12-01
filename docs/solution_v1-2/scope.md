@@ -539,6 +539,9 @@ manuscript NIHMS1546136, Methods):
 [OD-54](decisions.md#od-54-a-tenth-recipe-writes-patient_cov_ref-and-patient_cov_log) a tenth recipe writes the ref and the log;
 [OD-55](decisions.md#od-55-the-dashboards-covariate-tables-show-all-35-analyses) the dashboard's covariate tables show all 35.
 
+**W4b.9 (owner, 2026-12-01).** [OD-56](decisions.md#od-56-each-domain-recipe-writes-its-own-covariate-reference) each domain recipe writes its own covariate reference;
+[OD-57](decisions.md#od-57-a-cohort-characterized-with-other-analyses-is-ticked-with-replace) a cohort characterized with other analyses is ticked with *Replace*.
+
 The design below is R9 as built in W4b.1–W4b.6 (11 presets, one dataset each). What changes is in
 [R9 revised](#r9-revised-35-analyses-chosen-per-batch-one-dataset-per-domain-2026-11-30); work and
 gates in [W4b.7–W4b.12](workplan.md#w4b-patient-level-covariates-step-4b).
@@ -636,8 +639,8 @@ Proposed design for OD-46–OD-49; W4b.7 measured it and W4b.8 settled what was 
     plus independent per-analysis blocks (210/212 and 410/412/413 share no statement), and
     per-analysis files give the same rows; chosen by OD-51
     ([record](records.md#w4b7-render-and-measure-the-35-analyses)). Rendered as
-    `<connection>/person/<analysis_id>/`, staged in `solution/characterization/sql_next/` until W4b.9
-    moves the engine onto it.
+    `sql/<connection>/person/<analysis_id>/`; staged in `sql_next/` in W4b.7, moved into `sql/` by
+    W4b.9.
   - Covariate ids of the 11 current analyses stay the same, so `covariate_ref` and existing extracts
     keep their meaning.
 - **Mandatory tables.** `procedure_occurrence`, `device_exposure`, `measurement` and `observation`
@@ -648,7 +651,8 @@ Proposed design for OD-46–OD-49; W4b.7 measured it and W4b.8 settled what was 
 - **Characterization.** Unchanged in shape (`covariate`, `covariate_continuous`, `covariate_ref`,
   `analysis_ref`, `covariate_balance`, `covariate_censored`). Every cohort and the population need
   characterizing again; the "Characterization batch" tile offers them with a new status, *Analyses
-  changed since characterized*. The dashboard's charts and filters are checked against the new
+  changed since characterized*, ticked with *Replace* (OD-57): `characterization_log.analysis_set`
+  records the set each run used, and a log created earlier gains the column on the next run. The dashboard's charts and filters are checked against the new
   domains; the dashboard's covariate tables show all 35 analyses (OD-55).
 - **Outputs: one dataset per domain** (OD-48), zone "Patient Covariates", managed on the main
   connection, each written by its own recipe:
@@ -669,17 +673,23 @@ Proposed design for OD-46–OD-49; W4b.7 measured it and W4b.8 settled what was 
   `covariate_value`. A domain can mix binary and continuous analyses (demographics does);
   `patient_cov_ref.is_binary` says which. `patient_cov_ref` keeps its columns, its
   `dataset` now names the domain dataset.
-- **Recipes and parallel builds.** Nine recipes `extract_patient_covariates_<domain>` share one
-  library function with the domain as parameter. Each reads the saved batch, builds its own scratch
-  cohort table (`row_id`), runs its domain's construction, deletes and inserts per cohort and chosen
-  analysis, and adds its new ids to `patient_cov_ref`. The scenario builds the nine datasets in one
-  step, so DSS runs them in parallel, then clears the batch only when all nine succeeded. Consequences
-  to settle in W4b.9:
-  - `patient_cov_ref` and `patient_cov_log` are written by a tenth recipe after the nine (OD-54),
-    so each dataset keeps one writer, as DSS expects.
-  - Databricks scratch tables need the domain in their prefix (`rwdtmp_<key>__pc_<domain>_`).
-  - The log gains `domain` and `analysis_ids` columns; its per-preset row counts become one `rows`
-    column per domain row.
+- **Recipes and parallel builds** (as built in W4b.9). Nine recipes
+  `extract_patient_covariates_<domain>` share one library function with the domain as parameter.
+  Each reads the saved batch, builds its own scratch cohort table (`row_id`), runs the person file of
+  each chosen analysis, copying its rows and names to two staging tables, then deletes and inserts
+  per cohort and chosen analysis and adds the new names to its own `patient_cov_ref_<domain>`
+  (OD-56). The scenario builds the nine datasets in one step, so DSS runs them in parallel; a second
+  step, run always, builds `patient_cov_ref` and `patient_cov_log` with the tenth recipe,
+  `record_patient_covariates` (OD-54):
+  - it reads each domain's outcome from DSS: the domain dataset's last build, if it started after
+    the batch was saved; a domain that failed or was not built counts as failed;
+  - it rebuilds `patient_cov_ref` from the nine domain refs;
+  - it appends one log row per cohort and domain with a choice (`domain`, `analysis_ids`,
+    `entry_count`, `row_count`, `status`, `error`, `seconds`), then clears the batch only when
+    every domain succeeded, and fails otherwise. A cohort's run counts as extracted only when all
+    its domains succeeded.
+  - Databricks scratch tables carry the domain in their prefix (`rwdtmp_<key>__pc_<domain>_`), and
+    each recipe sweeps only its own.
 - **Selection** (OD-47, OD-49). A Setup section **Choose Patient Covariates**, before "Extract Patient
   Covariates", holds nine native tiles, one per domain in the order of the table above, built like
   "Select OMOP CDM standard tables to import": a `PROJECT_VARIABLES_EDIT` tile with one `MULTISELECT`

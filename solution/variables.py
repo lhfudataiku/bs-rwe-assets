@@ -10,6 +10,12 @@ OMOP_CDM_KEYS = [
 
 OMOP_RESULTS_SCHEMA_KEYS = ["cohort", "cohort_definition"]
 
+# The extract's domains (OD-48), in the order of their datasets and Setup tiles. Each has a Setup
+# selection `extraction_analyses_<domain>`; solution.setup.extraction.DOMAINS must equal this list
+# (tests/test_extract_patient_covariates.py), which is kept here so this module imports nothing.
+EXTRACTION_DOMAINS = ["demographics", "condition", "drug", "procedure", "device", "measurement", "observation",
+                      "risk_score", "visit"]
+
 # Project variable contract (docs/solution_v1-2/scope.md, R7). `standard` holds shipped defaults and
 # tunables; `local` holds whatever Project Setup writes. Code reads both through
 # solution.utils.variables.get_setting (local, then standard). tests/test_variables.py and
@@ -28,7 +34,7 @@ LOCAL_KEYS = frozenset([
     "cohort_submission",  # R2
     "characterization_submission",  # R3, OD-14 and OD-15
     "extraction_submission",  # R9
-] + OMOP_CDM_KEYS)
+] + ["extraction_analyses_" + d for d in EXTRACTION_DOMAINS] + OMOP_CDM_KEYS)  # OD-47, OD-48
 
 # Still in use until the named item removes them.
 RETIRING_KEYS = {}  # cohort_definition_id went with the old dashboard (R3, part 7)
@@ -36,11 +42,14 @@ RETIRING_KEYS = {}  # cohort_definition_id went with the old dashboard (R3, part
 VARIABLE_CONTRACT = frozenset(STANDARD_DEFAULTS) | LOCAL_KEYS | frozenset(RETIRING_KEYS)
 
 # Always imported. `drug_era` joined in 1.2: the characterization (R3, DrugGroupEra presets) reads it.
+# The procedure, device, measurement and observation tables joined with the 35 analyses (OD-46).
 MANDATORY_TABLES = [
     "person", "observation_period", "visit_occurrence", "condition_occurrence", "drug_exposure",
-    "death", "location", "condition_era", "drug_era"]
+    "death", "location", "condition_era", "drug_era",
+    "procedure_occurrence", "device_exposure", "measurement", "observation"]
 
-MANDATORY_VOCABULARY = ["concept_ancestor", "concept"]
+# `concept_relationship` joined with analysis 902, DCSI (OD-50).
+MANDATORY_VOCABULARY = ["concept_ancestor", "concept", "concept_relationship"]
 
 SNOWFLAKE_COHORT_INIT_SCRIPT = """            
 CREATE TABLE IF NOT EXISTS @cohort (

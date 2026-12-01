@@ -26,8 +26,9 @@ BUILDS = [{"run_timestamp": T1, "id": 1, "count": 611, "status": "SUCCESS"},
           {"run_timestamp": T1, "id": 9, "count": 5, "status": "SUCCESS"}]  # no longer registered
 
 
-def char(ts, cohort_id, build_ts=T1, status="SUCCESS"):
-    return {"run_timestamp": ts, "id": cohort_id, "build_timestamp": build_ts, "count": 1, "status": status}
+def char(ts, cohort_id, build_ts=T1, status="SUCCESS", analysis_set=ch.ANALYSIS_SET):
+    return {"run_timestamp": ts, "id": cohort_id, "build_timestamp": build_ts, "count": 1, "status": status,
+            "analysis_set": analysis_set}
 
 
 def by_id(rows):
@@ -80,6 +81,29 @@ class CharacterizationRows(unittest.TestCase):
         self.assertEqual((rows[1]["status"], rows[1]["submit"]), (ch.REIMPORTED, False))
         self.assertTrue(ch.population_needed([char(T2, -1, "")], T3))
         self.assertFalse(ch.population_needed([char(T2, -1, "")], T1))
+
+    def test_a_new_analysis_set_redoes_everything_with_replace(self):
+        # OD-57: logs written before W4b.9 have no analysis set (or another one).
+        old = [char(T2, -1, "", analysis_set=None), char(T2, 1, analysis_set=None),
+               char(T2, 2, analysis_set="FeatureExtraction 3.14.0: 1,2,3"), char(T2, 3)]
+        rows = by_id(ch.characterization_rows(DEFINITIONS, BUILDS, old))
+        self.assertEqual((rows[-1]["status"], rows[-1]["submit"]), (ch.ANALYSES_CHANGED, True))
+        for cohort_id in (1, 2):
+            self.assertEqual((rows[cohort_id]["status"], rows[cohort_id]["submit"], rows[cohort_id]["replace"]),
+                             (ch.ANALYSES_CHANGED, True, True))
+        self.assertEqual((rows[3]["status"], rows[3]["submit"]), (ch.CHARACTERIZED, False))
+        self.assertTrue(ch.population_needed([char(T2, -1, "", analysis_set=None)]))
+        self.assertEqual(ch.validate_selection(list(rows.values()), [1, 2, 3], [1, 2, 3]), [])
+        self.assertEqual(ch.STATUS_LABELS[ch.ANALYSES_CHANGED], "Analyses changed since characterized")
+
+    def test_the_analysis_set_is_the_rendered_one(self):
+        import json
+        import os
+        with open(os.path.join(os.path.dirname(st.SQL_DIR), "sql", "MANIFEST.json")) as fh:
+            manifest = json.load(fh)
+        ids = ",".join(str(a["analysis_id"]) for a in sorted(manifest["analyses"], key=lambda a: a["analysis_id"]))
+        self.assertEqual(ch.ANALYSIS_SET, "FeatureExtraction %s: %s" % (manifest["feature_extraction"], ids))
+        self.assertLessEqual(len(ch.ANALYSIS_SET), 255)  # VARCHAR(255)
 
     def test_saved_batch_shows_as_in_batch(self):
         saved = [{"id": 1, "replace": True, "saved": T3}]
@@ -241,10 +265,15 @@ class Recipe(unittest.TestCase):
         ex.query_to_df.return_value = FakeFrame([(1, 611), (-1, 900)])
         rows = cc.characterize(ex, "Snowflake", "SOL", None, [1], True, {1: T1})
         self.assertEqual([r[1:5] for r in rows], [[1, T1, 611, "SUCCESS"], [-1, "", 900, "SUCCESS"]])
-        main, log = ex.query_to_df.call_args_list
+        self.assertEqual({r[6] for r in rows}, {ch.ANALYSIS_SET})
+        main, add_column, log = ex.query_to_df.call_args_list
         self.assertEqual(main.kwargs["post_queries"], ["COMMIT"])
         self.assertIn("GROUP BY cohort_definition_id", main.args[0])
+        # A log created before W4b.9 gains analysis_set first, in its own session.
+        self.assertEqual(add_column.kwargs["pre_queries"],
+                         ["ALTER TABLE R.CHARACTERIZATION_LOG ADD COLUMN IF NOT EXISTS analysis_set VARCHAR(255)"])
         self.assertTrue(log.kwargs["pre_queries"][0].startswith("INSERT INTO R.CHARACTERIZATION_LOG"))
+        self.assertIn("analysis_set)", log.kwargs["pre_queries"][0])
 
     def test_failure_logs_every_cohort_and_drops_databricks_scratch(self):
         ex = mock.MagicMock()
@@ -259,7 +288,20 @@ class Recipe(unittest.TestCase):
         rows = cc.characterize(ex, "Databricks", "SOL", "`c`.`s`", [1, 2], False, {})
         self.assertEqual([(r[1], r[4], r[5]) for r in rows], [(1, "FAILED", "boom"), (2, "FAILED", "boom")])
         self.assertTrue(all(q.startswith("DROP TABLE IF EXISTS `c`.`s`.`rwdtmp_sol__ch_") for q in calls[1]))
-        self.assertTrue(calls[2][0].startswith("INSERT INTO R.CHARACTERIZATION_LOG"))
+        self.assertEqual(calls[2], ["ALTER TABLE R.CHARACTERIZATION_LOG ADD COLUMNS (analysis_set STRING)"])
+        self.assertTrue(calls[3][0].startswith("INSERT INTO R.CHARACTERIZATION_LOG"))
+
+    def test_an_existing_column_does_not_fail_the_run(self):
+        ex = mock.MagicMock()
+
+        def query_to_df(query, pre_queries=None, post_queries=None):
+            if pre_queries and pre_queries[0].startswith("ALTER"):
+                raise Exception("column analysis_set already exists")
+            return FakeFrame([(1, 611)])
+        ex.query_to_df.side_effect = query_to_df
+        rows = cc.characterize(ex, "Redshift", "SOL", None, [1], False, {1: T1})
+        self.assertEqual(rows[0][4], "SUCCESS")
+        self.assertTrue(ex.query_to_df.call_args.kwargs["pre_queries"][0].startswith("INSERT INTO R.CHARACTERIZATION_LOG"))
 
     def run_recipe(self, submission, char_logs=(), rows=None):
         project = mock.MagicMock()

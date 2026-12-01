@@ -1369,6 +1369,47 @@ browser; tables and logs read with `dku` after each step.
   `DOMAIN_SCRATCH_TABLES`/`DOMAIN_TABLES` are gone. These are the files the per-analysis runs
   measured. `--check` covers 580 files; `sql/` is unchanged; 202 tests pass.
 
+### W4b.9 Engine and Setup
+
+*Repo only, 2026-12-01; waiting for the owner at G4b.9. No DSS object changed.*
+- **Rendering.** `tools/render_feature_extraction.py` renders the 35 analyses into `sql/`, one
+  person construction per analysis; `sql_next/` is gone. The new `sql/` is byte for byte the staged
+  `sql_next/` (only `MANIFEST.json`'s staging note and `NOTICE`'s wording differ). The 11 built
+  analyses are rendered in memory only, to check their covariate ids. `--check` also fails on a file a
+  rerun would not write; a rerun deletes it (the 15 flat person files went). 545 files.
+- **Variables.** `MANDATORY_TABLES` gains `procedure_occurrence`, `device_exposure`, `measurement` and
+  `observation` (OD-46); `MANDATORY_VOCABULARY` gains `concept_relationship` (OD-50); `LOCAL_KEYS`
+  gains the nine `extraction_analyses_<domain>`.
+- **Characterization.** It runs the 35 and resolves the 12 OMOP tables they read
+  (`statements.OMOP_TABLES`). `characterization_log` gains `analysis_set` (OD-57): a run first adds
+  the column to a log created earlier (Snowflake `ADD COLUMN IF NOT EXISTS`; Redshift and Databricks
+  try and ignore the failure). The tile shows *Analyses changed since characterized*, ticked with
+  *Replace*; the population is redone in that case too.
+- **Extract.** `solution/setup/extraction.py` holds the analyses with their Setup labels, the
+  domains, the OD-49 defaults and the batch rules: *Replace* per cohort and analysis; the batch's
+  entries carry the analyses chosen when saved; a cohort's run counts only when every domain
+  succeeded. `solution/characterization/extraction.py` builds one domain's SQL (all reads before
+  the first delete: entry table, each analysis's construction copied to two staging tables, its
+  cleanup; then delete and insert per chosen pair) and the record's. Recipes in `dss/recipes/`: nine
+  `extract_patient_covariates_<domain>` and `record_patient_covariates` (OD-54, OD-56); the old
+  `extract_patient_covariates` is gone. The log column is `row_count`, not `rows` (a Snowflake
+  reserved word).
+- **Setup.** A section "Choose Patient Covariates", before "Extract Patient Covariates", with nine
+  native `MULTISELECT` tiles; its text documents the empty analyses and 710/712 on 1K (OD-53). The
+  "Extraction batch" tile shows the analyses chosen above and, per cohort, those extracted;
+  section and heading texts follow. The shared batch template gained the `note` and `detail` lines,
+  so the characterization tile's pinned digests changed deliberately.
+- **Checks.** 209 offline tests pass (SQLite runs of the domain output and the record SQL, both
+  recipes with DSS stubbed, the inlined tiles). `tools/app_manifest.py --check` against SOL's Setup
+  fetched on 2026-12-01 lists six differences, all intended: the texts of "Characterize Cohorts",
+  "Extract Patient Covariates" and "**Patient Covariates**", the two batch tiles, and the new
+  section. `build_index.py --check` passes.
+- **Not done here.** The prep-project step was done under OD-50. The index's OMOP set
+  (`tools/build_index.py`, `registry/`) gains `concept_relationship` in W4b.10, once SOL imports
+  it: adding it now would report it missing on every solution project. The dashboard (OD-55) lives
+  in DSS only and is W4b.10's. The DSS schemas of `characterization_log`, `patient_cov_log` and
+  `patient_cov_ref` change in W4b.10.
+
 ### OD-50 Prep projects: `concept_relationship` (2026-11-30)
 
 *Run with the owner's approval (2026-11-30). All eight prep projects done.*

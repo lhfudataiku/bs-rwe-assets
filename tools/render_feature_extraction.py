@@ -4,23 +4,19 @@
 The characterization runs FeatureExtraction's own SQL, as Atlas does: `FeatureExtraction.createSql`
 assembles the presets from its templates, and SqlRender translates the result to each dialect. Both
 are Java and run here, offline, never in DSS. The output is checked in, like `cohort_scripts/`, and
-the recipes only read it. The same presets are rendered in two modes (MODES):
-- aggregated, one row per cohort and covariate, for the characterization:
-  `solution/characterization/sql/<connection>/`;
+the recipes only read it. The 35 analyses of OD-46 (ANALYSES) are rendered into
+`solution/characterization/sql/`, with its MANIFEST.json and NOTICE, in two modes (MODES):
+- aggregated, one row per cohort and covariate, for the characterization: `sql/<connection>/`;
 - person, FeatureExtraction's non-aggregated mode, one row per cohort entry and covariate, for the
-  patient-level extract (R9): `solution/characterization/sql/<connection>/person/`. Its scratch
-  tables hold one analysis each (PERSON_TABLES), and its analysis and covariate ids are checked equal
-  to the aggregated render's before anything is written.
+  patient-level extract (R9): one construction per analysis (OD-51), under
+  `sql/<connection>/person/<analysis_id>/`, each with the one scratch table `cov_1`. The extract's
+  recipe of each domain (OD-48) runs those of its chosen analyses.
 
-Two analysis sets are rendered (RENDER_SETS), each into its own folder with its own MANIFEST.json and
-NOTICE:
-- `sql/`: the 11 presets built in W4–W4b.6 (BUILT_PRESETS), which the engine runs until W4b.9;
-- `sql_next/`: the 35 analyses of OD-46 (ANALYSES), staged for W4b.9, which moves the engine onto
-  them and retires `sql/`'s 11-analysis render. Its person mode is one construction per analysis
-  (OD-51), under `<connection>/person/<analysis_id>/`, each with the one scratch table `cov_1`; the
-  extract's recipe of each domain (OD-48) runs those of its chosen analyses. Before writing, the tool checks the 35
-  against FeatureExtraction's own list of prespecified analyses, the ids of both modes against each
-  other, and the 11 built analyses' covariate ids against `sql/`'s.
+Before writing, the tool checks the 35 against FeatureExtraction's own list of prespecified analyses,
+the person renders' analysis and covariate ids against the aggregated render's, and the covariate
+ids of the 11 analyses built in W4–W4b.6 (BUILT_PRESETS, rendered in memory) against the 35's, so
+results characterized or extracted before W4b.9 keep their ids. `--check` also fails on a file under
+`sql/` that a rerun would not write, and a rerun deletes it.
 
     python3 tools/render_feature_extraction.py --fetch   # download the pinned jars once (needs network)
     python3 tools/render_feature_extraction.py           # render and write the SQL files
@@ -78,7 +74,8 @@ JARS = [  # (file, source, SHA-256)
 
 # OD-06 (owner, 2026-11-24; visits long-term only, 2026-11-25; any-time-prior dropped,
 # 2026-11-25: the population has exactly one year of history, so any-time-prior equals long-term for
-# it and inflates every cohort against it). Built in W4–W4b.6; rendered into `sql/` until W4b.9.
+# it and inflates every cohort against it). Built in W4–W4b.6; rendered in memory only, to check that
+# the 35 keep their covariate ids.
 BUILT_PRESETS = [
     "DemographicsGender", "DemographicsRace", "DemographicsAge", "DemographicsAgeGroup",
     "DemographicsTimeInCohort", "DemographicsPriorObservationTime", "DemographicsPostObservationTime",
@@ -143,14 +140,9 @@ MODES = {
     "person": {"aggregated": False, "row_id_field": "row_id", "cohort_table": "@extraction_cohort",
                "subfolder": "person", "files": PERSON_PARTS},
 }
-# Person mode: the scratch table holding each analysis's rows (R9), by its bare name. The extract
-# writes each preset's dataset from its table; the render fails if FeatureExtraction lays them out
-# differently. Snowflake and Databricks prefix the name with SESSION_ID; Redshift keeps `#cov_N`.
-PERSON_TABLES = {"cov_1": 210, "cov_2": 10, "cov_3": 1, "cov_4": 4, "cov_5": 9, "cov_6": 923, "cov_7": 901,
-                 "cov_8": 3, "cov_9": 2, "cov_10": 8, "cov_11": 410}
-# Person mode in `sql_next/` (OD-51): one construction per analysis, whose one scratch table is
-# `cov_1`, and the OMOP tables each reads. `concept_relationship` (902, DCSI) becomes mandatory by
-# OD-50; W4b.9 adds it to MANDATORY_VOCABULARY.
+# Person mode (OD-51): one construction per analysis, whose one scratch table is `cov_1`, and the OMOP
+# tables each reads. Snowflake and Databricks prefix the name with SESSION_ID; Redshift keeps `#cov_1`.
+# `concept_relationship` (902, DCSI) is mandatory by OD-50.
 ANALYSIS_SCRATCH_TABLE = "cov_1"
 ANALYSIS_TABLES = {
     1: ["concept", "person"], 2: ["person"], 3: ["person"], 4: ["concept", "person"], 5: ["concept", "person"],
@@ -168,12 +160,6 @@ ANALYSIS_TABLES = {
     903: ["concept_ancestor", "condition_era", "person"], 904: ["concept", "concept_ancestor", "condition_era", "person"],
     923: ["concept", "visit_occurrence"], 925: ["concept", "visit_occurrence"],
 }
-# What is rendered where: folder under solution/characterization -> analysis set and person layout
-# ("flat": one person construction; "analysis": one per analysis, `person/<analysis_id>/`, OD-51).
-RENDER_SETS = {
-    "sql": {"presets": BUILT_PRESETS, "person_layout": "flat"},
-    "sql_next": {"presets": PRESETS, "person_layout": "analysis"},
-}
 CHARACTERIZATION_DIR = os.path.dirname(OUT_DIR)
 HEADER = ("-- Generated by tools/render_feature_extraction.py from FeatureExtraction %s and SqlRender %s\n"
           "-- (Apache-2.0, see %sNOTICE) for %s. Do not edit; rerun the tool.\n")
@@ -185,13 +171,13 @@ SqlRender %s (https://github.com/OHDSI/SqlRender). Both are Copyright Observatio
 Sciences and Informatics and licensed under the Apache License, Version 2.0:
 https://www.apache.org/licenses/LICENSE-2.0
 
-Changes: the templates are rendered for the presets listed in MANIFEST.json, in the modes listed
-there (aggregated, and non-aggregated in the person/ folders), with the placeholders described there
+Changes: the templates are rendered for the analyses listed in MANIFEST.json, in the modes listed
+there (aggregated, and non-aggregated in the person/<analysis_id>/ folders), with the placeholders described there
 left for the solution to fill, and translated to each folder's dialect.
 """ % (FEATURE_EXTRACTION, SQL_RENDER)
 
 
-def settings(presets=BUILT_PRESETS):
+def settings(presets=PRESETS):
     """FeatureExtraction's covariate settings, as its R function createCovariateSettings writes them."""
     value = {"temporal": False, "temporalSequence": False}
     value.update({name: True for name in presets})
@@ -245,9 +231,9 @@ def check_analyses(jars):
         raise SystemExit("ANALYSES names an unknown domain, or leaves out a built preset")
 
 
-def render(jars, mode="aggregated", presets=BUILT_PRESETS, subfolder=None):
-    """{folder relative to the set's folder: {file name: SQL}} from one run of the Java launcher in
-    `mode` for `presets`. `subfolder` replaces the mode's own (person/<domain> for one domain)."""
+def render(jars, mode="aggregated", presets=PRESETS, subfolder=None):
+    """{folder relative to `sql/`: {file name: SQL}} from one run of the Java launcher in `mode` for
+    `presets`. `subfolder` replaces the mode's own (person/<analysis_id> for one analysis)."""
     spec_mode = MODES[mode]
     subfolder = spec_mode["subfolder"] if subfolder is None else subfolder
     with tempfile.TemporaryDirectory() as tmp:
@@ -308,23 +294,11 @@ def omop_tables(sql):
     return sorted(set(re.findall(r"@cdm_database_schema\.(\w+)", sql)))
 
 
-def check_modes(files):
-    """Fail unless each dialect's person render writes the aggregated render's ids, with one
-    analysis per scratch table as PERSON_TABLES says (R9). `files`: one flat set, keyed by path in it."""
-    for folder in DIALECTS:
-        aggregated = files[os.path.join(folder, PARTS["sqlConstruction"])]
-        person = files[os.path.join(folder, "person", PERSON_PARTS["sqlConstruction"])]
-        if id_signature(person) != id_signature(aggregated):
-            raise SystemExit("%s: the person render's analysis or covariate ids differ from the aggregated render's" % folder)
-        if person_tables(person) != PERSON_TABLES:
-            raise SystemExit("%s: person-mode scratch tables %s, expected %s" % (folder, person_tables(person), PERSON_TABLES))
-
-
 def check_analysis_files(files, built):
-    """Fail unless, in each dialect of the per-analysis set (`files`, keyed by path in it), the
-    analyses' person constructions together write exactly the aggregated render's ids, each holds
-    its own analysis in `cov_1` and reads the OMOP tables recorded, and the 11 built analyses keep
-    the covariate ids of the flat set (`built`) (OD-46, OD-51; W4b.7)."""
+    """Fail unless, in each dialect of `files` (keyed by path under `sql/`), the analyses' person
+    constructions together write exactly the aggregated render's ids, each holds its own analysis in
+    `cov_1` and reads the OMOP tables recorded, and the 11 built analyses keep the covariate ids of
+    their own aggregated render (`built`, keyed the same way) (OD-46, OD-51; W4b.7, W4b.9)."""
     for folder in DIALECTS:
         aggregated = files[os.path.join(folder, PARTS["sqlConstruction"])]
         expressions, analyses = [], []
@@ -351,59 +325,49 @@ def check_analysis_files(files, built):
             raise SystemExit("%s: the covariate ids of built analyses %s changed" % (folder, changed))
 
 
-def manifest(set_folder="sql"):
-    spec = RENDER_SETS[set_folder]
-    value = {
+def manifest():
+    return {
         "feature_extraction": FEATURE_EXTRACTION, "sql_render": SQL_RENDER,
         "jars": {name: digest for name, _, digest in JARS},
-        "presets": spec["presets"], "settings": settings(spec["presets"]),
+        "presets": PRESETS, "settings": settings(PRESETS),
         "min_characterization_mean": 0, "min_characterization_count": 0,
         "placeholders": {"cdm_database_schema": CDM_SCHEMA + " (every OMOP table; fixed, not the user's naming)",
                          "temp_database_schema": "@temp_database_schema (databricks only)",
                          "session_id": SESSION_ID},
         "dialects": DIALECTS,
+        "analyses": [{"analysis_id": a, "name": n, "domain": d, "default": a not in NON_DEFAULT,
+                      "omop_tables": ANALYSIS_TABLES[a]} for a, n, d in ANALYSES],
         "modes": {
             "aggregated": dict(MODES["aggregated"], folder="<connection>/",
                                rows="one per cohort and covariate (characterization)"),
-            "person": dict(MODES["person"], folder="<connection>/person/",
+            "person": dict(MODES["person"], subfolder="person/<analysis_id>", folder="<connection>/person/<analysis_id>/",
                            rows="one per cohort entry (row_id) and covariate (patient-level extract, R9)",
-                           scratch_tables=PERSON_TABLES),
+                           scratch_table=ANALYSIS_SCRATCH_TABLE, domains=DOMAIN_ANALYSES),
         },
     }
-    if spec["person_layout"] == "analysis":
-        value["status"] = "staged for W4b.9, which moves the engine onto it and retires sql/ (OD-46, OD-48, OD-51)"
-        value["analyses"] = [{"analysis_id": a, "name": n, "domain": d, "default": a not in NON_DEFAULT,
-                              "omop_tables": ANALYSIS_TABLES[a]} for a, n, d in ANALYSES]
-        person = value["modes"]["person"]
-        del person["scratch_tables"]
-        person.update(subfolder="person/<analysis_id>", folder="<connection>/person/<analysis_id>/",
-                      scratch_table=ANALYSIS_SCRATCH_TABLE, domains=DOMAIN_ANALYSES)
-    return value
 
 
-def render_set(jars, set_folder):
-    """{path relative to the set's folder: text} for one entry of RENDER_SETS."""
-    spec = RENDER_SETS[set_folder]
-    out = {"NOTICE": NOTICE, "MANIFEST.json": json.dumps(manifest(set_folder), indent=1) + "\n"}
-    runs = [("aggregated", spec["presets"], None)]
-    if spec["person_layout"] == "flat":
-        runs.append(("person", spec["presets"], None))
-    else:
-        runs += [("person", [n], os.path.join("person", str(a))) for a, n, _ in ANALYSES]
+def expected_files(jars):
+    """{path relative to `sql/`: text} for everything the tool writes, after its checks."""
+    check_analyses(jars)
+    out = {"NOTICE": NOTICE, "MANIFEST.json": json.dumps(manifest(), indent=1) + "\n"}
+    runs = [("aggregated", PRESETS, None)] + [("person", [n], os.path.join("person", str(a))) for a, n, _ in ANALYSES]
     for mode, presets, subfolder in runs:
         for folder, parts in render(jars, mode, presets, subfolder).items():
             for name, text in parts.items():
                 out[os.path.join(folder, name)] = text
+    built = {os.path.join(folder, name): text
+             for folder, parts in render(jars, "aggregated", BUILT_PRESETS).items() for name, text in parts.items()}
+    check_analysis_files(out, built)
     return out
 
 
-def expected_files(jars):
-    """{path relative to solution/characterization: text} for everything the tool writes."""
-    check_analyses(jars)
-    sets = {folder: render_set(jars, folder) for folder in RENDER_SETS}
-    check_modes(sets["sql"])
-    check_analysis_files(sets["sql_next"], sets["sql"])
-    return {os.path.join(folder, rel): text for folder, files in sets.items() for rel, text in files.items()}
+def written_files():
+    """Paths relative to `sql/` of every file there now."""
+    found = []
+    for folder, _, names in os.walk(OUT_DIR):
+        found += [os.path.relpath(os.path.join(folder, n), OUT_DIR) for n in names]
+    return sorted(found)
 
 
 def read_raw(path):
@@ -418,20 +382,27 @@ def main(argv=None):
     mode.add_argument("--check", action="store_true", help="exit 1 unless the checked-in files match a rerun")
     args = ap.parse_args(argv)
     files = expected_files(jar_paths(fetch=args.fetch))
+    stray = [rel for rel in written_files() if rel not in files]
     if args.check:
         differ = []
         for rel, text in sorted(files.items()):
-            path = os.path.join(CHARACTERIZATION_DIR, rel)
+            path = os.path.join(OUT_DIR, rel)
             if not os.path.exists(path) or read_raw(path) != text:
                 differ.append(rel)
-        print("\n".join("differs: " + d for d in differ) or "the rendered SQL matches a rerun (%d files)" % len(files))
-        return 1 if differ else 0
+        print("\n".join(["differs: " + d for d in differ] + ["not written by a rerun: " + r for r in stray])
+              or "the rendered SQL matches a rerun (%d files)" % len(files))
+        return 1 if differ or stray else 0
+    for rel in stray:
+        os.remove(os.path.join(OUT_DIR, rel))
     for rel, text in sorted(files.items()):
-        path = os.path.join(CHARACTERIZATION_DIR, rel)
+        path = os.path.join(OUT_DIR, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8", newline="") as fh:
             fh.write(text)
-    print("wrote %d files to %s" % (len(files), os.path.relpath(CHARACTERIZATION_DIR, ROOT)))
+    for folder, subfolders, names in sorted(os.walk(OUT_DIR), reverse=True):
+        if not subfolders and not names:
+            os.rmdir(folder)
+    print("wrote %d files to %s; removed %d" % (len(files), os.path.relpath(OUT_DIR, ROOT), len(stray)))
     return 0
 
 

@@ -4,6 +4,7 @@ app.controller('[[controller]]', function($scope) {
     $scope.errors = [];
     $scope.[[done_ids]] = [];
     $scope.message = '';
+    $scope.note = '';
     $scope.refreshNote = '';
     $scope.loading = true;
     $scope.busy = false;
@@ -50,6 +51,7 @@ app.controller('[[controller]]', function($scope) {
             var before = $scope.rows.length;
             $scope.rows = keepEdits ? merge(data.rows) : data.rows;
             $scope.[[done_ids]] = data.[[done_ids_key]] || [];
+            $scope.note = data.note || '';
             $scope.refreshNote = (keepEdits && $scope.rows.length !== before) ? 'List updated with the cohorts built since.' : '';
             $scope.loading = false;
             $scope.busy = false;

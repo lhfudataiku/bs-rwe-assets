@@ -12,6 +12,8 @@ import stubs
 
 stubs.install()
 
+from solution.setup.characterization import ANALYSIS_SET  # noqa: E402
+
 
 def load_tool():
     path = os.path.join(stubs.ROOT, "tools", "app_manifest.py")
@@ -96,7 +98,20 @@ class Apply(unittest.TestCase):
         # R9, OD-25: its own part, after the characterization.
         titles = [s.get("sectionTitle") for s in self.m["homepageSections"]]
         self.assertEqual(titles[titles.index("Characterize Cohorts") + 1:],
-                         ["**Patient Covariates**", "Extract Patient Covariates"])
+                         ["**Patient Covariates**", "Choose Patient Covariates", "Extract Patient Covariates"])
+        # OD-47, OD-49: one native multiselect per domain, defaults the Part 3 set, no custom code.
+        from solution.setup.extraction import ANALYSES, DOMAINS
+        choose = by_title(self.m, "Choose Patient Covariates")
+        self.assertIn("710", choose["sectionText"])  # OD-53
+        params = [t["params"] for t in choose["tiles"]]
+        self.assertTrue(all(len(p) == 1 and p[0]["type"] == "MULTISELECT" for p in params))
+        self.assertTrue(all(not t.get("module") and not t.get("python") for t in choose["tiles"]))
+        self.assertEqual([p[0]["name"] for p in params], ["extraction_analyses_" + d for d in DOMAINS])
+        self.assertEqual(sorted(int(v) for p in params for v in p[0]["defaultValue"]),
+                         [1, 2, 9, 210, 410, 901, 923, 925])
+        self.assertEqual([c["value"] for p in params for c in p[0]["selectChoices"]], [str(a) for a, _, _ in ANALYSES])
+        self.assertEqual(params[2][0]["selectChoices"][1]["label"], "Drug groups, 30 days before index (412)")
+        self.assertEqual(self.tool.apply(self.m), [])  # applying twice changes nothing
         self.assertEqual(by_title(self.m, "**Patient Covariates**")["tiles"], [])
         extract = by_title(self.m, "Extract Patient Covariates")["tiles"]
         self.assertEqual([t.get("module") or t.get("scenarioId") or t.get("prompt") for t in extract],
@@ -224,9 +239,10 @@ class InlineTiles(unittest.TestCase):
             "cohort_definition": (["COHORT_DEFINITION_ID", "COHORT_DEFINITION_NAME"], [(1, "Anemia"), (2, "Crohn's")]),
             "cohort_building_log": (["RUN_TIMESTAMP", "COHORT_DEFINITION_ID", "COHORT_COUNT", "STATUS"],
                                     [("2026-11-20T10:00:00Z", 1, 611, "SUCCESS"), ("2026-11-20T10:00:00Z", 2, 593, "SUCCESS")]),
-            "characterization_log": (["RUN_TIMESTAMP", "COHORT_DEFINITION_ID", "BUILD_TIMESTAMP", "COHORT_COUNT", "STATUS"],
-                                     [("2026-11-21T10:00:00Z", 1, "2026-11-20T10:00:00Z", 611, "SUCCESS"),
-                                      ("2026-11-21T10:00:00Z", -1, "", 900, "SUCCESS")]),
+            "characterization_log": (["RUN_TIMESTAMP", "COHORT_DEFINITION_ID", "BUILD_TIMESTAMP", "COHORT_COUNT", "STATUS",
+                                      "ANALYSIS_SET"],
+                                     [("2026-11-21T10:00:00Z", 1, "2026-11-20T10:00:00Z", 611, "SUCCESS", ANALYSIS_SET),
+                                      ("2026-11-21T10:00:00Z", -1, "", 900, "SUCCESS", ANALYSIS_SET)]),
         }
         dk, project = self.fake_dataiku()
 
@@ -263,10 +279,14 @@ class InlineTiles(unittest.TestCase):
             "cohort_definition": (["COHORT_DEFINITION_ID", "COHORT_DEFINITION_NAME"], [(1, "Anemia"), (2, "Crohn's")]),
             "cohort_building_log": (["RUN_TIMESTAMP", "COHORT_DEFINITION_ID", "COHORT_COUNT", "STATUS"],
                                     [("2026-11-20T10:00:00Z", 1, 611, "SUCCESS"), ("2026-11-20T10:00:00Z", 2, 593, "SUCCESS")]),
-            "patient_cov_log": (["RUN_TIMESTAMP", "COHORT_DEFINITION_ID", "BUILD_TIMESTAMP", "ENTRY_COUNT", "STATUS"],
-                                [("2026-11-21T10:00:00Z", 1, "2026-11-20T10:00:00Z", 611, "SUCCESS")]),
+            "patient_cov_log": (["RUN_TIMESTAMP", "COHORT_DEFINITION_ID", "BUILD_TIMESTAMP", "DOMAIN", "ANALYSIS_IDS",
+                                 "ENTRY_COUNT", "ROW_COUNT", "STATUS"],
+                                [("2026-11-21T10:00:00Z", 1, "2026-11-20T10:00:00Z", "demographics", "1,2,9", 611,
+                                  1833, "SUCCESS")]),
         }
-        dk, project = self.fake_dataiku()
+        # The domain tiles: drug changed to 412, procedure added; the others never saved (OD-49 defaults).
+        dk, project = self.fake_dataiku(variables={"standard": {}, "local": {
+            "extraction_analyses_drug": ["412"], "extraction_analyses_procedure": ["502"]}})
 
         def dataset(name, **kwargs):
             ds = mock.MagicMock()
@@ -279,15 +299,18 @@ class InlineTiles(unittest.TestCase):
         with mock.patch.dict(sys.modules, {"dataiku": dk}):
             loaded = do({"action": "load"}, {}, {}, [])
             self.assertTrue(loaded["ok"], loaded)
-            self.assertEqual(loaded["extracted_ids"], [1])
+            self.assertEqual(loaded["extracted_ids"], [1])  # holds 1, 2 and 9, which are chosen again
+            self.assertEqual(loaded["note"], "Analyses chosen above: 1, 2, 9, 210, 412, 502, 901, 923, 925.")
             # On request: nothing ticked, no population row.
             self.assertEqual([(r["id"], r["status"], r["submit"], r["entries"]) for r in loaded["rows"]],
                              [(1, "extracted", False, 611), (2, "not extracted", False, None)])
+            self.assertEqual(loaded["rows"][0]["detail"], "Analyses extracted: 1, 2, 9")
             self.assertEqual(do({"action": "save", "rows": loaded["rows"]}, {}, {}, [])["errors"],
                              ["Tick In batch on at least one cohort."])
             rows = [dict(r, submit=True) for r in loaded["rows"]]
             refused = do({"action": "save", "rows": rows}, {}, {}, [])
-            self.assertEqual(refused["errors"], ["Anemia: cohort 1 is already extracted. Tick Replace to extract it again."])
+            self.assertEqual(refused["errors"], ["Anemia: cohort 1 already holds some of the chosen analyses. Tick "
+                                                 "Replace to extract them again."])
             project.set_variables.assert_not_called()
             rows[0]["replace"] = True
             self.assertEqual(do({"action": "save", "rows": rows}, {}, {}, []), {"ok": True, "saved": 2})
@@ -295,6 +318,8 @@ class InlineTiles(unittest.TestCase):
         self.assertEqual([{k: r[k] for k in ("id", "replace")} for r in saved],
                          [{"id": 1, "replace": True}, {"id": 2, "replace": False}])
         self.assertEqual(saved[0]["saved"], saved[1]["saved"])  # stamped, so a written-back batch expires
+        # The batch keeps the choice made when saved (a tile changed afterwards does not change the run).
+        self.assertEqual({tuple(r["analyses"]) for r in saved}, {(1, 2, 9, 210, 412, 502, 901, 923, 925)})
 
     def test_inlined_modules_never_share_a_top_level_name(self):
         # One namespace: a second `submission` would silently replace the first (found in part 5).
@@ -321,11 +346,13 @@ class InlineTiles(unittest.TestCase):
 class BatchTemplate(unittest.TestCase):
     """The two batch tiles share one HTML and JS template (R9 stage 3)."""
 
-    # The characterization tile as deployed on SOL and checked in part 8 (`09ed6ae`): the template must
-    # reproduce it byte for byte. Change these only with a deliberate change of that tile.
+    # The characterization tile as checked in part 8 (`09ed6ae`), changed deliberately in W4b.9 (the
+    # status `detail` line, the `note` above the table, the label of *Analyses changed since
+    # characterized*): the template must reproduce it byte for byte. Change these only with a
+    # deliberate change of that tile.
     CHARACTERIZATION_SHA256 = {
-        ".html": "088b857eb8d878b183e7d256182cc4c6c5043a93b73184115155e5b09c272de9",
-        ".js": "8c33ab1bd30184f53c7fc64416d2b13fa79a5a79baea4c7d262d6932ba9b5126",
+        ".html": "820b203cab7076a186092c272b8fc68c1583297449de7f347f28528b86b2159b",
+        ".js": "fc6eaf499a740ca5e393e2052d094596d388ac7f804bbb36f5953c98c75d3c41",
     }
 
     def setUp(self):

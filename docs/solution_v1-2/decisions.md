@@ -596,6 +596,26 @@ reads the nine datasets and the saved batch; the scenario clears the batch after
 **The 24 new analyses appear in the dashboard's covariate tables**, alongside the 11 of today.
 The charts are not extended for them.
 
+### OD-56 Each domain recipe writes its own covariate reference
+
+*2026-12-01 · R9 · owner* · from W4b.9, completes [OD-54](decisions.md#od-54-a-tenth-recipe-writes-patient_cov_ref-and-patient_cov_log)
+
+FeatureExtraction names the covariates in the domain recipe's own session (its `cov_ref` scratch
+table), which is gone when the tenth recipe runs. **Each domain recipe has a second output,
+`patient_cov_ref_<domain>`**, which gains the names of the covariates it writes. The tenth recipe,
+`record_patient_covariates`, rebuilds `patient_cov_ref` from the nine, each row naming its domain
+dataset. Every dataset keeps one writer and the lineage is visible; the zone holds nine small
+datasets more.
+
+### OD-57 A cohort characterized with other analyses is ticked with Replace
+
+*2026-12-01 · R3, R9 · owner* · from W4b.9
+
+`characterization_log` records the analysis set each run used (`analysis_set`: FeatureExtraction's
+version and the analysis ids). A cohort characterized with another set, as every cohort before the
+35, shows **Analyses changed since characterized** and is ticked *In batch* and *Replace* by default,
+so one run brings every cohort onto the 35. The population is redone in the same case.
+
 ## Register candidates
 
 For the owner: these are contracts between projects and costly to reverse, so they may meet the

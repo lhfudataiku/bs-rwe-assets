@@ -15,6 +15,8 @@ What the repo owns (docs/solution_v1-2/scope.md, R1 and R2):
 - the whole of the custom tiles in CUSTOM_TILES (Python, HTML and JS in app_manifest/tiles/); the
   batch tiles in BATCH_TILES share one HTML and JS template, `batch_tile.template.{html,js}`;
 - the "Cohort Script Table Naming" section and the section texts of the cohort ingestion;
+- the "Choose Patient Covariates" section: one native multiselect tile per extract domain
+  (SELECTION_SECTION, built from `solution.setup.extraction`);
 - what LAYOUT removes, renames and relabels.
 
 A tile's Python process does not see the project library (DSS 15.2, 2026-11-05: wrappers that
@@ -69,8 +71,9 @@ CUSTOM_TILES = {
     "extraction_batch": {
         "prompt": "Extraction batch",
         "help": "One row per cohort whose latest build succeeded. Nothing is ticked: tick In batch for the "
-                "cohorts a study needs. An extracted cohort is redone only with In batch and Replace. Click "
-                "Save batch, then Extract patient covariates.",
+                "cohorts a study needs. Save batch stores them with the analyses chosen above. An analysis "
+                "already extracted for a cohort is redone only with In batch and Replace. Click Save batch, "
+                "then Extract patient covariates.",
         "own_section": "extraction"},
 }
 
@@ -132,16 +135,19 @@ OWN_SECTIONS = {
     "characterization": {
         "after": "Build Cohorts",
         "sectionTitle": "Characterize Cohorts",
-        "sectionText": "Describes each built cohort with the FeatureExtraction covariates (demographics, "
-                       "Charlson index, condition and drug groups, visits) and compares it with the "
-                       "population: every person with at least 365 days of observation.\n\n"
+        "sectionText": "Describes each built cohort with 35 FeatureExtraction analyses (demographics, "
+                       "condition and drug groups, procedures, devices, measurements, observations, risk "
+                       "scores, visits) and compares it with the population: every person with at least "
+                       "365 days of observation.\n\n"
                        "1. In **Characterization batch**, new cohorts are ticked *In batch*. Click "
                        "**Save batch**.\n"
                        "2. Click **Characterize cohorts**. One run covers the whole batch, and the "
-                       "population when it has none yet or the data was imported again.\n\n"
+                       "population when it has none yet, the data was imported again or the analyses "
+                       "changed.\n\n"
                        "Existing results are kept: a characterized cohort is redone only when you tick "
                        "*In batch* and *Replace*. A rebuilt cohort shows as *Rebuilt since "
-                       "characterized* until you do.",
+                       "characterized* until you do. A cohort characterized before the analyses changed "
+                       "shows as *Analyses changed since characterized* and is ticked with *Replace*.",
         "extra_tiles": [
             {"type": "SCENARIO_RUN", "scenarioId": CHARACTERIZE_SCENARIO, "prompt": "Characterize cohorts"},
             link_tile("Review Characterization Log", "datasets/characterization_log/explore/",
@@ -153,16 +159,18 @@ OWN_SECTIONS = {
         "after": "Characterize Cohorts",
         "sectionTitle": "Extract Patient Covariates",
         "sectionText": "Writes the covariates of every entry of the chosen cohorts, for a study downstream "
-                       "(propensity models, outcome analyses): the same FeatureExtraction presets as the "
-                       "characterization, one row per cohort entry and covariate. Each preset has its own "
-                       "dataset, **patient_cov_**<preset>, and **patient_cov_ref** names every covariate "
+                       "(propensity models, outcome analyses): the analyses chosen in **Choose Patient "
+                       "Covariates**, one row per cohort entry, analysis and covariate. Each domain has its "
+                       "own dataset, **patient_cov_**<domain>, and **patient_cov_ref** names every covariate "
                        "and the dataset that holds it.\n\n"
                        "1. In **Extraction batch**, tick *In batch* for the cohorts a study needs. Click "
-                       "**Save batch**.\n"
-                       "2. Click **Extract patient covariates**. One run covers the whole batch.\n\n"
-                       "Extracts are kept until you redo them: an extracted cohort is redone only when you "
-                       "tick *In batch* and *Replace*. Cohorts are extracted whole, with no minimum cell "
-                       "count, so the datasets stay internal.",
+                       "**Save batch**: the batch keeps the analyses chosen at that moment.\n"
+                       "2. Click **Extract patient covariates**. The nine domains run in parallel; one run "
+                       "covers the whole batch.\n\n"
+                       "Extracts are kept until you redo them: an analysis already extracted for a cohort is "
+                       "redone only when you tick *In batch* and *Replace*; adding an analysis needs no "
+                       "*Replace*. Cohorts are extracted whole, with no minimum cell count, so the datasets "
+                       "stay internal.",
         "extra_tiles": [
             {"type": "SCENARIO_RUN", "scenarioId": EXTRACT_SCENARIO, "prompt": "Extract patient covariates"},
             link_tile("Review Extraction Log", "datasets/patient_cov_log/explore/",
@@ -181,12 +189,34 @@ HEADINGS = [
                     "**cohort** table and never changes it, and existing results are kept unless you ask "
                     "for a cohort to be redone. Run **Characterize Cohorts** after one or several "
                     "batches of **Cohort Ingestion**."},
-    {"sectionTitle": "**Patient Covariates**", "before": "Extract Patient Covariates",
+    {"sectionTitle": "**Patient Covariates**", "before": "Choose Patient Covariates",
      "sectionText": "A stand-alone part, run on request for the cohorts a study needs: extract the covariates "
-                    "of each cohort entry, from the same presets as **Cohort Characterization**, into datasets "
-                    "an analysis can use. It reads the **cohort** table and changes neither it nor the "
-                    "characterization's results. Run **Extract Patient Covariates** after **Build Cohorts**."},
+                    "of each cohort entry, for the analyses you choose among those of **Cohort "
+                    "Characterization**, into datasets an analysis can use. It reads the **cohort** table and "
+                    "changes neither it nor the characterization's results. Choose the analyses in **Choose "
+                    "Patient Covariates**, then run **Extract Patient Covariates** after **Build Cohorts**."},
 ]
+
+# OD-47, OD-49, OD-53: one native multiselect tile per extract domain, saving
+# `extraction_analyses_<domain>`, in a section right before "Extract Patient Covariates". No custom
+# HTML or JS, so no inlined library code; the tiles are built from solution.setup.extraction.
+SELECTION_SECTION = {
+    "sectionTitle": "Choose Patient Covariates", "before": "Extract Patient Covariates",
+    "sectionText": "Choose, per domain, the analyses an extract writes. Each tile saves as you choose; "
+                   "**Save batch** in **Extract Patient Covariates** copies the choice into the batch. The "
+                   "tiles start with the set the Real World Evidence demo uses: gender, age and observation "
+                   "time after index; condition and drug groups over 365 days; the Charlson index; visit "
+                   "counts over 365 and 30 days. Characterization always runs all 35.\n\n"
+                   "On SYNPUF some analyses return nothing: measurement and observation values as concepts "
+                   "(714, 716, 806, 808), and measurement range groups (710, 712) on the larger data sets. On "
+                   "the 1K sample, 710 and 712 give one *within normal range* row per measurement, because "
+                   "its normal ranges are 0 to 0 with no value: read them with that in mind.",
+}
+# Keys DSS stores on a MULTISELECT parameter (read from a saved Setup, 2026-12-01), so --check
+# compares like with like.
+MULTISELECT_DEFAULTS = {"canSelectForeign": False, "markCreatedAsBuilt": False, "allowDuplicates": True,
+                        "visibilityCondition": "", "getChoicesFromPython": False, "triggerParameters": [],
+                        "disableAutoReload": False, "canCreateDataset": False, "wt1Loggable": False}
 
 LAYOUT = {
     # R1: the custom table mapping goes (its section holds this scenario's button). R3, part 7: the
@@ -501,6 +531,33 @@ def apply_headings(manifest, changes):
         changes.append("added heading %s" % heading["sectionTitle"])
 
 
+def selection_tiles():
+    """The nine tiles of "Choose Patient Covariates", in domain order."""
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    from solution.setup.extraction import ANALYSES, DEFAULT_SELECTION, DOMAIN_LABELS, DOMAINS, selection_key
+    tiles = []
+    for domain in DOMAINS:
+        param = dict(MULTISELECT_DEFAULTS, name=selection_key(domain), type="MULTISELECT", label=DOMAIN_LABELS[domain],
+                     defaultValue=[str(a) for a in DEFAULT_SELECTION[domain]], mandatory=False,
+                     selectChoices=[{"value": str(a), "label": label, "showInColumnPreview": False, "selected": False}
+                                    for a, label, d in ANALYSES if d == domain])
+        tiles.append({"type": "PROJECT_VARIABLES_EDIT", "behavior": "INLINE_AUTO_SAVE", "params": [param]})
+    return tiles
+
+
+def apply_selection_section(manifest, changes):
+    values = {"sectionTitle": SELECTION_SECTION["sectionTitle"], "sectionText": SELECTION_SECTION["sectionText"],
+              "tiles": selection_tiles()}
+    found = [s for s in sections(manifest) if s.get("sectionTitle") == SELECTION_SECTION["sectionTitle"]]
+    if found:
+        update(found[0], values, changes, "section %s" % SELECTION_SECTION["sectionTitle"])
+        return
+    index = sections(manifest).index(section_titled(manifest, SELECTION_SECTION["before"]))
+    sections(manifest).insert(index, values)
+    changes.append("added section %s" % SELECTION_SECTION["sectionTitle"])
+
+
 def apply_python_tiles(manifest, changes, inline_library):
     for fname, expect in PYTHON_TILES:
         i, j, tile = find_tile(manifest, expect)
@@ -512,6 +569,7 @@ def apply(manifest, inline_library=True):
     changes = []
     apply_layout(manifest, changes)
     apply_custom_tiles(manifest, changes, inline_library)
+    apply_selection_section(manifest, changes)
     apply_headings(manifest, changes)
     apply_python_tiles(manifest, changes, inline_library)
     return changes

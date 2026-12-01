@@ -5,6 +5,7 @@
         <span style="color: #666; margin-left: 8px" ng-if="!busy">{{refreshNote || 'Just built cohorts? The list refreshes when you come back to it; click Refresh list if they are missing.'}}</span>
     </div>
     <p ng-if="!loading && cohortCount() === 0 && errors.length === 0">No cohort built yet. Build cohorts above first.</p>
+    <p ng-if="note" style="color: #666; margin: 0 0 4px">{{note}}</p>
     <p ng-if="rows.length" style="color: #666; margin: 0 0 4px">{{cohortCount()}} cohort(s), {{batchCount()}} in batch.{{populationNote()}}</p>
     <div style="width: 100%; max-height: 480px; overflow: auto; border: 1px solid #ddd" ng-if="rows.length">
         <table class="table table-condensed" style="width: 100%; table-layout: fixed; margin-bottom: 0">
@@ -23,7 +24,7 @@
                     <td style="vertical-align: top; overflow-wrap: anywhere">{{row.name}}</td>
                     <td style="vertical-align: top">{{row.subjects === null || row.subjects === undefined ? '' : row.subjects}}</td>
                     <td style="vertical-align: top">{{when(row.built)}}</td>
-                    <td style="vertical-align: top">{{labels[row.status] || row.status}}</td>
+                    <td style="vertical-align: top">{{labels[row.status] || row.status}}<div ng-if="row.detail" style="color: #666; font-size: 90%">{{row.detail}}</div></td>
                     <td style="vertical-align: top">{{when(row.[[done_field]])}}</td>
                     <td style="vertical-align: top; text-align: center"><input type="checkbox" ng-model="row.submit" ng-change="row.dirty = true" ng-disabled="row.population" title="[[population_title]]"></td>
                     <td style="vertical-align: top; text-align: center"><input type="checkbox" ng-model="row.replace" ng-change="row.dirty = true" ng-if="!row.population && row.submit && [[is_done]](row.id)" title="[[redo_verb]] cohort {{row.id}} again"></td>

@@ -463,13 +463,28 @@ covariate tables show all 35,
 Gate G4b.9: offline tests pass; `app_manifest.py --check` against a fetched manifest shows only the
 intended changes. Commit with the owner's approval.
 
+*Done (2026-12-01), waiting for the owner at G4b.9:* the engine runs the 35 from `sql/` (`sql_next/`
+retired); nine domain recipes and `record_patient_covariates`; "Choose Patient Covariates" in Setup.
+Decided on the way: [OD-56](decisions.md#od-56-each-domain-recipe-writes-its-own-covariate-reference)
+(a ref dataset per domain) and [OD-57](decisions.md#od-57-a-cohort-characterized-with-other-analyses-is-ticked-with-replace)
+(*Analyses changed since characterized*, ticked with *Replace*). The prep-project step was done
+under OD-50; the index's OMOP table set waits for W4b.10.
+[Record](records.md#w4b9-engine-and-setup).
+
 ### W4b.10 SOL (Snowflake)
 
-- Named for approval first: the four tables imported from `PREP_RWD_SF_1K`; the eleven
-  `patient_cov_*` datasets of W4b.4 and the recipe `extract_patient_covariates` deleted (their data
-  goes); the nine domain datasets and recipes created in zone "Patient Covariates"; the scenario
-  "Extract Patient Covariates" changed to build the nine in one step. Library resync, Setup applied,
-  `--check`.
+- Named for approval first: the four tables and `concept_relationship` imported from
+  `PREP_RWD_SF_1K`; the eleven `patient_cov_*` datasets of W4b.4 and the recipe
+  `extract_patient_covariates` deleted (their data goes); `patient_cov_ref` and `patient_cov_log`
+  dropped and recreated with their new columns (the log's rows of W4b.4 go); in zone "Patient
+  Covariates", the nine recipes `extract_patient_covariates_<domain>`, each writing
+  `patient_cov_<domain>` and `patient_cov_ref_<domain>` (OD-56), and `record_patient_covariates`
+  reading those eighteen and writing `patient_cov_ref` and `patient_cov_log`; the scenario "Extract
+  Patient Covariates" changed to build the nine domain datasets in one step, then the ref and log in
+  a step that runs always; `characterize_cohorts` given the five new OMOP inputs and
+  `characterization_log` the column `analysis_set` in its DSS schema; the dashboard's covariate
+  tables checked for all 35 (OD-55). Library resync, Setup applied, `--check`; then
+  `tools/build_index.py` and `registry/` gain `concept_relationship`.
 - Characterize every cohort and the population again; the owner saves cohorts 1–3 with the Part 3
   set and runs the extract, then adds one analysis to cohort 1 without *Replace*.
 

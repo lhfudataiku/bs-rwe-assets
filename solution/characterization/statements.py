@@ -7,7 +7,7 @@ Builds, as plain statement lists, everything `characterize_cohorts` runs in one 
    included (id -1: every person whose first observation period lasts 365 days or more, from one
    year after its start to its end; OD-05);
 3. FeatureExtraction's construction script (`sql/<connection>/construction.sql`, part 1), once for
-   all of them;
+   all of them: the 35 analyses of OD-46;
 4. per result table, delete the run's cohorts and insert the new rows; `covariate_ref` and
    `analysis_ref` only gain the ids they do not hold yet; the run's rows of `covariate_censored`
    are deleted too;
@@ -42,7 +42,16 @@ OMOP_TOKEN_WITH_FOLLOWER = re.compile(
     r"LIMIT|QUALIFY|WINDOW)\b)[A-Za-z_]\w*)?)", re.IGNORECASE)
 COHORT_TOKEN = "@characterization_cohort"
 
-# Result tables: FeatureExtraction's aggregated format (OD-02), plus the run log.
+# Every OMOP table the 35 analyses read (MANIFEST.json, analyses[].omop_tables; checked by
+# tests/test_characterize_cohorts.py), plus `observation_period` for the population. The
+# characterization reads all of them; each domain of the extract reads those of its analyses.
+OMOP_TABLES = ["person", "observation_period", "visit_occurrence", "condition_era", "drug_era",
+               "procedure_occurrence", "device_exposure", "measurement", "observation", "concept",
+               "concept_ancestor", "concept_relationship"]
+
+# Result tables: FeatureExtraction's aggregated format (OD-02), plus the run log. The log's
+# `analysis_set` (W4b.9) records what each run characterized; a log created before it gains the
+# column through `add_column_statement`.
 INT, BIG, NUM, TEXT, SHORT = "int", "bigint", "float", "text", "short"
 RESULT_TABLES = {
     "covariate": [("cohort_definition_id", BIG), ("covariate_id", BIG), ("sum_value", BIG),
@@ -56,7 +65,8 @@ RESULT_TABLES = {
     "analysis_ref": [("analysis_id", BIG), ("analysis_name", TEXT), ("domain_id", SHORT), ("start_day", INT),
                      ("end_day", INT), ("is_binary", SHORT), ("missing_means_zero", SHORT)],
     "characterization_log": [("run_timestamp", SHORT), ("cohort_definition_id", BIG), ("build_timestamp", SHORT),
-                             ("cohort_count", BIG), ("status", SHORT), ("error", TEXT)],
+                             ("cohort_count", BIG), ("status", SHORT), ("error", TEXT),
+                             ("analysis_set", SHORT)],
     BALANCE_TABLE: list(zip(BALANCE_COLUMNS, BALANCE_KINDS)),  # part 4: cohorts against the population
     CENSORED_TABLE: [("cohort_definition_id", BIG), ("covariate_id", BIG)],  # trimmed under the minimum
 }
@@ -83,6 +93,17 @@ def read_sql(connection_type, name):
 def create_table(table, path, connection_type):
     columns = ",\n  ".join("%s %s" % (name, TYPES[connection_type][kind]) for name, kind in TABLES[table])
     return "CREATE TABLE IF NOT EXISTS %s (\n  %s)" % (path, columns)
+
+
+def add_column_statement(table, path, column, connection_type):
+    """Add `column` of `table` to an existing table that lacks it. Snowflake skips it when present;
+    Redshift and Databricks fail then, so the caller runs it alone and ignores that failure."""
+    kind = TYPES[connection_type][dict(TABLES[table])[column]]
+    if connection_type == "Snowflake":
+        return "ALTER TABLE %s ADD COLUMN IF NOT EXISTS %s %s" % (path, column, kind)
+    if connection_type == "Databricks":
+        return "ALTER TABLE %s ADD COLUMNS (%s %s)" % (path, column, kind)
+    return "ALTER TABLE %s ADD COLUMN %s %s" % (path, column, kind)
 
 
 def scratch_cohort_name(connection_type, scratch_prefix=None, scratch_schema=None):
@@ -205,7 +226,7 @@ def count_query(cohort_name):
 
 
 def log_statement(path, rows, connection_type):
-    """Append rows [run_timestamp, cohort id, build_timestamp, count, status, error] to the log."""
+    """Append rows [run_timestamp, cohort id, build_timestamp, count, status, error, analysis_set] to the log."""
     values = ",\n".join("(" + ", ".join(sql_literal(v, connection_type) for v in row) + ")" for row in rows)
     columns = ", ".join(c for c, _ in RESULT_TABLES["characterization_log"])
     return ["INSERT INTO %s (%s)\nVALUES\n%s" % (path, columns, values)]

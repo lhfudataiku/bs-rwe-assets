@@ -110,17 +110,19 @@ def is_characterization_scratch_table(name, project_key):
     return name.lower().startswith(characterization_scratch_prefix(project_key))
 
 
-def extraction_scratch_prefix(project_key):
-    """`rwdtmp_<project key>__pc_`: the patient-level extract's scratch tables (R9).
+def extraction_scratch_prefix(project_key, domain=""):
+    """`rwdtmp_<project key>__pc_<domain>_`: the scratch tables of one domain of the patient-level
+    extract (R9, OD-48).
 
     Like the characterization's, one run covers many cohorts. `pc` is neither a number nor `ch`, so
-    no sweep drops another's tables: a build, a characterization and an extract can run at once.
+    no sweep drops another's tables: a build, a characterization and an extract can run at once. The
+    nine domain recipes run in parallel, so each sweeps only its own domain's prefix.
     """
-    return "%s%s__pc_" % (SCRATCH_PREFIX, project_key.lower())
+    return "%s%s__pc_%s" % (SCRATCH_PREFIX, project_key.lower(), domain + "_" if domain else "")
 
 
-def is_extraction_scratch_table(name, project_key):
-    return name.lower().startswith(extraction_scratch_prefix(project_key))
+def is_extraction_scratch_table(name, project_key, domain=""):
+    return name.lower().startswith(extraction_scratch_prefix(project_key, domain))
 
 
 def render_temp_tables(sql, connection_type, prefix=None, qualifier=None):

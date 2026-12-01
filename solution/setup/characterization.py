@@ -6,8 +6,11 @@ the recipe repeats every check and is the authority, as for registration.
 - One row per cohort whose latest build succeeded, with its characterization status.
 - A cohort not characterized yet is ticked *In batch* by default, so one run covers every new cohort.
 - A characterized cohort is never redone unless it is ticked *In batch* and *Replace*.
-- The population (id -1) is not chosen by the user: it is characterized when it has never been, or
-  when the data was imported after its last characterization.
+- A cohort characterized with another analysis set than ANALYSIS_SET (before the 35 analyses of
+  OD-46, W4b.9) shows *Analyses changed since characterized* and is ticked *In batch* and *Replace*
+  by default (OD-57), so one run brings every cohort onto the current set.
+- The population (id -1) is not chosen by the user: it is characterized when it has never been,
+  when the data was imported after its last characterization, or when the analysis set changed.
 - Each saved entry carries when it was saved, and expires once a run characterizes its cohort after
   that (`live_submission`). The run clears the saved batch, but an open Project Setup page writes its
   own, older copy of the project variables back while a scenario it started runs (seen on DSS,
@@ -28,13 +31,21 @@ SUCCESS, FAILED = "SUCCESS", "FAILED"
 NOT_CHARACTERIZED, IN_BATCH, CHARACTERIZED = "not characterized", "in batch", "characterized"
 REBUILT, REIMPORTED, CHAR_FAILED = "rebuilt since characterized", "data re-imported since characterized", \
     "characterization failed"
+ANALYSES_CHANGED = "analyses changed since characterized"
 STATUS_LABELS = {NOT_CHARACTERIZED: "Not characterized", IN_BATCH: "In batch, not run yet",
                  CHARACTERIZED: "Characterized", REBUILT: "Rebuilt since characterized",
-                 REIMPORTED: "Data re-imported since characterized", CHAR_FAILED: "Characterization failed"}
+                 REIMPORTED: "Data re-imported since characterized", CHAR_FAILED: "Characterization failed",
+                 ANALYSES_CHANGED: "Analyses changed since characterized"}
+
+# What a characterization ran, written to `characterization_log.analysis_set`: the FeatureExtraction
+# version and the analysis ids of `solution/characterization/sql/MANIFEST.json` (checked equal by
+# tests/test_characterize_cohorts.py). Rows written before W4b.9 have none, so they differ.
+ANALYSIS_SET = ("FeatureExtraction 3.14.0: 1,2,3,4,5,6,7,8,9,10,210,212,410,412,413,502,504,602,604,702,704,"
+                "710,712,714,716,802,804,806,808,901,902,903,904,923,925")
 
 CHARACTERIZATION_LOG_COLUMNS = {"run_timestamp": "RUN_TIMESTAMP", "id": "COHORT_DEFINITION_ID",
                                 "build_timestamp": "BUILD_TIMESTAMP", "count": "COHORT_COUNT",
-                                "status": "STATUS"}
+                                "status": "STATUS", "analysis_set": "ANALYSIS_SET"}
 IMPORT_SCENARIO = "IMPORTDATASETSFROMDATAPREPPROJECT"
 SUBMISSION = "characterization_submission"
 
@@ -70,10 +81,17 @@ def _succeeded(log):
     return str(log.get("status") or "").upper() == SUCCESS
 
 
+def analyses_changed(log):
+    """Whether a successful characterization ran another analysis set than today's."""
+    return str(log.get("analysis_set") or "") != ANALYSIS_SET
+
+
 def population_needed(characterization_logs, imported_at=None):
-    """Whether the run must characterize the population: never done, or the data imported since."""
+    """Whether the run must characterize the population: never done, the data imported since, or
+    done with another analysis set."""
     done = latest_by_id(characterization_logs, keep=_succeeded).get(POPULATION_ID)
-    return done is None or bool(imported_at and str(imported_at) > str(done.get("run_timestamp") or ""))
+    return done is None or analyses_changed(done) or \
+        bool(imported_at and str(imported_at) > str(done.get("run_timestamp") or ""))
 
 
 def live_submission(submission, characterization_logs):
@@ -107,11 +125,16 @@ def characterization_rows(definitions, build_logs, characterization_logs, submis
 
     needed = population_needed(characterization_logs, imported_at)
     population = done.get(POPULATION_ID)
+    if not needed:
+        population_status = CHARACTERIZED
+    elif population is None:
+        population_status = NOT_CHARACTERIZED
+    else:
+        population_status = ANALYSES_CHANGED if analyses_changed(population) else REIMPORTED
     rows = [{"id": POPULATION_ID, "name": POPULATION_NAME, "population": True,
              "subjects": population.get("count") if population else None, "built": "",
              "characterized": population.get("run_timestamp") if population else "",
-             "status": (REIMPORTED if population else NOT_CHARACTERIZED) if needed else CHARACTERIZED,
-             "submit": needed, "replace": bool(population) and needed}]
+             "status": population_status, "submit": needed, "replace": bool(population) and needed}]
 
     for cohort_id in sorted(i for i in built if i is not None and i >= 0):
         build = built[cohort_id]
@@ -124,6 +147,8 @@ def characterization_rows(definitions, build_logs, characterization_logs, submis
             status = CHAR_FAILED
         elif char is None:
             status = NOT_CHARACTERIZED
+        elif analyses_changed(char):
+            status = ANALYSES_CHANGED  # OD-57: ticked with Replace below
         elif str(build.get("run_timestamp") or "") > str(char.get("build_timestamp") or ""):
             status = REBUILT
         elif imported_at and str(imported_at) > str(char.get("run_timestamp") or ""):
@@ -132,7 +157,8 @@ def characterization_rows(definitions, build_logs, characterization_logs, submis
             status = CHARACTERIZED
         row = {"id": cohort_id, "name": names[cohort_id], "population": False, "subjects": build.get("count"),
                "built": build.get("run_timestamp") or "", "characterized": char.get("run_timestamp") if char else "",
-               "status": status, "submit": char is None, "replace": False}
+               "status": status, "submit": char is None or status == ANALYSES_CHANGED,
+               "replace": status == ANALYSES_CHANGED}
         if cohort_id in pending:
             row.update(status=IN_BATCH, submit=True, replace=bool(pending[cohort_id].get("replace")))
         rows.append(row)

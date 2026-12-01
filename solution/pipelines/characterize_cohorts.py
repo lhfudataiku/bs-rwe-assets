@@ -8,9 +8,11 @@ the "Characterization batch" tile in `characterization_submission`:
   characterized after they were saved are dropped first (`live_submission`): an open Setup page can
   write the batch just run back;
 - the population (id -1) is added when it was never characterized or the data was imported since;
-- one FeatureExtraction run covers all of them, in one session (`statements.run_statements`);
+- one FeatureExtraction run covers all of them, in one session (`statements.run_statements`), with
+  the 35 analyses of OD-46;
 - `characterization_log` gets one row per cohort, SUCCESS with its entry count, or FAILED with the
-  error for every cohort of a failed run; the saved batch is cleared after a success.
+  error for every cohort of a failed run, each with the analysis set it ran (`ANALYSIS_SET`); the
+  saved batch is cleared after a success.
 
 Inputs, declared for lineage: `cohort`, `cohort_definition`, `cohort_building_log` and the OMOP tables
 the SQL reads. Outputs: `covariate`, `covariate_continuous`, `covariate_ref`, `analysis_ref`,
@@ -23,23 +25,21 @@ import logging
 import dataiku
 from dataiku import SQLExecutor2
 
-from solution.characterization.statements import RESULT_TABLES, count_query, log_statement, run_statements
+from solution.characterization.statements import (
+    OMOP_TABLES, RESULT_TABLES, add_column_statement, count_query, log_statement, run_statements,
+)
 from solution.pipelines.build_cohorts import clean_error, drop_tables, run, scratch_schema
 from solution.recipes.sql_script_function import cohort_connection_type, get_sql_path
 from solution.recipes.sql_text import characterization_scratch_prefix, is_characterization_scratch_table
 from solution.setup.batch import latest_by_id
 from solution.setup.characterization import (  # noqa: F401 (re-exported for the recipe and tests)
-    CHARACTERIZATION_LOG_COLUMNS, IMPORT_SCENARIO, POPULATION_ID, SUBMISSION, SUCCESS, batch_ids, imported_at,
-    live_submission, population_needed, selected_ids, utc_timestamp,
+    ANALYSIS_SET, CHARACTERIZATION_LOG_COLUMNS, IMPORT_SCENARIO, POPULATION_ID, SUBMISSION, SUCCESS, batch_ids,
+    imported_at, live_submission, population_needed, selected_ids, utc_timestamp,
 )
 from solution.setup.registration import DEFINITION_COLUMNS, LOG_COLUMNS, read_rows
 from solution.utils.variables import get_setting, set_local
 
 logger = logging.getLogger(__name__)
-
-OMOP_TABLES = ["person", "observation_period", "visit_occurrence", "condition_era", "drug_era", "concept",
-               "concept_ancestor"]
-
 
 def sweep_scratch_tables(executor, schema, project_key):
     """Drop the characterization's scratch tables left by an earlier crash. Never fails the run."""
@@ -52,6 +52,16 @@ def sweep_scratch_tables(executor, schema, project_key):
             logger.warning("Dropped %d scratch tables left by an earlier run: %s", len(names), ", ".join(names))
     except Exception as e:
         logger.warning("Could not sweep scratch tables in %s: %s", schema, e)
+
+
+def add_log_column(executor, connection_type, path):
+    """Give a `characterization_log` created before W4b.9 its `analysis_set` column. Never fails the
+    run: on Redshift and Databricks the statement fails when the column is already there."""
+    try:
+        run(executor, [add_column_statement("characterization_log", path, "analysis_set", connection_type)],
+            connection_type)
+    except Exception as e:
+        logger.info("characterization_log.analysis_set not added (normally because it exists): %s", e)
 
 
 def characterize(executor, connection_type, project_key, schema, cohort_ids, population, build_times,
@@ -72,16 +82,18 @@ def characterize(executor, connection_type, project_key, schema, cohort_ids, pop
         df = run(executor, ["DROP TABLE IF EXISTS %s" % t for t in scratch] + statements, connection_type,
                  count_query(cohort_name))
         counts = {int(r[0]): int(r[1]) for r in df.itertuples(index=False)}
-        rows = [[run_timestamp, i, build_times.get(i, ""), counts.get(i, 0), SUCCESS, ""] for i in ids]
+        rows = [[run_timestamp, i, build_times.get(i, ""), counts.get(i, 0), SUCCESS, "", ANALYSIS_SET]
+                for i in ids]
     except Exception as e:
         logger.error("Characterization of %s failed: %s", ids, e)
         error = clean_error(e)
-        rows = [[run_timestamp, i, build_times.get(i, ""), 0, "FAILED", error] for i in ids]
+        rows = [[run_timestamp, i, build_times.get(i, ""), 0, "FAILED", error, ANALYSIS_SET] for i in ids]
     finally:
         try:
             drop_tables(executor, scratch, connection_type)
         except Exception as e:
             logger.warning("Could not drop the characterization's scratch tables: %s", e)
+    add_log_column(executor, connection_type, paths["characterization_log"])
     run(executor, log_statement(paths["characterization_log"], rows, connection_type), connection_type)
     return rows
 
