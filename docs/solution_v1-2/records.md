@@ -1413,8 +1413,8 @@ browser; tables and logs read with `dku` after each step.
 ### W4b.10 SOL (Snowflake)
 
 *Objects in place on SOL_RWD_COHORT_DISCOVERY (2026-12-01), started on the owner's "start W4b.10".
-G4b.10 read on 2026-12-02: every item passes except Replace per analysis, which waits for an owner
-run.*
+G4b.10 read on 2026-12-02: every item passes, Replace per analysis included, after the batch-rule
+fix (933ea82).*
 - **Backup** in `~/Documents/bs-rwe-assets-backups/step4b-w4b10-2026-12-01/`: variables, Setup
   manifest, the three scenarios touched, the old recipe and `characterize_cohorts`, every
   `patient_cov_*` dataset and `characterization_log`, the zones, the row count of each old table and
@@ -1498,8 +1498,8 @@ run.*
     29 s, observation 29 s; the two stacks 5 s.
   - *Nothing pending:* the batch is still saved (OD-58); a second run extracted and logged nothing
     (27 log rows, 248,686 condition rows before and after).
-  - *Open:* Replace per analysis. Cohorts 1–3 held nothing before this run, so no Replace was
-    needed or tested.
+  - *Replace per analysis:* Cohorts 1–3 held nothing before this run, so no Replace was needed.
+    The owner tested it after the batch-rule fix (below).
 - **Batch rule fixed (2026-12-02).** The owner's first Replace test was refused. The test added 806 for
   cohort 1 without *Replace*, and the refusal read "already holds some of the chosen analyses",
   because *Save batch* takes every analysis chosen in the tiles and cohort 1 held 29 of them. That
@@ -1508,6 +1508,18 @@ run.*
     refused only when the cohort holds every chosen analysis.
   - The recipes, which are the authority, drop analyses that the cohort holds by the time they run,
     and skip an entry that has none left.
+- **Replace per analysis (owner, 2026-12-02, on 933ea82):**
+  - *Adding 806 without Replace:* the batch saved, and the run extracted 806 alone. Cohort 1 got
+    one `observation` log row with analyses `806`, 611 entries and 0 rows. The other eight
+    domains logged nothing. The 0 is correct: every `value_as_concept_id` in the SYNPUF
+    `observation` table is 0, as is every one in the 365-day window before index for cohort 1. So
+    806 has no covariate and no reference row.
+  - *With Replace:* the entry kept all 30 chosen analyses, and each of the nine domains logged
+    SUCCESS for cohort 1. Each domain's rows and entries equal the earlier run's (condition
+    110,312, drug 112,695, procedure 10,191, demographics 6,035, observation 2,826, risk scores
+    2,304, visit 1,685, measurement 675, device 213; 611 entries each). There are no duplicate
+    (subject, analysis, covariate) rows in any domain table.
+  - Cohorts 2 and 3 are unchanged. The stacked `patient_cov_log` holds 37 rows (27 + 1 + 9).
 
 ### OD-50 Prep projects: `concept_relationship` (2026-11-30)
 
