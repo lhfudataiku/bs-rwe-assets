@@ -14,18 +14,21 @@ characterization.
 - "Save batch" copies the current choice of analyses into every entry of the batch, so a tile
   changed after saving does not change the run. An analysis already extracted for a ticked cohort is
   redone only with *Replace*; adding an analysis to an extracted cohort needs none.
-- `patient_cov_log` has one row per cohort, domain and run. A cohort's run succeeded only when each
-  of its domain rows did; only a successful run counts its analyses as extracted.
-- Each saved entry carries when it was saved, and expires once a run extracts its cohort after that,
-  for the reason given in `solution.setup.characterization` (an open Setup page writes its old copy
-  of the project variables back while a scenario it started runs).
+- Each domain recipe logs one row per cohort it ran, in `patient_cov_log_<domain>`; `patient_cov_log`
+  stacks the nine (OD-58). An analysis counts as extracted for a cohort once a SUCCESS row of its
+  domain lists it.
+- Each saved entry carries when it was saved. An analysis of an entry is pending until its domain
+  logs SUCCESS for it at or after that time; the entry expires when none is left. So nothing clears
+  the batch, and a run after a failure redoes only the domains that failed. The saved time also
+  guards against an open Setup page writing its old copy of the project variables back while a
+  scenario it started runs (`solution.setup.characterization`).
 
 Pure apart from what it imports from `characterization` (itself pure but for `imported_at`), so
 `tools/app_manifest.py` inlines it into the tile. Its top-level names must not repeat
 characterization's: the inliner puts both in one namespace and refuses a shared name.
 """
 from solution.setup.batch import as_int, batch_errors, latest_by_id
-from solution.setup.characterization import SUCCESS, live_submission, utc_timestamp
+from solution.setup.characterization import SUCCESS, utc_timestamp
 
 EXTRACTION_SUBMISSION = "extraction_submission"
 EXTRACTION_LOG_COLUMNS = {"run_timestamp": "RUN_TIMESTAMP", "id": "COHORT_DEFINITION_ID",
@@ -127,30 +130,24 @@ def _run_succeeded(log):
     return str(log.get("status") or "").upper() == SUCCESS
 
 
-def extraction_runs(extraction_logs):
-    """One record per cohort and run (`run_timestamp`) from the per-domain log rows: SUCCESS only when
-    every row succeeded, with the analyses of its rows, its build time and its entries."""
-    runs = {}
+def extracted_analyses(extraction_logs):
+    """{cohort id: sorted analysis ids} that a SUCCESS log row lists."""
+    found = {}
     for log in extraction_logs or []:
         cohort_id = as_int(log.get("id"))
-        if cohort_id is None:
-            continue
-        key = (cohort_id, str(log.get("run_timestamp") or ""))
-        run = runs.setdefault(key, {"id": cohort_id, "run_timestamp": key[1], "status": SUCCESS, "analyses": [],
-                                    "build_timestamp": log.get("build_timestamp"), "count": log.get("count")})
-        if not _run_succeeded(log):
-            run["status"] = "FAILED"
-        run["analyses"] = sorted(set(run["analyses"]) | set(analysis_ids(log.get("analyses"))))
-    return [runs[k] for k in sorted(runs)]
-
-
-def extracted_analyses(extraction_logs):
-    """{cohort id: sorted analysis ids} extracted by the cohort's successful runs."""
-    found = {}
-    for run in extraction_runs(extraction_logs):
-        if _run_succeeded(run):
-            found.setdefault(run["id"], set()).update(run["analyses"])
+        if cohort_id is not None and _run_succeeded(log):
+            found.setdefault(cohort_id, set()).update(analysis_ids(log.get("analyses")))
     return {cohort_id: sorted(ids) for cohort_id, ids in found.items()}
+
+
+def latest_domain_logs(extraction_logs):
+    """{cohort id: {domain: its latest log row}}."""
+    found = {}
+    for log in sorted(extraction_logs or [], key=lambda r: str(r.get("run_timestamp") or "")):
+        cohort_id = as_int(log.get("id"))
+        if cohort_id is not None:
+            found.setdefault(cohort_id, {})[str(log.get("domain") or "")] = log
+    return found
 
 
 def extraction_batch_ids(definitions, build_logs, extraction_logs):
@@ -163,9 +160,27 @@ def extraction_batch_ids(definitions, build_logs, extraction_logs):
     return built, extracted_analyses(extraction_logs)
 
 
-def live_extraction_submission(submission, extraction_logs):
-    """The saved batch without the entries a run extracted at or after they were saved."""
-    return live_submission(submission, extraction_runs(extraction_logs))
+def pending_analyses(entry, extraction_logs):
+    """The analyses of a saved entry not yet logged SUCCESS for its cohort at or after it was saved."""
+    cohort_id, saved = as_int(entry.get("id")), str(entry.get("saved") or "")
+    done = set()
+    for log in extraction_logs or []:
+        if as_int(log.get("id")) == cohort_id and _run_succeeded(log) and \
+                str(log.get("run_timestamp") or "") >= saved:
+            done.update(analysis_ids(log.get("analyses")))
+    return [a for a in analysis_ids(entry.get("analyses")) if a not in done]
+
+
+def live_extraction_submission(submission, extraction_logs, domain=None):
+    """The saved entries with analyses still pending, each with only those (and only `domain`'s, when
+    given). An entry saved before entries carried analyses has none, and is dropped."""
+    live = []
+    for entry in submission or []:
+        pending = [a for a in pending_analyses(entry, extraction_logs)
+                   if domain is None or ANALYSIS_DOMAIN.get(a) == domain]
+        if pending:
+            live.append(dict(entry, analyses=pending))
+    return live
 
 
 def overlapping_ids(extracted, chosen):
@@ -185,9 +200,8 @@ def extraction_rows(definitions, build_logs, extraction_logs, submission=None, i
     """
     names = {as_int(d.get("id")): d.get("name") or "" for d in definitions}
     built = latest_by_id(build_logs)
-    runs = extraction_runs(extraction_logs)
-    done = latest_by_id(runs, keep=_run_succeeded)
-    last_try = latest_by_id(runs)
+    done = latest_by_id(extraction_logs or [], keep=_run_succeeded)
+    latest = latest_domain_logs(extraction_logs)
     extracted = extracted_analyses(extraction_logs)
     pending = {as_int(r.get("id")): r for r in live_extraction_submission(submission, extraction_logs)}
     rows = []
@@ -196,9 +210,8 @@ def extraction_rows(definitions, build_logs, extraction_logs, submission=None, i
         if not _run_succeeded(build) or cohort_id not in names:
             continue  # not offered: its latest build failed, or it is no longer registered
         extract = done.get(cohort_id)
-        attempt = last_try.get(cohort_id)
-        if attempt is not None and not _run_succeeded(attempt):
-            status = EXTRACTION_FAILED  # on Databricks a failed redo may have deleted its rows already
+        if any(not _run_succeeded(log) for log in latest.get(cohort_id, {}).values()):
+            status = EXTRACTION_FAILED  # a domain's latest run failed
         elif extract is None:
             status = NOT_EXTRACTED
         elif str(build.get("run_timestamp") or "") > str(extract.get("build_timestamp") or ""):

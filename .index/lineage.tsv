@@ -17,6 +17,7 @@ DATABRICKSSYNPUFOMOP23DATAPREPERATION	flow_source	provider_2_3_pc	SYNPUFOMOP23DA
 DATABRICKSSYNPUFOMOP23DATAPREPERATION	flow_source	visit_occurrence_2_3_pc	SYNPUFOMOP23DATAPREPARATION	visit_occurrence_2_3_pc	yes	yes	yes
 SOL_RWD_COHORT_DISCOVERY	prep_key_local	data_preparation_project_key	PREP_RWD_SF_1K		yes		
 SOL_RWD_COHORT_DISCOVERY	flow_source	concept_ancestor_sf	PREP_RWD_SF_1K	concept_ancestor_sf	yes	yes	yes
+SOL_RWD_COHORT_DISCOVERY	flow_source	concept_relationship_sf	PREP_RWD_SF_1K	concept_relationship_sf	yes	yes	yes
 SOL_RWD_COHORT_DISCOVERY	flow_source	concept_sf	PREP_RWD_SF_1K	concept_sf	yes	yes	yes
 SOL_RWD_COHORT_DISCOVERY	flow_source	condition_era_sf	PREP_RWD_SF_1K	condition_era_sf	yes	yes	yes
 SOL_RWD_COHORT_DISCOVERY	flow_source	condition_occurrence_sf	PREP_RWD_SF_1K	condition_occurrence_sf	yes	yes	yes
@@ -47,6 +48,7 @@ DEMO_SF_RWD	table_variable	drug_era	DEMO_SF_OMOP2M_DATAPREP	drug_era_2_3_pc_db	y
 DEMO_SF_RWD	table_variable	condition_era	DEMO_SF_OMOP2M_DATAPREP	condition_era_2_3_pc_db	yes	yes	no
 DEMO_SF_RWD	table_variable	concept	DEMO_SF_OMOP2M_DATAPREP	concept_db	yes	yes	no
 DEMO_SF_RWD	table_variable	concept_ancestor	DEMO_SF_OMOP2M_DATAPREP	concept_ancestor_db	yes	yes	no
+DEMO_SF_RWD	table_variable	concept_relationship	DEMO_SF_OMOP2M_DATAPREP	concept_relationship	yes	no	-
 DEMO_SF_RWD	flow_source	computed_visit_occurrence_stacked	DEMO_SF_OMOP2M_DATAPREP	computed_visit_occurrence_stacked	yes	yes	no
 DEMO_SF_RWD	flow_source	concept_ancestor_db	DEMO_SF_OMOP2M_DATAPREP	concept_ancestor_db	yes	yes	no
 DEMO_SF_RWD	flow_source	concept_db	DEMO_SF_OMOP2M_DATAPREP	concept_db	yes	yes	no
@@ -88,6 +90,7 @@ DEMO_DB_RWD2	table_variable	drug_era	SNOWFLAKESYNPUFOMOP23DATAPREPERATION	drug_e
 DEMO_DB_RWD2	table_variable	condition_era	SNOWFLAKESYNPUFOMOP23DATAPREPERATION	condition_era_db	no	no	-
 DEMO_DB_RWD2	table_variable	concept	SNOWFLAKESYNPUFOMOP23DATAPREPERATION	concept_db	no	no	-
 DEMO_DB_RWD2	table_variable	concept_ancestor	SNOWFLAKESYNPUFOMOP23DATAPREPERATION	concept_ancestor_db	no	no	-
+DEMO_DB_RWD2	table_variable	concept_relationship	SNOWFLAKESYNPUFOMOP23DATAPREPERATION	concept_relationship	no	no	-
 TMP_RWD_SOL_V112_TEST	prep_key_standard	data_preparation_project_key	PREP_RWD_RS_1K		yes		
 TMP_RWD_SOL_V112_TEST	prep_key_local	data_preparation_project_key	PREP_RWD_RS_1K		yes		
 TMP_RWD_SOL_V112_TEST	table_variable	person	PREP_RWD_RS_1K	person_rs	yes	yes	yes
@@ -105,6 +108,7 @@ TMP_RWD_SOL_V112_TEST	table_variable	drug_era	PREP_RWD_RS_1K	drug_era_rs	yes	yes
 TMP_RWD_SOL_V112_TEST	table_variable	condition_era	PREP_RWD_RS_1K	condition_era_rs	yes	yes	yes
 TMP_RWD_SOL_V112_TEST	table_variable	concept	PREP_RWD_RS_1K	concept_rs	yes	yes	yes
 TMP_RWD_SOL_V112_TEST	table_variable	concept_ancestor	PREP_RWD_RS_1K	concept_ancestor_rs	yes	yes	yes
+TMP_RWD_SOL_V112_TEST	table_variable	concept_relationship	PREP_RWD_RS_1K	concept_relationship	yes	no	-
 TMP_RWD_SOL_V112_TEST	flow_source	concept_ancestor_rs	PREP_RWD_RS_1K	concept_ancestor_rs	yes	yes	yes
 TMP_RWD_SOL_V112_TEST	flow_source	concept_rs	PREP_RWD_RS_1K	concept_rs	yes	yes	yes
 TMP_RWD_SOL_V112_TEST	flow_source	condition_era_rs	PREP_RWD_RS_1K	condition_era_rs	yes	yes	yes

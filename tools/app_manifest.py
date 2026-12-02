@@ -166,7 +166,8 @@ OWN_SECTIONS = {
                        "1. In **Extraction batch**, tick *In batch* for the cohorts a study needs. Click "
                        "**Save batch**: the batch keeps the analyses chosen at that moment.\n"
                        "2. Click **Extract patient covariates**. The nine domains run in parallel; one run "
-                       "covers the whole batch.\n\n"
+                       "covers the whole batch. If a domain fails, click it again: only the analyses not "
+                       "extracted yet run. **patient_cov_log** has one row per cohort and domain run.\n\n"
                        "Extracts are kept until you redo them: an analysis already extracted for a cohort is "
                        "redone only when you tick *In batch* and *Replace*; adding an analysis needs no "
                        "*Replace*. Cohorts are extracted whole, with no minimum cell count, so the datasets "
@@ -558,6 +559,33 @@ def apply_selection_section(manifest, changes):
     changes.append("added section %s" % SELECTION_SECTION["sectionTitle"])
 
 
+TABLE_CHOICE_LISTS = {"omop_cdm_standard_tables_import": "MANDATORY_TABLES",
+                      "omop_standardised_vocabulary_tables_import": "MANDATORY_VOCABULARY"}
+
+
+def apply_mandatory_tables(manifest, changes):
+    """Every table the solution always imports gets its source picker shown and required in "Connect
+    OMOP Common Data Model Standard Tables", and starts selected in its multiselect. DSS hid the
+    pickers of tables that were optional in 1.1 (`drug_era`, the OD-46 tables, `concept_relationship`)
+    until chosen, though the import reads them regardless."""
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    import solution.variables as variables
+    mandatory = variables.MANDATORY_TABLES + variables.MANDATORY_VOCABULARY
+    for i, j, tile in all_tiles(manifest):
+        if tile.get("type") != "PROJECT_VARIABLES_EDIT":
+            continue
+        for param in tile.get("params") or []:
+            name = param.get("name")
+            if param.get("type") == "SELECT" and name in mandatory:
+                update(param, {"mandatory": True, "visibilityCondition": ""}, changes,
+                       "section %d tile %d param %s" % (i, j, name))
+            elif name in TABLE_CHOICE_LISTS and "defaultValue" in param:
+                default = list(param.get("defaultValue") or [])
+                default += [t for t in getattr(variables, TABLE_CHOICE_LISTS[name]) if t not in default]
+                update(param, {"defaultValue": default}, changes, "section %d tile %d param %s" % (i, j, name))
+
+
 def apply_python_tiles(manifest, changes, inline_library):
     for fname, expect in PYTHON_TILES:
         i, j, tile = find_tile(manifest, expect)
@@ -570,6 +598,7 @@ def apply(manifest, inline_library=True):
     apply_layout(manifest, changes)
     apply_custom_tiles(manifest, changes, inline_library)
     apply_selection_section(manifest, changes)
+    apply_mandatory_tables(manifest, changes)
     apply_headings(manifest, changes)
     apply_python_tiles(manifest, changes, inline_library)
     return changes

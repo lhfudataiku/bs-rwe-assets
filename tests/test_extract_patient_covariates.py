@@ -1,5 +1,5 @@
-"""R9 as revised (OD-46–OD-56): what to extract, the SQL of one domain and of the record, and the
-recipes (DSS stubbed)."""
+"""R9 as revised (OD-46–OD-58): what to extract, the SQL of one domain, and the domain recipe with
+its own log (DSS stubbed)."""
 import importlib.util
 import json
 import os
@@ -35,7 +35,8 @@ PART3 = [1, 2, 9, 210, 410, 901, 923, 925]  # OD-49
 
 
 def log(ts, cohort_id, domain="demographics", analyses="1,2,9", build_ts=T1, status="SUCCESS"):
-    """One `patient_cov_log` row, as the tile and recipes read it."""
+    """One log row (`patient_cov_log_<domain>`, stacked into `patient_cov_log`), as the tile and recipes
+    read it."""
     return {"run_timestamp": ts, "id": cohort_id, "build_timestamp": build_ts, "domain": domain,
             "analyses": analyses, "count": 1, "rows": 1, "status": status}
 
@@ -114,7 +115,10 @@ class ExtractionRows(unittest.TestCase):
         self.assertEqual(rows[1]["detail"], "Analyses extracted: 1, 2, 9, 210")
         self.assertEqual(rows[2]["status"], xs.REBUILT_SINCE_EXTRACTED)
         self.assertEqual(rows[3]["status"], xs.EXTRACTION_FAILED)
-        self.assertEqual(rows[3]["extracted_analyses"], [])  # a failed run extracts nothing, even its good domains
+        self.assertEqual(rows[3]["extracted_analyses"], [1, 2, 9])  # its successful domain counts (OD-58)
+        # The failed domain redone later: the cohort is extracted again.
+        rows = by_id(xs.extraction_rows(DEFINITIONS, BUILDS, logs + [log(T3, 3, "drug", "410")]))
+        self.assertEqual((rows[3]["status"], rows[3]["extracted_analyses"]), (xs.EXTRACTED, [1, 2, 9, 410]))
         rows = by_id(xs.extraction_rows(DEFINITIONS, BUILDS, [log(T2, 1)], imported_at=T3))
         self.assertEqual(rows[1]["status"], xs.REIMPORTED_SINCE_EXTRACTED)
 
@@ -126,12 +130,23 @@ class ExtractionRows(unittest.TestCase):
         saved = [{"id": 1, "replace": True, "saved": T3, "analyses": PART3}]
         rows = by_id(xs.extraction_rows(DEFINITIONS, BUILDS, [log(T2, 1)], saved))
         self.assertEqual((rows[1]["status"], rows[1]["submit"], rows[1]["replace"]), (xs.EXTRACTION_IN_BATCH, True, True))
-        # An open Setup page restored the batch the run had cleared: its entries expired.
-        stale = [{"id": 1, "replace": False, "saved": T1, "analyses": PART3}]
-        self.assertEqual(xs.live_extraction_submission(stale, [log(T2, 1)]), [])
-        self.assertFalse(by_id(xs.extraction_rows(DEFINITIONS, BUILDS, [log(T2, 1)], stale))[1]["submit"])
-        # A failed run does not expire it: the batch is still to run.
-        self.assertEqual(xs.live_extraction_submission(stale, [log(T2, 1, status="FAILED")]), stale)
+        # Every analysis of the entry logged SUCCESS since it was saved: it expired (nothing clears the
+        # batch; an open Setup page may also write an old copy back).
+        done = [{"id": 1, "replace": False, "saved": T1, "analyses": [1, 2, 9]}]
+        self.assertEqual(xs.live_extraction_submission(done, [log(T2, 1)]), [])
+        self.assertFalse(by_id(xs.extraction_rows(DEFINITIONS, BUILDS, [log(T2, 1)], done))[1]["submit"])
+        # A success logged before it was saved does not count; a failed run leaves it pending.
+        self.assertEqual(xs.live_extraction_submission(done, [log(T1[:-1] + "0Z", 1)]), done)
+        self.assertEqual(xs.live_extraction_submission(done, [log(T2, 1, status="FAILED")]), done)
+
+    def test_only_the_failed_domains_stay_pending(self):
+        entry = {"id": 1, "replace": True, "saved": T1, "analyses": PART3}
+        logs = [log(T2, 1), log(T2, 1, "condition", "210", status="FAILED")]
+        self.assertEqual(xs.pending_analyses(entry, logs), [210, 410, 901, 923, 925])
+        self.assertEqual(xs.live_extraction_submission([entry], logs, "condition"), [dict(entry, analyses=[210])])
+        self.assertEqual(xs.live_extraction_submission([entry], logs, "demographics"), [])
+        # Entries saved before they carried analyses have nothing pending.
+        self.assertEqual(xs.live_extraction_submission([{"id": 1, "saved": T1}], []), [])
 
 
 class ReplacePerAnalysis(unittest.TestCase):
@@ -180,8 +195,8 @@ class ReplacePerAnalysis(unittest.TestCase):
 
 TABLES = {t: "DB.CDM.%s" % t.upper() for t in st.OMOP_TABLES}
 PATHS = {t: "DB.RES.%s" % t.upper() for t in
-         [ex.domain_dataset(d) for d in xs.DOMAINS] + [ex.domain_ref_dataset(d) for d in xs.DOMAINS] +
-         [ex.REF_TABLE, ex.LOG_TABLE, "cohort"]}
+         [f(d) for d in xs.DOMAINS for f in (ex.domain_dataset, ex.domain_ref_dataset, ex.domain_log_dataset)] +
+         ["cohort"]}
 CHARACTERIZATION_TABLES = [t.upper() for t in st.TABLES]
 SELECTION = {1: [1, 2, 9, 210, 901], 2: [2, 212]}
 
@@ -200,9 +215,10 @@ class DomainStatements(unittest.TestCase):
             first_delete = next(i for i, s in enumerate(statements) if s.startswith("DELETE"))
             before, after = statements[:first_delete], statements[first_delete:]
             # Everything that reads the data runs before any output is deleted.
-            self.assertEqual([s.split("(")[0] for s in before[:2]],
+            self.assertEqual([s.split("(")[0] for s in before[:3]],
                              ["CREATE TABLE IF NOT EXISTS DB.RES.PATIENT_COV_CONDITION ",
-                              "CREATE TABLE IF NOT EXISTS DB.RES.PATIENT_COV_REF_CONDITION "], ct)
+                              "CREATE TABLE IF NOT EXISTS DB.RES.PATIENT_COV_REF_CONDITION ",
+                              "CREATE TABLE IF NOT EXISTS DB.RES.PATIENT_COV_LOG_CONDITION "], ct)
             self.assertTrue(any("ROW_NUMBER()" in s and "IN (1, 2)" in s for s in before), ct)
             for analysis_id in (210, 212):
                 self.assertTrue(any(s.startswith("INSERT INTO") and "SELECT f.row_id, %d," % analysis_id in s
@@ -215,6 +231,7 @@ class DomainStatements(unittest.TestCase):
             self.assertIn("entry.cohort_definition_id = 1 AND s.analysis_id IN (210)", after[1], ct)
             self.assertTrue(after[2].startswith("INSERT INTO DB.RES.PATIENT_COV_REF_CONDITION ("), ct)
             self.assertIn("NOT IN (SELECT covariate_id FROM DB.RES.PATIENT_COV_REF_CONDITION)", after[2], ct)
+            self.assertIn("'patient_cov_condition'", after[2], ct)
             self.assertEqual({s.split()[0] for s in after[3:]}, {"DROP"}, ct)
             # No minimum cell count (OD-20); the characterization's tables and the other domains untouched.
             self.assertNotIn("< 5", text, ct)
@@ -231,7 +248,7 @@ class DomainStatements(unittest.TestCase):
         statements, scratch, mine = self.statements("Redshift", "device")
         self.assertEqual(mine, {})
         self.assertEqual(scratch, [])
-        self.assertEqual(len(statements), 2)
+        self.assertEqual(len(statements), 3)
         self.assertTrue(all(s.startswith("CREATE TABLE IF NOT EXISTS") for s in statements))
 
     def test_every_analysis_renders_in_every_dialect(self):
@@ -280,7 +297,7 @@ class DomainStatements(unittest.TestCase):
         self.assertIn("cohort_start_date DATE", create)
         self.assertIn("analysis_id INTEGER", create)
         self.assertIn("covariate_value DOUBLE", ex.create_table("t", ex.COVARIATE_COLUMNS, "Databricks"))
-        self.assertEqual([c for c, _ in ex.REF_COLUMNS][-1], "dataset")
+        self.assertEqual([c for c, _ in ex.DOMAIN_REF_COLUMNS][-1], "dataset")
         self.assertEqual([c for c, _ in ex.LOG_COLUMNS],
                          ["run_timestamp", "cohort_definition_id", "build_timestamp", "domain", "analysis_ids",
                           "entry_count", "row_count", "status", "error", "seconds"])
@@ -307,7 +324,7 @@ class OutputSqlRuns(unittest.TestCase):
                         "cohort_end_date)")
         self.db.execute(ex.create_staging_statements("Snowflake", "rwdpcov_rows", ex.STAGED_COLUMNS)[1]
                         .replace("TEMP ", ""))
-        self.db.execute(ex.create_staging_statements("Snowflake", "rwdpcov_ref", ex.DOMAIN_REF_COLUMNS)[1]
+        self.db.execute(ex.create_staging_statements("Snowflake", "rwdpcov_ref", ex.STAGED_REF_COLUMNS)[1]
                         .replace("TEMP ", ""))
         self.db.executemany("INSERT INTO rwdpcov_cohort VALUES (?, ?, ?, ?, '2020-12-31')", entries)
         self.db.executemany("INSERT INTO rwdpcov_rows VALUES (?, ?, ?, ?)", rows)
@@ -334,7 +351,9 @@ class OutputSqlRuns(unittest.TestCase):
         self.assertEqual(self.rows("patient_cov_demographics"),
                          [(1, 7, "2020-01-01", 1, 8507001, 1.0), (1, 7, "2020-01-01", 2, 1002, 71.0),
                           (1, 7, "2020-06-01", 1, 8507001, 1.0), (2, 8, "2020-02-01", 2, 1002, 40.0)])
-        self.assertEqual([r[0] for r in self.rows("patient_cov_ref_demographics")], [1002, 8507001, 8532001])
+        self.assertEqual([(r[0], r[-1]) for r in self.rows("patient_cov_ref_demographics")],
+                         [(1002, "patient_cov_demographics"), (8507001, "patient_cov_demographics"),
+                          (8532001, "patient_cov_demographics")])
 
     def test_replace_redoes_only_the_chosen_pairs_and_keeps_reference_ids(self):
         self.load([(1, 1, 7, "2020-01-01"), (2, 2, 8, "2020-02-01")],
@@ -348,23 +367,16 @@ class OutputSqlRuns(unittest.TestCase):
                           (2, 8, "2020-02-01", 1, 8532001, 1.0)])
         self.assertEqual([r[0] for r in self.rows("patient_cov_ref_demographics")], [1002, 8507001, 8532001])
 
-    def test_record_rebuilds_the_reference_counts_and_logs(self):
+    def test_counts_and_log(self):
         self.load([(1, 1, 7, "2020-01-01")], [(1, 1, 8507001, 1)], [(8507001, 1)])
         self.run_outputs({1: [1]})
-        self.db.executemany("INSERT INTO cohort VALUES (?, ?, '2020-01-01', '2020-12-31')", [(1, 7), (1, 8)])
-        for statement in ex.record_statements("Snowflake", self.paths, []):
-            self.db.execute(statement)
-        self.db.execute("INSERT INTO patient_cov_ref_drug SELECT 9001410, 'D', 9001, 410, 'A', 'Drug', -365, 0, 'Y'")
-        counts = self.db.execute(ex.record_count_query(self.paths, {1: [1, 2]})).fetchall()
-        self.assertEqual(sorted(counts), [(1, "demographics", 1), (1, "entries", 2)])
+        self.db.executemany("INSERT INTO cohort VALUES (?, ?, '2020-01-01', '2020-12-31')", [(1, 7), (1, 8), (2, 9)])
+        counts = self.db.execute(ex.domain_count_query(self.paths, "demographics", {1: [1, 2], 2: [2]})).fetchall()
+        self.assertEqual(sorted(counts), [(1, 2, 1), (2, 1, 0)])  # entries, rows written
         row = [T2, 1, T1, "demographics", "1,2", 2, 1, "SUCCESS", "", 3]
-        for statement in ex.record_statements("Snowflake", self.paths, [row]):
+        for statement in st.log_statement("patient_cov_log_demographics", [row], "Snowflake", ex.LOG_COLUMNS):
             self.db.execute(statement)
-        self.assertEqual(self.rows("patient_cov_log"), [tuple(row)])
-        ref = {r[0]: r for r in self.rows("patient_cov_ref")}
-        self.assertEqual(sorted(ref), [8507001, 9001410])  # rebuilt from the domain refs, no duplicates
-        self.assertEqual(ref[8507001][-1], "patient_cov_demographics")
-        self.assertEqual(ref[9001410][-1], "patient_cov_drug")
+        self.assertEqual(self.rows("patient_cov_log_demographics"), [tuple(row)])
 
 
 class FakeFrame:
@@ -375,122 +387,81 @@ class FakeFrame:
         return iter(self.rows)
 
 
-def build(start, end, success=True, job="J1"):
-    """A dataset's `lastBuild`, as DSS reports it (milliseconds)."""
-    return {"buildStartTime": start, "buildEndTime": end, "buildSuccess": success, "jobId": job}
-
-
-T2_MS = 1795255200000  # 2026-11-21T10:00:00Z
-
-
 class Recipes(unittest.TestCase):
     def setUp(self):
         p = mock.patch.object(pc, "get_sql_path", side_effect=lambda t: "R.%s" % t.upper())
         p.start()
         self.addCleanup(p.stop)
 
-    def patched(self, submission, logs=(), variables=None):
-        reads = {"cohort_definition": DEFINITIONS, "cohort_building_log": BUILDS, "patient_cov_log": list(logs)}
-        values = dict(variables or {}, **{pc.EXTRACTION_SUBMISSION: submission, "main_connection": "conn"})
-        return [mock.patch.object(pc.dataiku, "Dataset", side_effect=lambda name, **k: name),
-                mock.patch.object(pc, "read_rows", side_effect=lambda ds, cols: reads[ds]),
-                mock.patch.object(pc, "cohort_connection_type", return_value="Snowflake"),
-                mock.patch.object(pc, "scratch_schema", return_value=None),
-                mock.patch.object(pc, "get_setting", side_effect=lambda n, default=None: values.get(n, default))]
+    def run_domain(self, domain, submission, logs=(), counts=(), fail=False):
+        """Run the recipe with DSS stubbed. Returns (log rows or the error, every session's statements)."""
+        reads = {"cohort_definition": DEFINITIONS, "cohort_building_log": BUILDS,
+                 ex.domain_log_dataset(domain): list(logs)}
+        values = {pc.EXTRACTION_SUBMISSION: submission, "main_connection": "conn"}
+        sessions = []
 
-    def run_domain(self, domain, submission, logs=(), executor=None):
-        patches = self.patched(submission, logs)
-        executor = executor or mock.MagicMock()
-        with patches[0], patches[1], patches[2], patches[3], patches[4], \
-                mock.patch.object(pc, "SQLExecutor2", return_value=executor):
-            return pc.extract_domain(domain), executor
-
-    def test_a_domain_runs_its_chosen_analyses_in_one_session(self):
-        batch = [{"id": 1, "saved": T1, "analyses": [1, 2, 210]}, {"id": 2, "saved": T1, "analyses": [212]}]
-        mine, exe = self.run_domain("condition", batch)
-        self.assertEqual(mine, {1: [210], 2: [212]})
-        (call,) = exe.query_to_df.call_args_list
-        statements = call.kwargs["pre_queries"]
-        self.assertEqual(call.kwargs["post_queries"], ["COMMIT"])
-        self.assertTrue(statements[0].startswith("CREATE TABLE IF NOT EXISTS R.PATIENT_COV_CONDITION"))
-        self.assertIn("R.CONDITION_ERA condition_era", "\n".join(statements))
-        self.assertFalse([s for s in statements if "PATIENT_COV_LOG" in s or s.startswith("INSERT INTO R.PATIENT_COV_REF ")])
-
-    def test_a_domain_with_nothing_chosen_creates_its_tables_only(self):
-        mine, exe = self.run_domain("device", [{"id": 1, "saved": T1, "analyses": [1]}])
-        self.assertEqual(mine, {})
-        self.assertEqual(len(exe.query_to_df.call_args.kwargs["pre_queries"]), 2)
-
-    def test_a_failed_domain_fails_its_recipe(self):
+        def query(q, pre_queries=None, post_queries=None):
+            sessions.append(pre_queries)
+            if fail and any("SELECT f.row_id" in s for s in pre_queries):
+                raise Exception("boom")
+            return FakeFrame(list(counts) if "COALESCE" in q else [])
         exe = mock.MagicMock()
-        exe.query_to_df.side_effect = Exception("boom")
-        with self.assertRaises(ValueError) as raised:
-            self.run_domain("demographics", [{"id": 1, "saved": T1, "analyses": [1]}], executor=exe)
-        self.assertIn("Extraction of demographics failed for cohorts 1: boom", str(raised.exception))
+        exe.query_to_df.side_effect = query
+        with mock.patch.object(pc.dataiku, "Dataset", side_effect=lambda name, **k: name), \
+                mock.patch.object(pc, "read_rows", side_effect=lambda ds, cols: reads[ds]), \
+                mock.patch.object(pc, "cohort_connection_type", return_value="Snowflake"), \
+                mock.patch.object(pc, "scratch_schema", return_value=None), \
+                mock.patch.object(pc, "get_setting", side_effect=lambda n, default=None: values.get(n, default)), \
+                mock.patch.object(pc, "utc_timestamp", return_value=T3), \
+                mock.patch.object(pc, "SQLExecutor2", return_value=exe):
+            try:
+                return pc.extract_domain(domain), sessions
+            except ValueError as e:
+                return e, sessions
+
+    def test_a_domain_runs_its_pending_analyses_in_one_session_then_logs(self):
+        batch = [{"id": 1, "saved": T1, "analyses": [1, 2, 210]}, {"id": 2, "saved": T1, "analyses": [212]}]
+        rows, sessions = self.run_domain("condition", batch, counts=[(1, 611, 9000), (2, 593, 4000)])
+        create, extract, count, write_log = sessions
+        self.assertEqual(len(create), 3)
+        self.assertTrue(extract[0].startswith("CREATE TABLE IF NOT EXISTS R.PATIENT_COV_CONDITION"))
+        self.assertIn("R.CONDITION_ERA condition_era", "\n".join(extract))
+        self.assertEqual(count, [])
+        self.assertEqual(rows, [[T3, 1, T1, "condition", "210", 611, 9000, "SUCCESS", "", 0],
+                                [T3, 2, T1, "condition", "212", 593, 4000, "SUCCESS", "", 0]])
+        (insert,) = write_log
+        self.assertTrue(insert.startswith("INSERT INTO R.PATIENT_COV_LOG_CONDITION (run_timestamp, "))
+        # Nothing else is written: no other domain's tables, no stacked ref or log, no project variable.
+        text = "\n".join(s for session in sessions for s in session)
+        self.assertIsNone(re.search(r"R\.PATIENT_COV_(REF|LOG)\b(?!_)", text))
+
+    def test_a_domain_with_nothing_pending_creates_its_tables_only(self):
+        rows, sessions = self.run_domain("device", [{"id": 1, "saved": T1, "analyses": [1]}])
+        self.assertEqual((rows, len(sessions), len(sessions[0])), ([], 1, 3))
+
+    def test_a_failed_domain_logs_then_fails_its_recipe(self):
+        error, sessions = self.run_domain("demographics", [{"id": 1, "saved": T1, "analyses": [1]}], fail=True)
+        self.assertIsInstance(error, ValueError)
+        self.assertIn("Extraction of demographics failed for cohorts 1 (see patient_cov_log_demographics): boom",
+                      str(error))
+        self.assertIn("'demographics', '1', 0, 0, 'FAILED', 'boom'", sessions[-1][0])
 
     def test_the_batch_is_checked_again(self):
-        with self.assertRaises(ValueError):  # extracted, then saved again without Replace
-            self.run_domain("demographics", [{"id": 1, "saved": T3, "analyses": [1]}], [log(T2, 1)])
-        # An open Setup page wrote the batch just run back: its entries expired, nothing runs.
-        mine, exe = self.run_domain("demographics", [{"id": 1, "saved": T1, "analyses": [1]}], [log(T2, 1)])
-        self.assertEqual(mine, {})
-
-    def run_record(self, submission, builds, counts=(), logs=()):
-        project = mock.MagicMock()
-        project.get_dataset.side_effect = lambda name: mock.MagicMock(**{
-            "get_info.return_value.get_raw.return_value": {"lastBuild": builds.get(name)}})
-        exe = mock.MagicMock()
-        exe.query_to_df.side_effect = lambda q, pre_queries=None, post_queries=None: FakeFrame(
-            list(counts) if "AS what" in q else [])
-        patches = self.patched(submission, logs)
-        with patches[0], patches[1], patches[2], patches[3], patches[4], \
-                mock.patch.object(pc, "SQLExecutor2", return_value=exe), \
-                mock.patch.object(pc.dataiku, "api_client") as api, \
-                mock.patch.object(pc, "set_local") as set_local, \
-                mock.patch.object(pc, "utc_timestamp", return_value=T3):
-            api.return_value.get_default_project.return_value = project
-            try:
-                rows = pc.record_patient_covariates()
-            except ValueError as e:
-                rows = e
-        return rows, exe, set_local
-
-    def test_record_logs_each_cohort_and_domain_then_clears(self):
-        batch = [{"id": 1, "saved": T1, "analyses": [1, 2, 210]}, {"id": 2, "saved": T1, "analyses": [2]}]
-        builds = {"patient_cov_demographics": build(T2_MS, T2_MS + 7000),
-                  "patient_cov_condition": build(T2_MS, T2_MS + 12000)}
-        counts = [(1, "entries", 611), (2, "entries", 593), (1, "demographics", 1222), (2, "demographics", 593),
-                  (1, "condition", 9000)]
-        rows, exe, set_local = self.run_record(batch, builds, counts)
-        self.assertEqual(rows, [[T3, 1, T1, "demographics", "1,2", 611, 1222, "SUCCESS", "", 7],
-                                [T3, 1, T1, "condition", "210", 611, 9000, "SUCCESS", "", 12],
-                                [T3, 2, T1, "demographics", "2", 593, 593, "SUCCESS", "", 7]])
-        statements = exe.query_to_df.call_args.kwargs["pre_queries"]
-        self.assertIn("DELETE FROM R.PATIENT_COV_REF", statements)
-        self.assertTrue(statements[-1].startswith("INSERT INTO R.PATIENT_COV_LOG"))
-        self.assertEqual(set_local.call_args.args[1:], (pc.EXTRACTION_SUBMISSION, []))
-
-    def test_record_fails_and_keeps_the_batch_when_a_domain_did(self):
-        batch = [{"id": 1, "saved": T1, "analyses": [1, 210, 410]}]
-        builds = {"patient_cov_demographics": build(T2_MS, T2_MS + 7000),
-                  "patient_cov_condition": build(T2_MS, T2_MS + 9000, success=False, job="Build_x"),
-                  "patient_cov_drug": build(T2_MS - 86400000 * 2, T2_MS)}  # an old build: not this run
-        error, exe, set_local = self.run_record(batch, builds, [(1, "entries", 611), (1, "demographics", 611)])
+        # Extracted, then saved again without Replace.
+        error, _ = self.run_domain("demographics", [{"id": 1, "saved": T3, "analyses": [1]}], [log(T2, 1)])
         self.assertIsInstance(error, ValueError)
-        self.assertIn("1/condition, 1/drug", str(error))
-        log_insert = exe.query_to_df.call_args.kwargs["pre_queries"][-1]
-        self.assertIn("'FAILED', 'The build of patient_cov_condition failed; see job Build_x.'", log_insert)
-        self.assertIn("'FAILED', 'patient_cov_drug was not built in this run.'", log_insert)
-        self.assertIn("'demographics', '1', 611, 611, 'SUCCESS'", log_insert)
-        set_local.assert_not_called()
+        # Logged SUCCESS since it was saved: nothing pending, nothing runs.
+        rows, sessions = self.run_domain("demographics", [{"id": 1, "saved": T1, "analyses": [1]}], [log(T2, 1)])
+        self.assertEqual((rows, len(sessions)), ([], 1))
 
-    def test_record_with_nothing_to_log_still_rebuilds_the_reference(self):
-        rows, exe, set_local = self.run_record([], {})
+    def test_a_rerun_redoes_only_the_failed_domain(self):
+        batch = [{"id": 1, "saved": T1, "analyses": [1, 210]}]
+        logs = {"demographics": [log(T2, 1, analyses="1")],
+                "condition": [log(T2, 1, "condition", "210", status="FAILED")]}
+        rows, _ = self.run_domain("demographics", batch, logs["demographics"])
         self.assertEqual(rows, [])
-        statements = exe.query_to_df.call_args.kwargs["pre_queries"]
-        self.assertIn("DELETE FROM R.PATIENT_COV_REF", statements)
-        self.assertFalse([s for s in statements if "PATIENT_COV_LOG (" in s and s.startswith("INSERT")])
-        set_local.assert_not_called()
+        rows, _ = self.run_domain("condition", batch, logs["condition"], counts=[(1, 611, 9000)])
+        self.assertEqual([r[4] for r in rows], ["210"])
 
 
 if __name__ == "__main__":

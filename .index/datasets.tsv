@@ -76,8 +76,8 @@ SYNPUFOMOP1KDATAPREPRWDV11	concept_ancestor_db	Databricks	bs-databricks-per-user
 SYNPUFOMOP1KDATAPREPRWDV11	concept_ancestor_rs	Redshift	redshift-solutions	yes	4	redshift	concept_ancestor	yes	72374967	sql	
 SYNPUFOMOP1KDATAPREPRWDV11	concept_ancestor_sf	Snowflake	managed-snowflake	yes	4	snowflake	concept_ancestor	no		sql	ce-1953178d-int2_node-f67415e3_SYNPUFOMOP1KDATAPREPRWDV11"' does not exist or not authorized. Your primary role BS_PLATFORM_DESIGN or one of
 SYNPUFOMOP1KDATAPREPRWDV11	concept_for_db	Databricks	bs-databricks-per-user	yes	10	databricks	concept	yes	6088813	sql	
-SYNPUFOMOP1KDATAPREPRWDV11	concept_relationship	S3	dataiku-managed-storage	yes	6			-			
-SYNPUFOMOP1KDATAPREPRWDV11	concept_relationship_sf	Snowflake	managed-snowflake	yes	6			-			
+SYNPUFOMOP1KDATAPREPRWDV11	concept_relationship	S3	dataiku-managed-storage	yes	6	s3	concept_relationship	-			
+SYNPUFOMOP1KDATAPREPRWDV11	concept_relationship_sf	Snowflake	managed-snowflake	yes	6	snowflake	concept_relationship	-			
 SYNPUFOMOP1KDATAPREPRWDV11	concept_rs	Redshift	redshift-solutions	yes	10	redshift	concept	yes	6088813	sql	
 SYNPUFOMOP1KDATAPREPRWDV11	concept_sf	Snowflake	managed-snowflake	yes	10	snowflake	concept	no		sql	ce-1953178d-int2_node-f67415e3_SYNPUFOMOP1KDATAPREPRWDV11"' does not exist or not authorized. Your primary role BS_PLATFORM_DESIGN or one of
 SYNPUFOMOP1KDATAPREPRWDV11	encounter_concept_joined	S3	dataiku-managed-storage	yes	3			-			
@@ -124,7 +124,7 @@ RWD1KDATAPREPDEMO	CDM_VISIT_OCCURRENCE_1k	S3	dataiku-managed-storage	yes	17			-
 RWD1KDATAPREPDEMO	US_States	UploadedFiles	dataiku-managed-storage	no	2			-			
 RWD1KDATAPREPDEMO	concept	S3	dataiku-managed-storage	yes	10	s3	concept	yes	6088813	metric	
 RWD1KDATAPREPDEMO	concept_ancestor	S3	dataiku-managed-storage	yes	4	s3	concept_ancestor	yes	72374967	metric	
-RWD1KDATAPREPDEMO	concept_relationship	S3	dataiku-managed-storage	yes	6			-			
+RWD1KDATAPREPDEMO	concept_relationship	S3	dataiku-managed-storage	yes	6	s3	concept_relationship	-			
 RWD1KDATAPREPDEMO	encounter_concept_joined	S3	dataiku-managed-storage	yes	3			-			
 RWD1KDATAPREPDEMO	us_sdoh_county_measure	UploadedFiles	dataiku-managed-storage	no	63			-			
 RWD1KDATAPREPDEMO	us_states_geo	S3	dataiku-managed-storage	yes	5			-			
@@ -164,7 +164,7 @@ SYNPUFOMOP1KREDSHIFTDATAPREPARATION	US_States	UploadedFiles	dataiku-managed-stor
 SYNPUFOMOP1KREDSHIFTDATAPREPARATION	concept	Redshift	redshift-solutions	yes	10			-			
 SYNPUFOMOP1KREDSHIFTDATAPREPARATION	concept_ancestor	Redshift	redshift-solutions	yes	4	redshift	concept_ancestor	yes	72374967	sql	
 SYNPUFOMOP1KREDSHIFTDATAPREPARATION	concept_db	Redshift	redshift-solutions	yes	10	redshift	concept	yes	6088813	sql	
-SYNPUFOMOP1KREDSHIFTDATAPREPARATION	concept_relationship	Redshift	redshift-solutions	yes	6			-			
+SYNPUFOMOP1KREDSHIFTDATAPREPARATION	concept_relationship	Redshift	redshift-solutions	yes	6	redshift	concept_relationship	-			
 SYNPUFOMOP1KREDSHIFTDATAPREPARATION	condition_era_test	Redshift	redshift-solutions	yes	7			-			
 SYNPUFOMOP1KREDSHIFTDATAPREPARATION	condition_occur_test	Redshift	redshift-solutions	yes	15			-			
 SYNPUFOMOP1KREDSHIFTDATAPREPARATION	encounter_concept_joined	S3	dataiku-managed-storage	yes	3			-			
@@ -182,7 +182,7 @@ SYNPUFOMOP100KDATAPREPARATION	care_site_c100k_sf	Snowflake	managed-snowflake	yes
 SYNPUFOMOP100KDATAPREPARATION	concept	S3	dataiku-managed-storage	yes	10	s3	concept	yes	6088813	metric	
 SYNPUFOMOP100KDATAPREPARATION	concept_ancestor_sf	Snowflake	managed-snowflake	yes	4	snowflake	concept_ancestor	no		sql	1953178d-int2_node-f67415e3_SYNPUFOMOP100KDATAPREPARATION"' does not exist or not authorized. Your primary role BS_PLATFORM_DESIGN or one of
 SYNPUFOMOP100KDATAPREPARATION	concept_relationship	S3	dataiku-managed-storage	yes	6			-			
-SYNPUFOMOP100KDATAPREPARATION	concept_relationship_sf	Snowflake	managed-snowflake	yes	6			-			
+SYNPUFOMOP100KDATAPREPARATION	concept_relationship_sf	Snowflake	managed-snowflake	yes	6	snowflake	concept_relationship	-			
 SYNPUFOMOP100KDATAPREPARATION	concept_sf	Snowflake	managed-snowflake	yes	10	snowflake	concept	no		sql	1953178d-int2_node-f67415e3_SYNPUFOMOP100KDATAPREPARATION"' does not exist or not authorized. Your primary role BS_PLATFORM_DESIGN or one of
 SYNPUFOMOP100KDATAPREPARATION	condition_era	S3	hls-synth-patient	no	6			-			
 SYNPUFOMOP100KDATAPREPARATION	condition_era_100k_db	S3	dataiku-managed-storage	yes	6	s3	condition_era	yes	9788262	metric	
@@ -252,7 +252,7 @@ SYNPUFOMOP23DATAPREPARATION	care_site_2_3_pc_db	S3	dataiku-managed-storage	yes	6
 SYNPUFOMOP23DATAPREPARATION	computed_visit_occurrence_stacked	S3	dataiku-managed-storage	yes	17			-			
 SYNPUFOMOP23DATAPREPARATION	concept_ancestor_db	S3	dataiku-managed-storage	yes	4	s3	concept_ancestor	yes	72374967	metric	
 SYNPUFOMOP23DATAPREPARATION	concept_db	S3	dataiku-managed-storage	yes	10	s3	concept	yes	6088813	metric	
-SYNPUFOMOP23DATAPREPARATION	concept_relationship_db	S3	dataiku-managed-storage	yes	6			-			
+SYNPUFOMOP23DATAPREPARATION	concept_relationship_db	S3	dataiku-managed-storage	yes	6	s3	concept_relationship	-			
 SYNPUFOMOP23DATAPREPARATION	condition_era_2_3_pc	S3	dataiku-managed-storage	yes	6			yes	223393336	metric	
 SYNPUFOMOP23DATAPREPARATION	condition_era_2_3_pc_1	S3	dataiku-managed-storage	yes	6			-			
 SYNPUFOMOP23DATAPREPARATION	condition_era_2_3_pc_2	S3	dataiku-managed-storage	yes	6			-			
@@ -332,7 +332,7 @@ SYNPUFOMOP23DATAPREPARATION	visit_occurrence_2_3_pc_db	S3	dataiku-managed-storag
 DATABRICKSSYNPUFOMOP23DATAPREPERATION	care_site_db	Databricks	bs-databricks	yes	6			-			
 DATABRICKSSYNPUFOMOP23DATAPREPERATION	concept_ancestor_db	Databricks	bs-databricks	yes	4	databricks	concept_ancestor	yes	72374967	sql	
 DATABRICKSSYNPUFOMOP23DATAPREPERATION	concept_db	Databricks	bs-databricks	yes	10	databricks	concept	unknown		sql	ncept_db`': [Databricks][JDBCDriver](500157) Socket timeout expired when executing query: SELECT COUNT(*) AS n FROM `se-sandbox`.`business_s
-DATABRICKSSYNPUFOMOP23DATAPREPERATION	concept_relationship_db	Databricks	bs-databricks	yes	6			-			
+DATABRICKSSYNPUFOMOP23DATAPREPERATION	concept_relationship_db	Databricks	bs-databricks	yes	6	databricks	concept_relationship	-			
 DATABRICKSSYNPUFOMOP23DATAPREPERATION	condition_era_db	Databricks	bs-databricks	yes	6	databricks	condition_era	yes	223393336	sql	
 DATABRICKSSYNPUFOMOP23DATAPREPERATION	condition_occurrence_db	Databricks	bs-databricks	yes	16	databricks	condition_occurrence	yes	252664961	sql	
 DATABRICKSSYNPUFOMOP23DATAPREPERATION	condition_test	Databricks	bs-databricks	yes	16			-			
@@ -372,7 +372,7 @@ DEMO_SF_OMOP2M_DATAPREP	computed_visit_occurrence_stacked	Snowflake	managed-snow
 DEMO_SF_OMOP2M_DATAPREP	concept_ancestor_db	Snowflake	managed-snowflake	yes	4	snowflake	concept_ancestor	no		sql	space-1953178d-int2_node-f67415e3_DEMO_SF_OMOP2M_DATAPREP"' does not exist or not authorized. Your primary role BS_PLATFORM_DESIGN or one of
 DEMO_SF_OMOP2M_DATAPREP	concept_class_db	Snowflake	managed-snowflake	yes	3			-			
 DEMO_SF_OMOP2M_DATAPREP	concept_db	Snowflake	managed-snowflake	yes	10	snowflake	concept	no		sql	space-1953178d-int2_node-f67415e3_DEMO_SF_OMOP2M_DATAPREP"' does not exist or not authorized. Your primary role BS_PLATFORM_DESIGN or one of
-DEMO_SF_OMOP2M_DATAPREP	concept_relationship_db	Snowflake	managed-snowflake	yes	6			-			
+DEMO_SF_OMOP2M_DATAPREP	concept_relationship_db	Snowflake	managed-snowflake	yes	6	snowflake	concept_relationship	-			
 DEMO_SF_OMOP2M_DATAPREP	concept_synonym_db	Snowflake	managed-snowflake	yes	3			-			
 DEMO_SF_OMOP2M_DATAPREP	condition_era_2_3_pc	Snowflake	managed-snowflake	yes	6			-			
 DEMO_SF_OMOP2M_DATAPREP	condition_era_2_3_pc_1	Snowflake	managed-snowflake	yes	6			-			
@@ -456,7 +456,7 @@ DEMO_SF_OMOP2M_DATAPREP	visit_occurrence_2_3_pc_db	Snowflake	managed-snowflake	y
 DEMO_SF_OMOP2M_DATAPREP	vocabulary_db	Snowflake	managed-snowflake	yes	5			-			
 SOL_RWD_COHORT_DISCOVERY	analysis_ref	Snowflake	bs-snowflake	yes	7			-			
 SOL_RWD_COHORT_DISCOVERY	characterization_latest	Snowflake	bs-snowflake	yes	3			-			
-SOL_RWD_COHORT_DISCOVERY	characterization_log	Snowflake	bs-snowflake	yes	6			-			
+SOL_RWD_COHORT_DISCOVERY	characterization_log	Snowflake	bs-snowflake	yes	7			-			
 SOL_RWD_COHORT_DISCOVERY	charlson_concepts	Snowflake	bs-snowflake	yes	2			-			
 SOL_RWD_COHORT_DISCOVERY	charlson_score_occurrence	Snowflake	bs-snowflake	yes	9			-			
 SOL_RWD_COHORT_DISCOVERY	charlson_scoring	UploadedFiles	filesystem_managed	no	3			-			
@@ -471,6 +471,7 @@ SOL_RWD_COHORT_DISCOVERY	comparison_filter	Snowflake	bs-snowflake	yes	4			-
 SOL_RWD_COHORT_DISCOVERY	comparison_requests	Snowflake	bs-snowflake	yes	4			-			
 SOL_RWD_COHORT_DISCOVERY	concept	Snowflake	bs-snowflake	yes	10			-			
 SOL_RWD_COHORT_DISCOVERY	concept_ancestor	Snowflake	bs-snowflake	yes	4			-			
+SOL_RWD_COHORT_DISCOVERY	concept_relationship	Snowflake	bs-snowflake	yes	6			-			
 SOL_RWD_COHORT_DISCOVERY	condition_era	Snowflake	bs-snowflake	yes	6			-			
 SOL_RWD_COHORT_DISCOVERY	condition_group_occurrence	Snowflake	bs-snowflake	yes	5			-			
 SOL_RWD_COHORT_DISCOVERY	condition_groups	Snowflake	bs-snowflake	yes	3			-			
@@ -497,19 +498,26 @@ SOL_RWD_COHORT_DISCOVERY	observation_period	Snowflake	bs-snowflake	yes	5			-
 SOL_RWD_COHORT_DISCOVERY	observation_period_joined	Snowflake	bs-snowflake	yes	5			-			
 SOL_RWD_COHORT_DISCOVERY	observation_period_quarter_exploded	Snowflake	bs-snowflake	yes	7			-			
 SOL_RWD_COHORT_DISCOVERY	observation_period_quarter_exploded_by_QUARTER	Snowflake	bs-snowflake	yes	2			-			
-SOL_RWD_COHORT_DISCOVERY	patient_cov_charlson_index	Snowflake	bs-snowflake	yes	5			-			
-SOL_RWD_COHORT_DISCOVERY	patient_cov_condition_group_era_long_term	Snowflake	bs-snowflake	yes	5			-			
-SOL_RWD_COHORT_DISCOVERY	patient_cov_demographics_age	Snowflake	bs-snowflake	yes	5			-			
-SOL_RWD_COHORT_DISCOVERY	patient_cov_demographics_age_group	Snowflake	bs-snowflake	yes	5			-			
-SOL_RWD_COHORT_DISCOVERY	patient_cov_demographics_gender	Snowflake	bs-snowflake	yes	5			-			
-SOL_RWD_COHORT_DISCOVERY	patient_cov_demographics_post_observation_time	Snowflake	bs-snowflake	yes	5			-			
-SOL_RWD_COHORT_DISCOVERY	patient_cov_demographics_prior_observation_time	Snowflake	bs-snowflake	yes	5			-			
-SOL_RWD_COHORT_DISCOVERY	patient_cov_demographics_race	Snowflake	bs-snowflake	yes	5			-			
-SOL_RWD_COHORT_DISCOVERY	patient_cov_demographics_time_in_cohort	Snowflake	bs-snowflake	yes	5			-			
-SOL_RWD_COHORT_DISCOVERY	patient_cov_drug_group_era_long_term	Snowflake	bs-snowflake	yes	5			-			
-SOL_RWD_COHORT_DISCOVERY	patient_cov_log	Snowflake	bs-snowflake	yes	18			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_condition	Snowflake	bs-snowflake	yes	6			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_demographics	Snowflake	bs-snowflake	yes	6			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_device	Snowflake	bs-snowflake	yes	6			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_drug	Snowflake	bs-snowflake	yes	6			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_log	Snowflake	bs-snowflake	yes	10			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_measurement	Snowflake	bs-snowflake	yes	6			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_observation	Snowflake	bs-snowflake	yes	6			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_procedure	Snowflake	bs-snowflake	yes	6			-			
 SOL_RWD_COHORT_DISCOVERY	patient_cov_ref	Snowflake	bs-snowflake	yes	10			-			
-SOL_RWD_COHORT_DISCOVERY	patient_cov_visit_concept_count_long_term	Snowflake	bs-snowflake	yes	5			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_ref_condition	Snowflake	bs-snowflake	yes	9			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_ref_demographics	Snowflake	bs-snowflake	yes	9			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_ref_device	Snowflake	bs-snowflake	yes	9			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_ref_drug	Snowflake	bs-snowflake	yes	9			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_ref_measurement	Snowflake	bs-snowflake	yes	9			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_ref_observation	Snowflake	bs-snowflake	yes	9			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_ref_procedure	Snowflake	bs-snowflake	yes	9			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_ref_risk_score	Snowflake	bs-snowflake	yes	9			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_ref_visit	Snowflake	bs-snowflake	yes	9			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_risk_score	Snowflake	bs-snowflake	yes	6			-			
+SOL_RWD_COHORT_DISCOVERY	patient_cov_visit	Snowflake	bs-snowflake	yes	6			-			
 SOL_RWD_COHORT_DISCOVERY	person	Snowflake	bs-snowflake	yes	19			-			
 SOL_RWD_COHORT_DISCOVERY	person_location_joined	Snowflake	bs-snowflake	yes	13			-			
 SOL_RWD_COHORT_DISCOVERY	procedure_occurrence	Snowflake	bs-snowflake	yes	14			-			
@@ -807,7 +815,7 @@ PREP_RWD_S3_1K	CDM_VISIT_OCCURRENCE_1k	S3	dataiku-managed-storage	yes	17			-
 PREP_RWD_S3_1K	US_States	UploadedFiles	dataiku-managed-storage	no	2			-			
 PREP_RWD_S3_1K	concept	S3	dataiku-managed-storage	yes	10	s3	concept	yes		head	
 PREP_RWD_S3_1K	concept_ancestor	S3	dataiku-managed-storage	yes	4	s3	concept_ancestor	yes		head	
-PREP_RWD_S3_1K	concept_relationship	S3	dataiku-managed-storage	yes	6			yes		head	
+PREP_RWD_S3_1K	concept_relationship	S3	dataiku-managed-storage	yes	6	s3	concept_relationship	yes		head	
 PREP_RWD_S3_1K	condition_era	S3	dataiku-managed-storage	yes	6	s3	condition_era	yes		head	
 PREP_RWD_S3_1K	condition_occurrence	S3	dataiku-managed-storage	yes	16	s3	condition_occurrence	yes		head	
 PREP_RWD_S3_1K	death	S3	dataiku-managed-storage	yes	7	s3	death	yes		head	
@@ -832,7 +840,7 @@ PREP_RWD_S3_100K	AT_CONCEPT_ANCESTOR	S3	hls-synth-patient	no	4			-
 PREP_RWD_S3_100K	AT_CONCEPT_RELATIONSHIP	S3	hls-synth-patient	no	6			-			
 PREP_RWD_S3_100K	concept	S3	dataiku-managed-storage	yes	10	s3	concept	yes	6088813	metric	
 PREP_RWD_S3_100K	concept_ancestor	S3	dataiku-managed-storage	yes	4	s3	concept_ancestor	yes	72374967	metric	
-PREP_RWD_S3_100K	concept_relationship	S3	dataiku-managed-storage	yes	6			yes		head	
+PREP_RWD_S3_100K	concept_relationship	S3	dataiku-managed-storage	yes	6	s3	concept_relationship	yes		head	
 PREP_RWD_S3_100K	condition_era	S3	dataiku-managed-storage	yes	6	s3	condition_era	yes	9788262	metric	
 PREP_RWD_S3_100K	condition_occurrence	S3	dataiku-managed-storage	yes	15	s3	condition_occurrence	yes	12695221	metric	
 PREP_RWD_S3_100K	death	S3	dataiku-managed-storage	yes	7	s3	death	yes	4635	metric	
@@ -883,7 +891,7 @@ PREP_RWD_S3_2M3	care_site_2_3_pc_3	S3	dataiku-managed-storage	yes	6			-
 PREP_RWD_S3_2M3	care_site_2_3_pc_db	S3	dataiku-managed-storage	yes	6			-			
 PREP_RWD_S3_2M3	concept	S3	dataiku-managed-storage	yes	10	s3	concept	yes		head	
 PREP_RWD_S3_2M3	concept_ancestor	S3	dataiku-managed-storage	yes	4	s3	concept_ancestor	yes		head	
-PREP_RWD_S3_2M3	concept_relationship	S3	dataiku-managed-storage	yes	6			yes		head	
+PREP_RWD_S3_2M3	concept_relationship	S3	dataiku-managed-storage	yes	6	s3	concept_relationship	yes		head	
 PREP_RWD_S3_2M3	condition_era	S3	dataiku-managed-storage	yes	6	s3	condition_era	yes		head	
 PREP_RWD_S3_2M3	condition_era_2_3_pc	S3	dataiku-managed-storage	yes	6			-			
 PREP_RWD_S3_2M3	condition_era_2_3_pc_1	S3	dataiku-managed-storage	yes	6			-			
@@ -964,7 +972,7 @@ PREP_RWD_S3_2M3	visit_occurrence_2_3_pc_db	S3	dataiku-managed-storage	yes	17			-
 PREP_RWD_S3_2M3	visit_occurrence_inpatient	S3	dataiku-managed-storage	yes	17			-			
 PREP_RWD_S3_2M3	visit_occurrence_stacked	S3	dataiku-managed-storage	yes	17			-			
 PREP_RWD_SF_1K	concept_ancestor_sf	Snowflake	bs-snowflake	yes	4	snowflake	concept_ancestor	yes	72374967	sql	
-PREP_RWD_SF_1K	concept_relationship_sf	Snowflake	bs-snowflake	yes	6			-			
+PREP_RWD_SF_1K	concept_relationship_sf	Snowflake	bs-snowflake	yes	6	snowflake	concept_relationship	yes	38570316	sql	
 PREP_RWD_SF_1K	concept_sf	Snowflake	bs-snowflake	yes	10	snowflake	concept	yes	6088813	sql	
 PREP_RWD_SF_1K	condition_era_sf	Snowflake	bs-snowflake	yes	6	snowflake	condition_era	yes	121386	sql	
 PREP_RWD_SF_1K	condition_occurrence_sf	Snowflake	bs-snowflake	yes	16	snowflake	condition_occurrence	yes	160322	sql	
@@ -980,7 +988,7 @@ PREP_RWD_SF_1K	person_sf	Snowflake	bs-snowflake	yes	19	snowflake	person	yes	1000
 PREP_RWD_SF_1K	procedure_occurrence_sf	Snowflake	bs-snowflake	yes	14	snowflake	procedure_occurrence	yes	62189	sql	
 PREP_RWD_SF_1K	visit_occurrence_sf	Snowflake	bs-snowflake	yes	17	snowflake	visit_occurrence	yes	17904	sql	
 PREP_RWD_SF_100K	concept_ancestor_sf	Snowflake	bs-snowflake	yes	4	snowflake	concept_ancestor	yes	72374967	sql	
-PREP_RWD_SF_100K	concept_relationship_sf	Snowflake	bs-snowflake	yes	6			-			
+PREP_RWD_SF_100K	concept_relationship_sf	Snowflake	bs-snowflake	yes	6	snowflake	concept_relationship	-			
 PREP_RWD_SF_100K	concept_sf	Snowflake	bs-snowflake	yes	10	snowflake	concept	yes	6088813	sql	
 PREP_RWD_SF_100K	condition_era_sf	Snowflake	bs-snowflake	yes	6	snowflake	condition_era	yes	9788262	sql	
 PREP_RWD_SF_100K	condition_occurrence_sf	Snowflake	bs-snowflake	yes	15	snowflake	condition_occurrence	yes	12695221	sql	
@@ -997,7 +1005,7 @@ PREP_RWD_SF_100K	procedure_occurrence_sf	Snowflake	bs-snowflake	yes	13	snowflake
 PREP_RWD_SF_100K	visit_occurrence_sf	Snowflake	bs-snowflake	yes	17	snowflake	visit_occurrence	yes	1802032	sql	
 PREP_RWD_DB_1K	concept_ancestor_db	Databricks	bs-databricks-per-user	yes	4	databricks	concept_ancestor	yes	72374967	sql	
 PREP_RWD_DB_1K	concept_db	Databricks	bs-databricks-per-user	yes	10	databricks	concept	yes	6088813	sql	
-PREP_RWD_DB_1K	concept_relationship_db	Databricks	bs-databricks-per-user	yes	6			-			
+PREP_RWD_DB_1K	concept_relationship_db	Databricks	bs-databricks-per-user	yes	6	databricks	concept_relationship	-			
 PREP_RWD_DB_1K	condition_era_db	Databricks	bs-databricks-per-user	yes	6	databricks	condition_era	yes	121386	sql	
 PREP_RWD_DB_1K	condition_occurrence_db	Databricks	bs-databricks-per-user	yes	16	databricks	condition_occurrence	yes	160322	sql	
 PREP_RWD_DB_1K	death_db	Databricks	bs-databricks-per-user	yes	7	databricks	death	yes	45	sql	
@@ -1012,7 +1020,7 @@ PREP_RWD_DB_1K	person_db	Databricks	bs-databricks-per-user	yes	19	databricks	per
 PREP_RWD_DB_1K	procedure_occurrence_db	Databricks	bs-databricks-per-user	yes	14	databricks	procedure_occurrence	yes	62189	sql	
 PREP_RWD_DB_1K	visit_occurrence_db	Databricks	bs-databricks-per-user	yes	17	databricks	visit_occurrence	yes	17904	sql	
 PREP_RWD_RS_1K	concept_ancestor_rs	Redshift	redshift-solutions	yes	4	redshift	concept_ancestor	yes	72374967	sql	
-PREP_RWD_RS_1K	concept_relationship_rs	Redshift	redshift-solutions	yes	6			-			
+PREP_RWD_RS_1K	concept_relationship_rs	Redshift	redshift-solutions	yes	6	redshift	concept_relationship	yes	38570316	sql	
 PREP_RWD_RS_1K	concept_rs	Redshift	redshift-solutions	yes	10	redshift	concept	yes	6088813	sql	
 PREP_RWD_RS_1K	condition_era_rs	Redshift	redshift-solutions	yes	6	redshift	condition_era	yes	121386	sql	
 PREP_RWD_RS_1K	condition_occurrence_rs	Redshift	redshift-solutions	yes	16	redshift	condition_occurrence	yes	160322	sql	
@@ -1028,7 +1036,7 @@ PREP_RWD_RS_1K	person_rs	Redshift	redshift-solutions	yes	19	redshift	person	yes	
 PREP_RWD_RS_1K	procedure_occurrence_rs	Redshift	redshift-solutions	yes	14	redshift	procedure_occurrence	yes	62189	sql	
 PREP_RWD_RS_1K	visit_occurrence_rs	Redshift	redshift-solutions	yes	17	redshift	visit_occurrence	yes	17904	sql	
 DEMO_SF_PREP_OMOP_2M3	concept_ancestor_sf	Snowflake	bs-snowflake	yes	4	snowflake	concept_ancestor	yes	72374967	sql	
-DEMO_SF_PREP_OMOP_2M3	concept_relationship_sf	Snowflake	bs-snowflake	yes	6			-			
+DEMO_SF_PREP_OMOP_2M3	concept_relationship_sf	Snowflake	bs-snowflake	yes	6	snowflake	concept_relationship	-			
 DEMO_SF_PREP_OMOP_2M3	concept_sf	Snowflake	bs-snowflake	yes	10	snowflake	concept	yes	6088813	sql	
 DEMO_SF_PREP_OMOP_2M3	condition_era_sf	Snowflake	bs-snowflake	yes	6	snowflake	condition_era	yes	223393336	sql	
 DEMO_SF_PREP_OMOP_2M3	condition_occurrence_sf	Snowflake	bs-snowflake	yes	16	snowflake	condition_occurrence	yes	289182385	sql	

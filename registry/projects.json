@@ -51,7 +51,8 @@
           "drug_era": "CDM_DRUG_ERA_1k",
           "condition_era": "CDM_CONDITION_ERA_1k",
           "concept": "concept",
-          "concept_ancestor": "concept_ancestor"
+          "concept_ancestor": "concept_ancestor",
+          "concept_relationship": "concept_relationship"
         },
         "redshift": {
           "person": "CDM_PERSON_rs",
@@ -68,7 +69,8 @@
           "drug_era": "CDM_DRUG_ERA_rs",
           "condition_era": "CDM_CONDITION_ERA_rs",
           "concept": "concept_rs",
-          "concept_ancestor": "concept_ancestor_rs"
+          "concept_ancestor": "concept_ancestor_rs",
+          "concept_relationship": null
         },
         "databricks": {
           "person": "CDM_PERSON_db",
@@ -85,7 +87,8 @@
           "drug_era": "CDM_DRUG_ERA_db",
           "condition_era": "CDM_CONDITION_ERA_db",
           "concept": "concept_for_db",
-          "concept_ancestor": "concept_ancestor_db"
+          "concept_ancestor": "concept_ancestor_db",
+          "concept_relationship": null
         },
         "snowflake": {
           "person": "CDM_PERSON_sf",
@@ -102,7 +105,8 @@
           "drug_era": "CDM_DRUG_ERA_sf",
           "condition_era": "CDM_CONDITION_ERA_sf",
           "concept": "concept_sf",
-          "concept_ancestor": "concept_ancestor_sf"
+          "concept_ancestor": "concept_ancestor_sf",
+          "concept_relationship": "concept_relationship_sf"
         }
       }
     },
@@ -138,7 +142,8 @@
           "drug_era": "CDM_DRUG_ERA_1k",
           "condition_era": "CDM_CONDITION_ERA_1k",
           "concept": "concept",
-          "concept_ancestor": "concept_ancestor"
+          "concept_ancestor": "concept_ancestor",
+          "concept_relationship": "concept_relationship"
         }
       }
     },
@@ -174,7 +179,8 @@
           "drug_era": "CDM_DRUG_ERA_1k",
           "condition_era": "CDM_CONDITION_ERA_1k",
           "concept": "concept_db",
-          "concept_ancestor": "concept_ancestor"
+          "concept_ancestor": "concept_ancestor",
+          "concept_relationship": "concept_relationship"
         }
       }
     },
@@ -213,7 +219,8 @@
           "drug_era": "drug_era_100k_sf",
           "condition_era": "condition_era_100k_sf",
           "concept": "concept_sf",
-          "concept_ancestor": "concept_ancestor_sf"
+          "concept_ancestor": "concept_ancestor_sf",
+          "concept_relationship": "concept_relationship_sf"
         },
         "s3": {
           "person": "person_100k_db",
@@ -230,7 +237,8 @@
           "drug_era": "drug_era_100k_db",
           "condition_era": "condition_era_100k_db",
           "concept": "concept",
-          "concept_ancestor": null
+          "concept_ancestor": null,
+          "concept_relationship": null
         }
       }
     },
@@ -267,7 +275,8 @@
           "drug_era": "drug_era_2_3_pc_db",
           "condition_era": "condition_era_2_3_pc_db",
           "concept": "concept_db",
-          "concept_ancestor": "concept_ancestor_db"
+          "concept_ancestor": "concept_ancestor_db",
+          "concept_relationship": "concept_relationship_db"
         }
       }
     },
@@ -303,7 +312,8 @@
           "drug_era": "drug_era_db",
           "condition_era": "condition_era_db",
           "concept": "concept_db",
-          "concept_ancestor": "concept_ancestor_db"
+          "concept_ancestor": "concept_ancestor_db",
+          "concept_relationship": "concept_relationship_db"
         }
       }
     },
@@ -339,7 +349,8 @@
           "drug_era": "drug_era_2_3_pc_db",
           "condition_era": "condition_era_2_3_pc_db",
           "concept": "concept_db",
-          "concept_ancestor": "concept_ancestor_db"
+          "concept_ancestor": "concept_ancestor_db",
+          "concept_relationship": "concept_relationship_db"
         }
       }
     },
@@ -362,7 +373,7 @@
       "library": {
         "python/solution": {
           "branch": "solution-revision-v1-2",
-          "hash": "b15b6ff464"
+          "hash": "f8ba93b64c"
         },
         "python/ds_common": {
           "branch": "v2-3-1",
@@ -516,7 +527,8 @@
           "drug_era": "drug_era",
           "condition_era": "condition_era",
           "concept": "concept",
-          "concept_ancestor": "concept_ancestor"
+          "concept_ancestor": "concept_ancestor",
+          "concept_relationship": "concept_relationship"
         }
       }
     },
@@ -553,7 +565,8 @@
           "drug_era": "drug_era",
           "condition_era": "condition_era",
           "concept": "concept",
-          "concept_ancestor": "concept_ancestor"
+          "concept_ancestor": "concept_ancestor",
+          "concept_relationship": "concept_relationship"
         }
       }
     },
@@ -590,7 +603,8 @@
           "drug_era": "drug_era",
           "condition_era": "condition_era",
           "concept": "concept",
-          "concept_ancestor": "concept_ancestor"
+          "concept_ancestor": "concept_ancestor",
+          "concept_relationship": "concept_relationship"
         }
       }
     },
@@ -628,7 +642,8 @@
           "drug_era": "drug_era_sf",
           "condition_era": "condition_era_sf",
           "concept": "concept_sf",
-          "concept_ancestor": "concept_ancestor_sf"
+          "concept_ancestor": "concept_ancestor_sf",
+          "concept_relationship": "concept_relationship_sf"
         }
       }
     },
@@ -666,7 +681,8 @@
           "drug_era": "drug_era_sf",
           "condition_era": "condition_era_sf",
           "concept": "concept_sf",
-          "concept_ancestor": "concept_ancestor_sf"
+          "concept_ancestor": "concept_ancestor_sf",
+          "concept_relationship": "concept_relationship_sf"
         }
       }
     },
@@ -704,7 +720,8 @@
           "drug_era": "drug_era_db",
           "condition_era": "condition_era_db",
           "concept": "concept_db",
-          "concept_ancestor": "concept_ancestor_db"
+          "concept_ancestor": "concept_ancestor_db",
+          "concept_relationship": "concept_relationship_db"
         }
       }
     },
@@ -742,7 +759,8 @@
           "drug_era": "drug_era_rs",
           "condition_era": "condition_era_rs",
           "concept": "concept_rs",
-          "concept_ancestor": "concept_ancestor_rs"
+          "concept_ancestor": "concept_ancestor_rs",
+          "concept_relationship": "concept_relationship_rs"
         }
       }
     },
@@ -780,7 +798,8 @@
           "drug_era": "drug_era_sf",
           "condition_era": "condition_era_sf",
           "concept": "concept_sf",
-          "concept_ancestor": "concept_ancestor_sf"
+          "concept_ancestor": "concept_ancestor_sf",
+          "concept_relationship": "concept_relationship_sf"
         }
       }
     }

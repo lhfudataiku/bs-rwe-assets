@@ -583,7 +583,7 @@ text of "Choose Patient Covariates") and in the wiki, not filtered in the SQL.
 
 ### OD-54 A tenth recipe writes `patient_cov_ref` and `patient_cov_log`
 
-*2026-12-01 · R9 · owner*
+*2026-12-01 · R9 · owner* · replaced by [OD-58](decisions.md#od-58-each-domain-recipe-logs-its-own-runs-stack-recipes-make-the-reference-and-the-log)
 
 The nine domain recipes write only their own domain dataset. **A tenth recipe, after the nine,
 writes `patient_cov_ref` and `patient_cov_log`**, so each dataset has one writer, as DSS expects. It
@@ -615,6 +615,26 @@ datasets more.
 version and the analysis ids). A cohort characterized with another set, as every cohort before the
 35, shows **Analyses changed since characterized** and is ticked *In batch* and *Replace* by default,
 so one run brings every cohort onto the 35. The population is redone in the same case.
+
+### OD-58 Each domain recipe logs its own runs; Stack recipes make the reference and the log
+
+*2026-12-02 · R9 · owner* · from W4b.10, replaces [OD-54](decisions.md#od-54-a-tenth-recipe-writes-patient_cov_ref-and-patient_cov_log)
+and the record part of [OD-56](decisions.md#od-56-each-domain-recipe-writes-its-own-covariate-reference)
+
+The tenth recipe, `record_patient_covariates`, read each domain's outcome back from DSS's last
+build: more code than the job needs. **Each domain recipe writes three outputs**:
+`patient_cov_<domain>`, `patient_cov_ref_<domain>` (each row naming its domain dataset) and
+`patient_cov_log_<domain>`, one row per cohort and run, SUCCESS with its entries and rows written or
+FAILED with the error, written as `characterize_cohorts` writes `characterization_log`. **Two Stack
+recipes**, `stack_patient_cov_ref` and `stack_patient_cov_log`, make `patient_cov_ref` and
+`patient_cov_log` from the nine; the scenario builds them in a step that runs always.
+
+**Nothing clears the saved batch.** An analysis of a saved entry is pending until its domain logs
+SUCCESS for it at or after the entry was saved; an entry with nothing pending has expired. A run
+after a failure redoes only the domains that failed. An analysis counts as extracted once a SUCCESS
+row of its domain lists it; the tile shows *Extraction failed* while any domain's latest run for the
+cohort failed. A domain recipe that dies before it can write (its Python environment, say) leaves
+no row: its analyses stay pending and the job log has the reason.
 
 ## Register candidates
 

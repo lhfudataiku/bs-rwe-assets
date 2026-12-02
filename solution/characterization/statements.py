@@ -225,8 +225,10 @@ def count_query(cohort_name):
             % cohort_name)
 
 
-def log_statement(path, rows, connection_type):
-    """Append rows [run_timestamp, cohort id, build_timestamp, count, status, error, analysis_set] to the log."""
+def log_statement(path, rows, connection_type, columns=None):
+    """Append rows to a log, in `columns` order ([(name, kind)]): by default `characterization_log`'s
+    [run_timestamp, cohort id, build_timestamp, count, status, error, analysis_set]. The extract's
+    domain logs use it too."""
     values = ",\n".join("(" + ", ".join(sql_literal(v, connection_type) for v in row) + ")" for row in rows)
-    columns = ", ".join(c for c, _ in RESULT_TABLES["characterization_log"])
+    columns = ", ".join(c for c, _ in (columns or RESULT_TABLES["characterization_log"]))
     return ["INSERT INTO %s (%s)\nVALUES\n%s" % (path, columns, values)]

@@ -4,7 +4,7 @@
 > agents · **Authority:** router for the v1.2 revision of `SOL_RWD_COHORT_DISCOVERY` and its ID scheme ·
 > **Update when:** a file in this folder is added, split or changes role, or an ID is added.
 
-**Status (2026-12-01).** W0–W4 are done; W4b is reopened for 35 analyses (W4b.7–W4b.12, OD-46–OD-57): W4b.7 rendered and measured, W4b.8's owner decisions taken, W4b.9 built in the repo and at its gate (OD-56, OD-57); W5 (release check, wiki) follows. The revision ships as
+**Status (2026-12-01).** W0–W4 are done; W4b is reopened for 35 analyses (W4b.7–W4b.12, OD-46–OD-58): W4b.7 rendered and measured, W4b.8's owner decisions taken, W4b.9 built in the repo and at its gate (OD-56, OD-57); W5 (release check, wiki) follows. The revision ships as
 1.2.0 from branch `solution-revision-v1-2` and is phase 4 (E5) of the
 [migration plan](../migration-revision-plan.md).
 

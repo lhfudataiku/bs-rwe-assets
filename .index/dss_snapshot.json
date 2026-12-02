@@ -25,7 +25,7 @@
   "TMP_RWD_SF_COLCASE_TEST",
   "TMP_RWD_SOL_V112_TEST"
  ],
- "dss_project_count": 1321,
+ "dss_project_count": 1322,
  "external_projects": {
   "SNOWFLAKESYNPUFOMOP23DATAPREPERATION": false
  },
@@ -21121,6 +21121,12 @@
      ],
      "connection": "redshift-solutions",
      "managed": true,
+     "probe": {
+      "built": "yes",
+      "error": "",
+      "rows": 38570316,
+      "source": "sql"
+     },
      "type": "Redshift"
     },
     "concept_rs": {
@@ -22055,7 +22061,7 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-11-30T20:56Z",
+   "fetched_at": "2026-12-01T22:46Z",
    "flow_sources": [
     "PREP_RWD_S3_1K.concept",
     "PREP_RWD_S3_1K.concept_ancestor",
@@ -22076,7 +22082,7 @@
    ],
    "git_references": {},
    "name": "PREP RWD RS 1K",
-   "probed_at": "2026-11-30T20:56Z",
+   "probed_at": "2026-12-01T22:47Z",
    "variables": {
     "local": {},
     "standard": {}
@@ -27411,7 +27417,7 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-11-30T21:59Z",
+   "fetched_at": "2026-12-01T22:46Z",
    "flow_sources": [
     "ATHENA_CONCEPT",
     "ATHENA_CONCEPT_ANCESTOR",
@@ -27435,7 +27441,7 @@
    ],
    "git_references": {},
    "name": "PREP RWD S3 1K",
-   "probed_at": "2026-11-30T21:59Z",
+   "probed_at": "2026-12-01T22:47Z",
    "variables": {
     "local": {},
     "standard": {}
@@ -33800,6 +33806,12 @@
      ],
      "connection": "bs-snowflake",
      "managed": true,
+     "probe": {
+      "built": "yes",
+      "error": "",
+      "rows": 38570316,
+      "source": "sql"
+     },
      "type": "Snowflake"
     },
     "concept_sf": {
@@ -34734,7 +34746,7 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-11-30T20:56Z",
+   "fetched_at": "2026-12-01T22:46Z",
    "flow_sources": [
     "PREP_RWD_S3_1K.concept",
     "PREP_RWD_S3_1K.concept_ancestor",
@@ -34755,7 +34767,7 @@
    ],
    "git_references": {},
    "name": "PREP RWD SF 1K",
-   "probed_at": "2026-11-30T20:56Z",
+   "probed_at": "2026-12-01T22:47Z",
    "variables": {
     "local": {},
     "standard": {}
@@ -37400,6 +37412,10 @@
       [
        "ERROR",
        "string"
+      ],
+      [
+       "ANALYSIS_SET",
+       "string"
       ]
      ],
      "connection": "bs-snowflake",
@@ -37786,6 +37802,37 @@
       [
        "MAX_LEVELS_OF_SEPARATION",
        "int"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "concept_relationship": {
+     "columns": [
+      [
+       "CONCEPT_ID_1",
+       "int"
+      ],
+      [
+       "CONCEPT_ID_2",
+       "int"
+      ],
+      [
+       "RELATIONSHIP_ID",
+       "string"
+      ],
+      [
+       "VALID_START_DATE",
+       "dateonly"
+      ],
+      [
+       "VALID_END_DATE",
+       "dateonly"
+      ],
+      [
+       "INVALID_REASON",
+       "string"
       ]
      ],
      "connection": "bs-snowflake",
@@ -38946,7 +38993,7 @@
      "managed": true,
      "type": "Snowflake"
     },
-    "patient_cov_charlson_index": {
+    "patient_cov_condition": {
      "columns": [
       [
        "COHORT_DEFINITION_ID",
@@ -38959,6 +39006,10 @@
       [
        "COHORT_START_DATE",
        "dateonly"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
       ],
       [
        "COVARIATE_ID",
@@ -38973,7 +39024,7 @@
      "managed": true,
      "type": "Snowflake"
     },
-    "patient_cov_condition_group_era_long_term": {
+    "patient_cov_demographics": {
      "columns": [
       [
        "COHORT_DEFINITION_ID",
@@ -38986,6 +39037,10 @@
       [
        "COHORT_START_DATE",
        "dateonly"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
       ],
       [
        "COVARIATE_ID",
@@ -39000,7 +39055,7 @@
      "managed": true,
      "type": "Snowflake"
     },
-    "patient_cov_demographics_age": {
+    "patient_cov_device": {
      "columns": [
       [
        "COHORT_DEFINITION_ID",
@@ -39013,6 +39068,10 @@
       [
        "COHORT_START_DATE",
        "dateonly"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
       ],
       [
        "COVARIATE_ID",
@@ -39027,7 +39086,7 @@
      "managed": true,
      "type": "Snowflake"
     },
-    "patient_cov_demographics_age_group": {
+    "patient_cov_drug": {
      "columns": [
       [
        "COHORT_DEFINITION_ID",
@@ -39042,166 +39101,8 @@
        "dateonly"
       ],
       [
-       "COVARIATE_ID",
-       "bigint"
-      ],
-      [
-       "COVARIATE_VALUE",
-       "double"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
-    "patient_cov_demographics_gender": {
-     "columns": [
-      [
-       "COHORT_DEFINITION_ID",
-       "bigint"
-      ],
-      [
-       "SUBJECT_ID",
-       "bigint"
-      ],
-      [
-       "COHORT_START_DATE",
-       "dateonly"
-      ],
-      [
-       "COVARIATE_ID",
-       "bigint"
-      ],
-      [
-       "COVARIATE_VALUE",
-       "double"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
-    "patient_cov_demographics_post_observation_time": {
-     "columns": [
-      [
-       "COHORT_DEFINITION_ID",
-       "bigint"
-      ],
-      [
-       "SUBJECT_ID",
-       "bigint"
-      ],
-      [
-       "COHORT_START_DATE",
-       "dateonly"
-      ],
-      [
-       "COVARIATE_ID",
-       "bigint"
-      ],
-      [
-       "COVARIATE_VALUE",
-       "double"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
-    "patient_cov_demographics_prior_observation_time": {
-     "columns": [
-      [
-       "COHORT_DEFINITION_ID",
-       "bigint"
-      ],
-      [
-       "SUBJECT_ID",
-       "bigint"
-      ],
-      [
-       "COHORT_START_DATE",
-       "dateonly"
-      ],
-      [
-       "COVARIATE_ID",
-       "bigint"
-      ],
-      [
-       "COVARIATE_VALUE",
-       "double"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
-    "patient_cov_demographics_race": {
-     "columns": [
-      [
-       "COHORT_DEFINITION_ID",
-       "bigint"
-      ],
-      [
-       "SUBJECT_ID",
-       "bigint"
-      ],
-      [
-       "COHORT_START_DATE",
-       "dateonly"
-      ],
-      [
-       "COVARIATE_ID",
-       "bigint"
-      ],
-      [
-       "COVARIATE_VALUE",
-       "double"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
-    "patient_cov_demographics_time_in_cohort": {
-     "columns": [
-      [
-       "COHORT_DEFINITION_ID",
-       "bigint"
-      ],
-      [
-       "SUBJECT_ID",
-       "bigint"
-      ],
-      [
-       "COHORT_START_DATE",
-       "dateonly"
-      ],
-      [
-       "COVARIATE_ID",
-       "bigint"
-      ],
-      [
-       "COVARIATE_VALUE",
-       "double"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
-    "patient_cov_drug_group_era_long_term": {
-     "columns": [
-      [
-       "COHORT_DEFINITION_ID",
-       "bigint"
-      ],
-      [
-       "SUBJECT_ID",
-       "bigint"
-      ],
-      [
-       "COHORT_START_DATE",
-       "dateonly"
+       "ANALYSIS_ID",
+       "int"
       ],
       [
        "COVARIATE_ID",
@@ -39231,7 +39132,19 @@
        "string"
       ],
       [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
        "ENTRY_COUNT",
+       "bigint"
+      ],
+      [
+       "ROW_COUNT",
        "bigint"
       ],
       [
@@ -39245,50 +39158,99 @@
       [
        "SECONDS",
        "bigint"
-      ],
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_measurement": {
+     "columns": [
       [
-       "ROWS_DEMOGRAPHICS_GENDER",
+       "COHORT_DEFINITION_ID",
        "bigint"
       ],
       [
-       "ROWS_DEMOGRAPHICS_AGE",
+       "SUBJECT_ID",
        "bigint"
       ],
       [
-       "ROWS_DEMOGRAPHICS_AGE_GROUP",
+       "COHORT_START_DATE",
+       "dateonly"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "COVARIATE_ID",
        "bigint"
       ],
       [
-       "ROWS_DEMOGRAPHICS_RACE",
+       "COVARIATE_VALUE",
+       "double"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_observation": {
+     "columns": [
+      [
+       "COHORT_DEFINITION_ID",
        "bigint"
       ],
       [
-       "ROWS_DEMOGRAPHICS_PRIOR_OBSERVATION_TIME",
+       "SUBJECT_ID",
        "bigint"
       ],
       [
-       "ROWS_DEMOGRAPHICS_POST_OBSERVATION_TIME",
+       "COHORT_START_DATE",
+       "dateonly"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "COVARIATE_ID",
        "bigint"
       ],
       [
-       "ROWS_DEMOGRAPHICS_TIME_IN_COHORT",
+       "COVARIATE_VALUE",
+       "double"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_procedure": {
+     "columns": [
+      [
+       "COHORT_DEFINITION_ID",
        "bigint"
       ],
       [
-       "ROWS_CONDITION_GROUP_ERA_LONG_TERM",
+       "SUBJECT_ID",
        "bigint"
       ],
       [
-       "ROWS_DRUG_GROUP_ERA_LONG_TERM",
+       "COHORT_START_DATE",
+       "dateonly"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "COVARIATE_ID",
        "bigint"
       ],
       [
-       "ROWS_CHARLSON_INDEX",
-       "bigint"
-      ],
-      [
-       "ROWS_VISIT_CONCEPT_COUNT_LONG_TERM",
-       "bigint"
+       "COVARIATE_VALUE",
+       "double"
       ]
      ],
      "connection": "bs-snowflake",
@@ -39342,7 +39304,394 @@
      "managed": true,
      "type": "Snowflake"
     },
-    "patient_cov_visit_concept_count_long_term": {
+    "patient_cov_ref_condition": {
+     "columns": [
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_NAME",
+       "string"
+      ],
+      [
+       "CONCEPT_ID",
+       "bigint"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "ANALYSIS_NAME",
+       "string"
+      ],
+      [
+       "DOMAIN_ID",
+       "string"
+      ],
+      [
+       "START_DAY",
+       "int"
+      ],
+      [
+       "END_DAY",
+       "int"
+      ],
+      [
+       "IS_BINARY",
+       "string"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_ref_demographics": {
+     "columns": [
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_NAME",
+       "string"
+      ],
+      [
+       "CONCEPT_ID",
+       "bigint"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "ANALYSIS_NAME",
+       "string"
+      ],
+      [
+       "DOMAIN_ID",
+       "string"
+      ],
+      [
+       "START_DAY",
+       "int"
+      ],
+      [
+       "END_DAY",
+       "int"
+      ],
+      [
+       "IS_BINARY",
+       "string"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_ref_device": {
+     "columns": [
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_NAME",
+       "string"
+      ],
+      [
+       "CONCEPT_ID",
+       "bigint"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "ANALYSIS_NAME",
+       "string"
+      ],
+      [
+       "DOMAIN_ID",
+       "string"
+      ],
+      [
+       "START_DAY",
+       "int"
+      ],
+      [
+       "END_DAY",
+       "int"
+      ],
+      [
+       "IS_BINARY",
+       "string"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_ref_drug": {
+     "columns": [
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_NAME",
+       "string"
+      ],
+      [
+       "CONCEPT_ID",
+       "bigint"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "ANALYSIS_NAME",
+       "string"
+      ],
+      [
+       "DOMAIN_ID",
+       "string"
+      ],
+      [
+       "START_DAY",
+       "int"
+      ],
+      [
+       "END_DAY",
+       "int"
+      ],
+      [
+       "IS_BINARY",
+       "string"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_ref_measurement": {
+     "columns": [
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_NAME",
+       "string"
+      ],
+      [
+       "CONCEPT_ID",
+       "bigint"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "ANALYSIS_NAME",
+       "string"
+      ],
+      [
+       "DOMAIN_ID",
+       "string"
+      ],
+      [
+       "START_DAY",
+       "int"
+      ],
+      [
+       "END_DAY",
+       "int"
+      ],
+      [
+       "IS_BINARY",
+       "string"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_ref_observation": {
+     "columns": [
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_NAME",
+       "string"
+      ],
+      [
+       "CONCEPT_ID",
+       "bigint"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "ANALYSIS_NAME",
+       "string"
+      ],
+      [
+       "DOMAIN_ID",
+       "string"
+      ],
+      [
+       "START_DAY",
+       "int"
+      ],
+      [
+       "END_DAY",
+       "int"
+      ],
+      [
+       "IS_BINARY",
+       "string"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_ref_procedure": {
+     "columns": [
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_NAME",
+       "string"
+      ],
+      [
+       "CONCEPT_ID",
+       "bigint"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "ANALYSIS_NAME",
+       "string"
+      ],
+      [
+       "DOMAIN_ID",
+       "string"
+      ],
+      [
+       "START_DAY",
+       "int"
+      ],
+      [
+       "END_DAY",
+       "int"
+      ],
+      [
+       "IS_BINARY",
+       "string"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_ref_risk_score": {
+     "columns": [
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_NAME",
+       "string"
+      ],
+      [
+       "CONCEPT_ID",
+       "bigint"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "ANALYSIS_NAME",
+       "string"
+      ],
+      [
+       "DOMAIN_ID",
+       "string"
+      ],
+      [
+       "START_DAY",
+       "int"
+      ],
+      [
+       "END_DAY",
+       "int"
+      ],
+      [
+       "IS_BINARY",
+       "string"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_ref_visit": {
+     "columns": [
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_NAME",
+       "string"
+      ],
+      [
+       "CONCEPT_ID",
+       "bigint"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "ANALYSIS_NAME",
+       "string"
+      ],
+      [
+       "DOMAIN_ID",
+       "string"
+      ],
+      [
+       "START_DAY",
+       "int"
+      ],
+      [
+       "END_DAY",
+       "int"
+      ],
+      [
+       "IS_BINARY",
+       "string"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_risk_score": {
      "columns": [
       [
        "COHORT_DEFINITION_ID",
@@ -39355,6 +39704,41 @@
       [
        "COHORT_START_DATE",
        "dateonly"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_VALUE",
+       "double"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_visit": {
+     "columns": [
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "SUBJECT_ID",
+       "bigint"
+      ],
+      [
+       "COHORT_START_DATE",
+       "dateonly"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
       ],
       [
        "COVARIATE_ID",
@@ -39732,9 +40116,10 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-11-30T09:30Z",
+   "fetched_at": "2026-12-01T22:46Z",
    "flow_sources": [
     "PREP_RWD_SF_1K.concept_ancestor_sf",
+    "PREP_RWD_SF_1K.concept_relationship_sf",
     "PREP_RWD_SF_1K.concept_sf",
     "PREP_RWD_SF_1K.condition_era_sf",
     "PREP_RWD_SF_1K.condition_occurrence_sf",
@@ -39765,12 +40150,12 @@
     },
     "python/solution": {
      "checkout": "solution-revision-v1-2",
-     "hash": "b15b6ff464e711d5f2159021734d7a61e5888642",
+     "hash": "f8ba93b64c2e3c947fba58385318e3b0a9f2f341",
      "remote": "https://github.com/lhfudataiku/bs-rwe-assets.git"
     }
    },
    "name": "RWD Cohort Discovery",
-   "probed_at": "2026-11-30T09:31Z",
+   "probed_at": "2026-12-01T22:47Z",
    "variables": {
     "local": {
      "characterization_submission": [],

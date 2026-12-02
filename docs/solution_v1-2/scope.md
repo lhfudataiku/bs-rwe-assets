@@ -542,6 +542,8 @@ manuscript NIHMS1546136, Methods):
 **W4b.9 (owner, 2026-12-01).** [OD-56](decisions.md#od-56-each-domain-recipe-writes-its-own-covariate-reference) each domain recipe writes its own covariate reference;
 [OD-57](decisions.md#od-57-a-cohort-characterized-with-other-analyses-is-ticked-with-replace) a cohort characterized with other analyses is ticked with *Replace*.
 
+**W4b.10 (owner, 2026-12-02).** [OD-58](decisions.md#od-58-each-domain-recipe-logs-its-own-runs-stack-recipes-make-the-reference-and-the-log) each domain recipe logs its own runs; Stack recipes make the reference and the log (replaces OD-54).
+
 The design below is R9 as built in W4b.1–W4b.6 (11 presets, one dataset each). What changes is in
 [R9 revised](#r9-revised-35-analyses-chosen-per-batch-one-dataset-per-domain-2026-11-30); work and
 gates in [W4b.7–W4b.12](workplan.md#w4b-patient-level-covariates-step-4b).
@@ -673,21 +675,18 @@ Proposed design for OD-46–OD-49; W4b.7 measured it and W4b.8 settled what was 
   `covariate_value`. A domain can mix binary and continuous analyses (demographics does);
   `patient_cov_ref.is_binary` says which. `patient_cov_ref` keeps its columns, its
   `dataset` now names the domain dataset.
-- **Recipes and parallel builds** (as built in W4b.9). Nine recipes
-  `extract_patient_covariates_<domain>` share one library function with the domain as parameter.
-  Each reads the saved batch, builds its own scratch cohort table (`row_id`), runs the person file of
-  each chosen analysis, copying its rows and names to two staging tables, then deletes and inserts
-  per cohort and chosen analysis and adds the new names to its own `patient_cov_ref_<domain>`
-  (OD-56). The scenario builds the nine datasets in one step, so DSS runs them in parallel; a second
-  step, run always, builds `patient_cov_ref` and `patient_cov_log` with the tenth recipe,
-  `record_patient_covariates` (OD-54):
-  - it reads each domain's outcome from DSS: the domain dataset's last build, if it started after
-    the batch was saved; a domain that failed or was not built counts as failed;
-  - it rebuilds `patient_cov_ref` from the nine domain refs;
-  - it appends one log row per cohort and domain with a choice (`domain`, `analysis_ids`,
-    `entry_count`, `row_count`, `status`, `error`, `seconds`), then clears the batch only when
-    every domain succeeded, and fails otherwise. A cohort's run counts as extracted only when all
-    its domains succeeded.
+- **Recipes and parallel builds** (as built in W4b.10, OD-58). Nine recipes
+  `extract_patient_covariates_<domain>` share one library function with the domain as parameter,
+  each in its own flow zone "Patient Covariates: <domain>". Each reads its own log and takes from the
+  saved batch the domain's analyses still pending, builds its own scratch cohort table (`row_id`),
+  runs the person file of each, copying its rows and names to two staging tables, then deletes and
+  inserts per cohort and analysis, adds the new names to `patient_cov_ref_<domain>` (each naming its
+  domain dataset) and appends one row per cohort to `patient_cov_log_<domain>` (`domain`,
+  `analysis_ids`, `entry_count`, `row_count`, `status`, `error`, `seconds`), as
+  `characterize_cohorts` logs. The scenario builds the nine datasets in one step, so DSS runs them in
+  parallel; a second step, run always, builds `patient_cov_ref` and `patient_cov_log` with two Stack
+  recipes. Nothing clears the batch: an analysis is pending until its domain logs SUCCESS for it
+  after the entry was saved, so a run after a failure redoes only the failed domains.
   - Databricks scratch tables carry the domain in their prefix (`rwdtmp_<key>__pc_<domain>_`), and
     each recipe sweeps only its own.
 - **Selection** (OD-47, OD-49). A Setup section **Choose Patient Covariates**, before "Extract Patient

@@ -476,12 +476,12 @@ under OD-50; the index's OMOP table set waits for W4b.10.
 - Named for approval first: the four tables and `concept_relationship` imported from
   `PREP_RWD_SF_1K`; the eleven `patient_cov_*` datasets of W4b.4 and the recipe
   `extract_patient_covariates` deleted (their data goes); `patient_cov_ref` and `patient_cov_log`
-  dropped and recreated with their new columns (the log's rows of W4b.4 go); in zone "Patient
-  Covariates", the nine recipes `extract_patient_covariates_<domain>`, each writing
-  `patient_cov_<domain>` and `patient_cov_ref_<domain>` (OD-56), and `record_patient_covariates`
-  reading those eighteen and writing `patient_cov_ref` and `patient_cov_log`; the scenario "Extract
-  Patient Covariates" changed to build the nine domain datasets in one step, then the ref and log in
-  a step that runs always; `characterize_cohorts` given the five new OMOP inputs and
+  dropped and recreated with their new columns (the log's rows of W4b.4 go); the nine recipes
+  `extract_patient_covariates_<domain>`, each in its own zone "Patient Covariates: <domain>" and
+  writing `patient_cov_<domain>`, `patient_cov_ref_<domain>` and `patient_cov_log_<domain>`, and in
+  zone "Patient Covariates" the Stack recipes making `patient_cov_ref` and `patient_cov_log` (OD-58,
+  which replaced the tenth recipe of OD-54); the scenario "Extract Patient Covariates" changed to
+  build the nine domain datasets in one step, then the ref and log in a step that runs always; `characterize_cohorts` given the five new OMOP inputs and
   `characterization_log` the column `analysis_set` in its DSS schema; the dashboard's covariate
   tables checked for all 35 (OD-55). Library resync, Setup applied, `--check`; then
   `tools/build_index.py` and `registry/` gain `concept_relationship`.

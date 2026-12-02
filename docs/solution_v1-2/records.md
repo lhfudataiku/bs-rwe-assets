@@ -1410,6 +1410,67 @@ browser; tables and logs read with `dku` after each step.
   in DSS only and is W4b.10's. The DSS schemas of `characterization_log`, `patient_cov_log` and
   `patient_cov_ref` change in W4b.10.
 
+### W4b.10 SOL (Snowflake)
+
+*Objects in place on SOL_RWD_COHORT_DISCOVERY (2026-12-01), started on the owner's "start W4b.10";
+the runs for G4b.10 wait for the owner.*
+- **Backup** in `~/Documents/bs-rwe-assets-backups/step4b-w4b10-2026-12-01/`: variables, Setup
+  manifest, the three scenarios touched, the old recipe and `characterize_cohorts`, every
+  `patient_cov_*` dataset and `characterization_log`, the zones, the row count of each old table and
+  the 4 rows of the old `patient_cov_log` (run metadata only).
+- **Library** resynced from `b15b6ff` to `f8ba93b`.
+- **`concept_relationship`.** The import scenario could not add it: it looks up each table's source
+  dataset in a variable named after the table (`concept` → `concept_sf`), and SOL's variables hold
+  none of them (TMP's do). Built the way the import does: `concept_relationship_sf` shared from
+  `PREP_RWD_SF_1K`, a prepare recipe `format_concept_relationship` (columns upper-cased, `bigint` read
+  as `int`) writing `concept_relationship` (table `${projectKey}_concept_relationship`, as
+  `concept_ancestor`) in zone "OMOP Standardised Vocabulary". 12 s in-database; 38,570,316 rows,
+  4,402,858 "Maps to", as in the prep project.
+- **Removed.** The recipe `extract_patient_covariates` and its 11 datasets with their tables (W4b.4
+  data). No other recipe, insight or dashboard read them. The old `patient_cov_log` table dropped.
+- **Created**, in zone "Patient Covariates": nine Python recipes `extract_patient_covariates_<domain>`
+  (inputs `cohort`, `cohort_definition`, `cohort_building_log` and only the OMOP tables the domain's
+  SQL reads; outputs `patient_cov_<domain>` and `patient_cov_ref_<domain>`, append mode) and
+  `record_patient_covariates` (those 18 plus the three cohort datasets; outputs `patient_cov_ref`
+  and `patient_cov_log`, append mode). Explicit upper-case schemas and descriptions;
+  `patient_cov_log` has the new columns, `patient_cov_ref` kept its (unchanged) ones.
+- **Scenario** "Extract Patient Covariates": step 1 builds the nine domain datasets in one job; step 2,
+  run always, builds `patient_cov_ref` and `patient_cov_log`.
+- **Characterization.** `characterize_cohorts` gained `procedure_occurrence`, `device_exposure`,
+  `measurement`, `observation` and `concept_relationship` as inputs. `characterization_log` gained
+  `ANALYSIS_SET` in its DSS schema and its table (`ADD COLUMN IF NOT EXISTS`, as the recipe does), so
+  the Setup tiles can read it before the next run; `compute_characterization_latest` selects its
+  columns and is unaffected.
+- **Dashboard (OD-55).** The covariate tables ("All covariates vs population", the two pair tables)
+  filter on comparator and `is_binary` only, so they list every analysis characterized. Their domain
+  label (`compute_covariate_ref_display`) named only the 11 analyses and would have shown the 24 new
+  ones as "Other": it now maps every analysis (Procedure, Device, Measurement, Observation, Risk
+  score added; 212 Condition group, 412/413 Drug group, 925 Visits); existing labels unchanged.
+- **Setup** applied; `tools/app_manifest.py --check` matches the repo.
+- **Smoke run** with an empty batch (47 s, SUCCESS): all 20 tables created and empty; the nine
+  domain recipes ran in parallel, five at a time (DSS's activity limit per job).
+- **Index.** `tools/build_index.py` and `registry/` map `concept_relationship` (16 tables; each set
+  names the dataset beside its `concept_ancestor`); SOL and `PREP_RWD_RS_1K` refreshed; SOL's
+  library pin moved to `f8ba93b`. Four new issues, none on SOL: TMP's variable
+  `concept_relationship` names `concept_relationship` instead of `concept_relationship_rs` in
+  `PREP_RWD_RS_1K`; `SYNPUFOMOP1KREDSHIFTDATAPREPARATION`'s `concept_relationship` fails v1.1; and
+  `SYNPUFOMOP1KDATAPREPRWDV11` has none in its Redshift and Databricks sets. Baselined with the
+  owner's approval (2026-12-02): TMP's under W4b.11, the Redshift project's under D3 step 4, the two
+  others under D3 step 5.
+- **Owner review (2026-12-02), applied.**
+  - *Setup:* every mandatory table (`drug_era`, the four OD-46 tables, `concept_relationship`) has its
+    source picker shown and required in "Connect OMOP Common Data Model Standard Tables"; DSS had hidden
+    them until chosen in the multiselect. `tools/app_manifest.py` sets this from
+    `solution.variables`.
+  - *OD-58:* `record_patient_covariates` removed. Each domain recipe also writes
+    `patient_cov_log_<domain>` (append mode; the nine tables created ahead with the recipes' DDL, and
+    the nine ref tables, still empty, recreated with `DATASET`); Stack recipes `stack_patient_cov_ref`
+    and `stack_patient_cov_log` (in-database) make `patient_cov_ref` and `patient_cov_log`, which were
+    deleted and recreated as their outputs. The scenario's second step ("Stack the reference and the
+    log", run always) builds the two.
+  - *Zones:* "Patient Covariates" holds the two stacks and their outputs; each domain has its zone
+    "Patient Covariates: <domain>" with its recipe and three datasets.
+
 ### OD-50 Prep projects: `concept_relationship` (2026-11-30)
 
 *Run with the owner's approval (2026-11-30). All eight prep projects done.*

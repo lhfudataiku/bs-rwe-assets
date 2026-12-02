@@ -139,6 +139,24 @@ class Apply(unittest.TestCase):
     def test_python_tiles_are_found_after_sections_move(self):
         self.assertIn("omop_table_choices()", by_title(self.m, "Connect OMOP")["tiles"][1]["python"])
 
+    def test_mandatory_tables_are_shown_and_required(self):
+        # OD-46, OD-50: the import reads them whatever the multiselects say, so their pickers show.
+        m = copy.deepcopy(MANIFEST)
+        omop = by_title(m, "Connect OMOP")
+        hidden = {"type": "SELECT", "mandatory": False,
+                  "visibilityCondition": "model.omop_standardised_vocabulary_tables_import.includes('concept_relationship')"}
+        omop["tiles"][2]["params"] += [dict(hidden, name="concept_relationship"), dict(hidden, name="note")]
+        omop["tiles"].insert(2, {"type": "PROJECT_VARIABLES_EDIT", "params": [
+            {"name": "omop_standardised_vocabulary_tables_import", "type": "MULTISELECT",
+             "defaultValue": ["concept", "concept_ancestor"]}]})
+        self.tool.apply(m)
+        _, relationship, note = by_title(m, "Connect OMOP")["tiles"][3]["params"]
+        self.assertEqual((relationship["mandatory"], relationship["visibilityCondition"]), (True, ""))
+        self.assertEqual((note["mandatory"], note["visibilityCondition"][:6]), (False, "model."))
+        self.assertEqual(by_title(m, "Connect OMOP")["tiles"][2]["params"][0]["defaultValue"],
+                         ["concept", "concept_ancestor", "concept_relationship"])
+        self.assertEqual(self.tool.apply(m), [])
+
     def test_old_dashboard_section_goes(self):
         # R3, part 7: its heading, its section, and with it the cohort_definition_id tile.
         titles = [s.get("sectionTitle") for s in self.m["homepageSections"]]

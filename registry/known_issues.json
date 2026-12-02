@@ -3,6 +3,10 @@
     "plan": "D1 step 4",
     "note": "Reads the unbuilt DEMO_SF_OMOP2M_DATAPREP tables; its local scope also overrides 5 table variables with names that do not exist there. Cleared when D1 recreates it on DEMO_SF_PREP_OMOP_2M3."
   },
+  "MAPPING_BROKEN:TMP_RWD_SOL_V112_TEST": {
+    "plan": "W4b.11",
+    "note": "Its variable concept_relationship names concept_relationship, which PREP_RWD_RS_1K does not have; the dataset is concept_relationship_rs. Set when W4b.11 imports concept_relationship into TMP."
+  },
   "PREP_KEY_DANGLING:DEMO_DB_RWD2:local": {
     "plan": "D3 step 1",
     "note": "Names the non-existent SNOWFLAKESYNPUFOMOP23DATAPREPERATION. Cleared when DEMO_DB_RWD2 is retired."
@@ -19,6 +23,10 @@
     "plan": "D3 step 2",
     "note": "Legacy date type. Replaced by DEMO_SF_PREP_OMOP_2M3, then retired."
   },
+  "SCHEMA_FAIL:SYNPUFOMOP1KREDSHIFTDATAPREPARATION:redshift": {
+    "plan": "D3 step 4",
+    "note": "Its concept_relationship fails v1.1 (found when the OMOP set gained concept_relationship, OD-50). Retired, not fixed."
+  },
   "SCHEMA_FAIL:SYNPUFOMOP23DATAPREPARATION:s3": {
     "plan": "B1 (PREP_RWD_S3_2M3), then D3 step 5",
     "note": "Legacy date type on 12 tables. The rebuild fixes the types in PREP_RWD_S3_2M3; this project is retired after."
@@ -26,6 +34,14 @@
   "SET_INCOMPLETE:SYNPUFOMOP100KDATAPREPARATION:s3": {
     "plan": "B1 (PREP_RWD_S3_100K), then D3 step 5",
     "note": "The S3 set has no concept_ancestor."
+  },
+  "SET_INCOMPLETE:SYNPUFOMOP1KDATAPREPRWDV11:databricks": {
+    "plan": "D3 step 5",
+    "note": "No concept_relationship_db in its Databricks set (OD-50). Retired, not fixed; PREP_RWD_DB_1K has it."
+  },
+  "SET_INCOMPLETE:SYNPUFOMOP1KDATAPREPRWDV11:redshift": {
+    "plan": "D3 step 5",
+    "note": "No concept_relationship_rs in its Redshift set (OD-50). Retired, not fixed; PREP_RWD_RS_1K has it."
   },
   "SHARE_BROKEN:DEMO_SF_RWD:DEMO_SF_OMOP2M_DATAPREP": {
     "plan": "D1 step 4",

@@ -1,11 +1,11 @@
-"""The SQL of the patient-level extract (docs/solution_v1-2/scope.md, R9; OD-48, OD-51, OD-54, OD-56).
+"""The SQL of the patient-level extract (docs/solution_v1-2/scope.md, R9; OD-48, OD-51, OD-58).
 
-Builds, as plain statement lists, what the extract's recipes run, each in one session.
+Builds, as plain statement lists, what one domain's recipe (`extract_patient_covariates_<domain>`)
+runs, in one session (`domain_statements`):
 
-One domain (`domain_statements`, the recipe `extract_patient_covariates_<domain>`):
-
-1. create the domain's two tables if they do not exist yet: `patient_cov_<domain>` (one row per
-   cohort entry, analysis and covariate) and `patient_cov_ref_<domain>` (its covariates' names);
+1. create the domain's three tables if they do not exist yet: `patient_cov_<domain>` (one row per
+   cohort entry, analysis and covariate), `patient_cov_ref_<domain>` (its covariates' names, each
+   naming the domain dataset) and `patient_cov_log_<domain>` (its runs);
 2. one scratch table holding every entry of the cohorts that chose an analysis of the domain,
    numbered by `row_id` (FeatureExtraction's non-aggregated mode writes one row per `row_id`);
 3. per chosen analysis, FeatureExtraction's person-mode construction
@@ -19,9 +19,9 @@ One domain (`domain_statements`, the recipe `extract_patient_covariates_<domain>
 Everything that reads the data (2, 3) runs before the first delete, so a run that fails there
 changes no output. Nothing here reads or writes the characterization's tables.
 
-The record (`record_statements`, the recipe `record_patient_covariates`, after the nine): rebuild
-`patient_cov_ref` from the nine domain refs, each row naming its domain dataset, and append the run's
-rows to `patient_cov_log`, one per cohort and domain.
+Then the recipe counts what it wrote (`domain_count_query`) and appends one log row per cohort
+(`statements.log_statement`, as the characterization does). Two Stack recipes in the flow make
+`patient_cov_ref` and `patient_cov_log` from the nine refs and the nine logs.
 
 Import-free apart from the pure SQL text helpers, `statements` and the analysis catalogue, so it is
 tested offline.
@@ -44,6 +44,10 @@ def domain_ref_dataset(domain):
     return "patient_cov_ref_" + domain
 
 
+def domain_log_dataset(domain):
+    return "patient_cov_log_" + domain
+
+
 DATE, BIG, INT, NUM, TEXT, SHORT = "date", "bigint", "int", "float", "text", "short"
 TYPES = {
     "Snowflake": {DATE: "DATE", INT: "INTEGER", BIG: "BIGINT", NUM: "FLOAT", TEXT: "VARCHAR", SHORT: "VARCHAR(255)"},
@@ -55,15 +59,14 @@ COVARIATE_COLUMNS = [("cohort_definition_id", BIG), ("subject_id", BIG), ("cohor
                      ("analysis_id", INT), ("covariate_id", BIG), ("covariate_value", NUM)]
 DOMAIN_REF_COLUMNS = [("covariate_id", BIG), ("covariate_name", TEXT), ("concept_id", BIG), ("analysis_id", INT),
                       ("analysis_name", SHORT), ("domain_id", SHORT), ("start_day", INT), ("end_day", INT),
-                      ("is_binary", SHORT)]
-REF_COLUMNS = DOMAIN_REF_COLUMNS + [("dataset", SHORT)]
-# One row per cohort, domain and run: when, which build, the analyses chosen in the domain, the
-# cohort's entries, the rows written, outcome, error and the domain recipe's time (OD-54).
+                      ("is_binary", SHORT), ("dataset", SHORT)]
+# One row per cohort and run of a domain recipe: when, which build, the analyses it ran, the
+# cohort's entries, the rows written, outcome, error and the recipe's time (OD-58).
 LOG_COLUMNS = [("run_timestamp", SHORT), ("cohort_definition_id", BIG), ("build_timestamp", SHORT),
                ("domain", SHORT), ("analysis_ids", SHORT), ("entry_count", BIG), ("row_count", BIG),
                ("status", SHORT), ("error", TEXT), ("seconds", BIG)]
 STAGED_COLUMNS = [("row_id", BIG), ("analysis_id", INT), ("covariate_id", BIG), ("covariate_value", NUM)]
-RECORD_TABLES = {REF_TABLE: REF_COLUMNS, LOG_TABLE: LOG_COLUMNS}
+STAGED_REF_COLUMNS = DOMAIN_REF_COLUMNS[:-1]
 
 
 def create_table(path, columns, connection_type):
@@ -72,9 +75,10 @@ def create_table(path, columns, connection_type):
 
 
 def domain_table_statements(connection_type, domain, paths):
-    """Create the domain's dataset and ref tables if they do not exist yet."""
+    """Create the domain's dataset, ref and log tables if they do not exist yet."""
     return [create_table(paths[domain_dataset(domain)], COVARIATE_COLUMNS, connection_type),
-            create_table(paths[domain_ref_dataset(domain)], DOMAIN_REF_COLUMNS, connection_type)]
+            create_table(paths[domain_ref_dataset(domain)], DOMAIN_REF_COLUMNS, connection_type),
+            create_table(paths[domain_log_dataset(domain)], LOG_COLUMNS, connection_type)]
 
 
 def extraction_cohort_name(connection_type, scratch_prefix=None, scratch_schema=None):
@@ -148,7 +152,7 @@ def analysis_statements(connection_type, analysis_id, tables, cohort_name, rows_
         "SELECT c.covariate_id, c.covariate_name, c.concept_id, c.analysis_id, a.analysis_name, a.domain_id,\n"
         "  a.start_day, a.end_day, a.is_binary\n"
         "FROM (\n%s\n) c\nINNER JOIN (\n%s\n) a ON c.analysis_id = a.analysis_id"
-        % (ref_name, ", ".join(c for c, _ in DOMAIN_REF_COLUMNS), names, analyses))
+        % (ref_name, ", ".join(c for c, _ in STAGED_REF_COLUMNS), names, analyses))
     cleanup, more = render_temp_tables(read_sql(connection_type, _person_file(analysis_id, "cleanup.sql")),
                                        connection_type, scratch_prefix, scratch_schema)
     statements += split_statements(cleanup)
@@ -158,7 +162,7 @@ def analysis_statements(connection_type, analysis_id, tables, cohort_name, rows_
 def domain_statements(connection_type, domain, tables, paths, selection, scratch_prefix=None, scratch_schema=None):
     """Every statement of one domain's extract, in order, and the Databricks scratch tables it uses.
 
-    tables: {OMOP table: resolved name}; paths: {the domain's two tables and "cohort": resolved name};
+    tables: {OMOP table: resolved name}; paths: {the domain's three tables and "cohort": resolved name};
     selection: {cohort id: chosen analysis ids}, of every domain (only this domain's count).
     Returns (statements, scratch tables, the domain's selection). With nothing chosen in the domain,
     the statements only create its tables.
@@ -177,7 +181,7 @@ def domain_statements(connection_type, domain, tables, paths, selection, scratch
     ref_name = staging_name(connection_type, "ref", scratch_prefix, scratch_schema)
     statements += extraction_cohort_statements(connection_type, cohort_name, paths["cohort"], sorted(mine))
     statements += create_staging_statements(connection_type, rows_name, STAGED_COLUMNS)
-    statements += create_staging_statements(connection_type, ref_name, DOMAIN_REF_COLUMNS)
+    statements += create_staging_statements(connection_type, ref_name, STAGED_REF_COLUMNS)
     scratch = []
     for analysis_id in sorted(set().union(*mine.values())):
         more, used = analysis_statements(connection_type, analysis_id, tables, cohort_name, rows_name, ref_name,
@@ -193,41 +197,23 @@ def domain_statements(connection_type, domain, tables, paths, selection, scratch
         "FROM %s s\nINNER JOIN %s entry ON s.row_id = entry.row_id\nWHERE %s"
         % (dataset, columns, rows_name, cohort_name,
            selection_predicate(mine, "entry.cohort_definition_id", "s.analysis_id")))
-    ref_columns = ", ".join(c for c, _ in DOMAIN_REF_COLUMNS)
-    statements.append("INSERT INTO %s (%s)\nSELECT %s\nFROM %s\nWHERE covariate_id NOT IN (SELECT covariate_id FROM %s)"
-                      % (ref, ref_columns, ref_columns, ref_name, ref))
+    staged = ", ".join(c for c, _ in STAGED_REF_COLUMNS)
+    statements.append("INSERT INTO %s (%s, dataset)\nSELECT %s, %s\nFROM %s\n"
+                      "WHERE covariate_id NOT IN (SELECT covariate_id FROM %s)"
+                      % (ref, staged, staged, sql_literal(domain_dataset(domain), connection_type), ref_name, ref))
     statements += ["DROP TABLE IF EXISTS %s" % t for t in (rows_name, ref_name, cohort_name)]
     if connection_type == "Databricks":
         scratch += [cohort_name, rows_name, ref_name]
     return statements, scratch, mine
 
 
-def record_count_query(paths, selection):
-    """(cohort id, what, count) rows: entries per cohort ("entries"), and per domain with a choice, the
-    rows its dataset holds for the cohort's chosen analyses."""
-    ids = sorted(int(i) for i in selection)
-    parts = ["SELECT cohort_definition_id, 'entries' AS what, COUNT(*) AS n FROM %s\n"
-             "WHERE cohort_definition_id IN (%s) GROUP BY cohort_definition_id" % (paths["cohort"], _ids(ids))]
-    for domain in DOMAINS:
-        mine = domain_selection(selection, domain)
-        if mine:
-            parts.append("SELECT cohort_definition_id, '%s' AS what, COUNT(*) AS n FROM %s\nWHERE %s\n"
-                         "GROUP BY cohort_definition_id" % (domain, paths[domain_dataset(domain)],
-                                                            selection_predicate(mine)))
-    return "\nUNION ALL\n".join(parts)
-
-
-def record_statements(connection_type, paths, log_rows):
-    """Rebuild `patient_cov_ref` from the nine domain refs, then append `log_rows` (LOG_COLUMNS order)."""
-    statements = [create_table(paths[t], columns, connection_type) for t, columns in RECORD_TABLES.items()]
-    statements += [create_table(paths[domain_ref_dataset(d)], DOMAIN_REF_COLUMNS, connection_type) for d in DOMAINS]
-    columns = ", ".join(c for c, _ in DOMAIN_REF_COLUMNS)
-    union = "\nUNION ALL\n".join("SELECT %s, %s FROM %s" % (columns, sql_literal(domain_dataset(d), connection_type),
-                                                         paths[domain_ref_dataset(d)]) for d in DOMAINS)
-    statements.append("DELETE FROM %s" % paths[REF_TABLE])
-    statements.append("INSERT INTO %s (%s)\n%s" % (paths[REF_TABLE], ", ".join(c for c, _ in REF_COLUMNS), union))
-    if log_rows:
-        values = ",\n".join("(" + ", ".join(sql_literal(v, connection_type) for v in row) + ")" for row in log_rows)
-        statements.append("INSERT INTO %s (%s)\nVALUES\n%s"
-                          % (paths[LOG_TABLE], ", ".join(c for c, _ in LOG_COLUMNS), values))
-    return statements
+def domain_count_query(paths, domain, selection):
+    """(cohort id, entries, rows) per cohort of the domain's `selection`: its entries in `cohort`, and
+    the rows the domain dataset holds for its analyses."""
+    ids = _ids(sorted(int(i) for i in selection))
+    return ("SELECT e.cohort_definition_id, e.n, COALESCE(r.n, 0)\n"
+            "FROM (SELECT cohort_definition_id, COUNT(*) AS n FROM %s WHERE cohort_definition_id IN (%s)\n"
+            "      GROUP BY cohort_definition_id) e\n"
+            "LEFT JOIN (SELECT cohort_definition_id, COUNT(*) AS n FROM %s WHERE %s\n"
+            "      GROUP BY cohort_definition_id) r ON e.cohort_definition_id = r.cohort_definition_id"
+            % (paths["cohort"], ids, paths[domain_dataset(domain)], selection_predicate(selection)))
