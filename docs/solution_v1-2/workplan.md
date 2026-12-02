@@ -501,6 +501,9 @@ The eleven old datasets deleted with the owner's approval.
 
 Gate G4b.11: aggregates equal across SF, RS and DB per domain and analysis.
 
+*Done (2026-12-02): gate passed; 116 aggregates equal on SF, RS and DB; TMP back on Redshift.*
+[Record](records.md#w4b11-tmp-redshift-then-databricks).
+
 ### W4b.12 Write-up
 
 Records, the step table row, `scope.md`'s "as built", the registry pin; the cost section of
@@ -525,8 +528,8 @@ Also noted, no action in this revision:
 
 Open items found in the records, with no open question of their own (collected 2026-11-30):
 
-- **52 TMP tables on Databricks.** Managed `tmp_rwd_sol_v112_test_*` tables in
-  `business_solutions.default`, 39 from W4 and 13 from W4b; dropping them waits for the owner
+- **80 TMP tables on Databricks.** Managed `tmp_rwd_sol_v112_test_*` tables in
+  `business_solutions.default`: 39 from W4, 13 from W4b.5 and the rest from W4b.11. Dropping them waits for the owner
   ([W4b.5 record](records.md#w4b5-tmp-redshift-then-databricks-step-4b-stage-5)).
 - **Sharing the extract to Part 3:** see [W4b for the owner](#w4b-for-the-owner).
 - **SOL's bundle content settings** still list `cohort_metadata`, deleted in W3; a failed export

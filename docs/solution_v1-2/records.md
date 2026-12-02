@@ -1521,6 +1521,62 @@ fix (933ea82).*
     (subject, analysis, covariate) rows in any domain table.
   - Cohorts 2 and 3 are unchanged. The stacked `patient_cov_log` holds 37 rows (27 + 1 + 9).
 
+### W4b.11 TMP: Redshift, then Databricks
+
+*Done (2026-12-02), started on the owner's "start W4b.11" after the change list was approved: gate
+G4b.11 passed on TMP_RWD_SOL_V112_TEST.*
+- **Backup** in `~/Documents/bs-rwe-assets-backups/step4b-w4b11-2026-12-02/`: the variables,
+  every scenario, the old recipe and `characterize_cohorts`, each `patient_cov_*` dataset and
+  `characterization_log`, and the row count of each old table.
+- **Library** resynced from `b15b6ff` to `b940bbc`. The registry pin follows.
+- **`concept_relationship`:**
+  - `concept_relationship_rs` of `PREP_RWD_RS_1K` is shared to TMP. It is formatted by
+    `format_concept_relationship` into `concept_relationship`, in "OMOP Standardised Vocabulary",
+    as SOL does it.
+  - The variable now names `concept_relationship_rs` in both scopes.
+  - The table has 38,570,316 rows and 324 relationship ids, as on SOL.
+  - The baselined `MAPPING_BROKEN:TMP_RWD_SOL_V112_TEST` is fixed and deleted.
+- **Objects:**
+  - Deleted, with their tables: the recipe `extract_patient_covariates`, the eleven old
+    `patient_cov_*` datasets, and `patient_cov_ref` and `patient_cov_log`.
+  - Created on `redshift-solutions` as on SOL (inputs, scripts, schemas and descriptions copied):
+    the nine domain recipes with their 27 datasets, the two Stack recipes with `patient_cov_ref`
+    and `patient_cov_log`, and the scenario's two steps. Like TMP's other test objects, they are
+    in no zone and the scenario stays inactive.
+  - `characterize_cohorts` has SOL's 15 inputs.
+- **Redshift** (`PREP_RWD_RS_1K`):
+  - Cohorts 1–3 were batched with the 30 analyses of SOL's cohort 1, written directly to
+    `extraction_submission`.
+  - The scenario succeeded in 42 s. Seconds per domain: risk scores 15, demographics 12, drug 11,
+    condition 6, procedure 6, device 6, observation 5, visit 3, measurement 3.
+- **Databricks** (`PREP_RWD_DB_1K` on `bs-databricks-per-user`):
+  - Switched the same way as before: variables, "Reconfigure Connections" (371 s), "Import
+    Datasets" (WARNING, the known bad-date warnings), then the E4 scripts uploaded, registered with
+    `tools/register_cohorts.py --replace`, ingested and built.
+  - E4 gives 611 / 593 / 247 with subject sums 321170 / 313922 / 129590. Import repointed
+    `format_concept_relationship` to `concept_relationship_db`.
+  - The extract succeeded in 370 s. Seconds per domain: risk scores 215, demographics 212, drug
+    109, observation 83, condition 78, procedure 67, device 67, measurement 60, visit 58.
+  - No `rwdtmp_` table was left.
+- **Same results on SF, RS and DB.** Each database computed one aggregate query; no rows left it.
+  - Per domain table, cohort and analysis: rows, distinct subjects and covariates, sums of subject
+    ids, covariate ids and values, a subject-by-covariate checksum, and the first and last start
+    date.
+  - Per domain reference and analysis: rows, distinct names, sums of covariate and concept ids,
+    and the dataset.
+  - All 116 keys are equal on the three databases. Analysis 806 has no rows on any of them.
+- **Back on Redshift:**
+  - Same steps: "Reconfigure Connections" (31 s), "Import Datasets" (WARNING), then the Redshift
+    E4 scripts registered and built again. E4 gives the same counts and sums.
+  - The Redshift extract tables were untouched by the round trip: still 27 log rows, and the 116
+    aggregates still equal Snowflake.
+  - The variables equal the backup, except the new `concept_relationship`.
+  - `extraction_submission` was removed, as before the run.
+- **Index:** TMP refreshed. Its pin moved to `b940bbc`. 16 known issues, none new.
+- **Left on Databricks:** 80 managed `tmp_rwd_sol_v112_test_*` tables in
+  `business_solutions.default`: the 52 listed in the workplan's open items, plus those of this
+  run. Dropping them waits for the owner.
+
 ### OD-50 Prep projects: `concept_relationship` (2026-11-30)
 
 *Run with the owner's approval (2026-11-30). All eight prep projects done.*

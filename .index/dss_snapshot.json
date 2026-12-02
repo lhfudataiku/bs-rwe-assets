@@ -22061,7 +22061,7 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-12-01T22:46Z",
+   "fetched_at": "2026-12-02T16:40Z",
    "flow_sources": [
     "PREP_RWD_S3_1K.concept",
     "PREP_RWD_S3_1K.concept_ancestor",
@@ -22082,7 +22082,7 @@
    ],
    "git_references": {},
    "name": "PREP RWD RS 1K",
-   "probed_at": "2026-12-01T22:47Z",
+   "probed_at": "2026-12-02T16:40Z",
    "variables": {
     "local": {},
     "standard": {}
@@ -27417,7 +27417,7 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-12-01T22:46Z",
+   "fetched_at": "2026-12-02T16:40Z",
    "flow_sources": [
     "ATHENA_CONCEPT",
     "ATHENA_CONCEPT_ANCESTOR",
@@ -27441,7 +27441,7 @@
    ],
    "git_references": {},
    "name": "PREP RWD S3 1K",
-   "probed_at": "2026-12-01T22:47Z",
+   "probed_at": "2026-12-02T16:40Z",
    "variables": {
     "local": {},
     "standard": {}
@@ -58950,6 +58950,37 @@
      "managed": true,
      "type": "Redshift"
     },
+    "concept_relationship": {
+     "columns": [
+      [
+       "CONCEPT_ID_1",
+       "int"
+      ],
+      [
+       "CONCEPT_ID_2",
+       "int"
+      ],
+      [
+       "RELATIONSHIP_ID",
+       "string"
+      ],
+      [
+       "VALID_START_DATE",
+       "dateonly"
+      ],
+      [
+       "VALID_END_DATE",
+       "dateonly"
+      ],
+      [
+       "INVALID_REASON",
+       "string"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
     "condition_era": {
      "columns": [
       [
@@ -59927,7 +59958,7 @@
      "managed": true,
      "type": "Redshift"
     },
-    "patient_cov_charlson_index": {
+    "patient_cov_condition": {
      "columns": [
       [
        "COHORT_DEFINITION_ID",
@@ -59940,6 +59971,10 @@
       [
        "COHORT_START_DATE",
        "dateonly"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
       ],
       [
        "COVARIATE_ID",
@@ -59954,7 +59989,7 @@
      "managed": true,
      "type": "Redshift"
     },
-    "patient_cov_condition_group_era_long_term": {
+    "patient_cov_demographics": {
      "columns": [
       [
        "COHORT_DEFINITION_ID",
@@ -59967,6 +60002,10 @@
       [
        "COHORT_START_DATE",
        "dateonly"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
       ],
       [
        "COVARIATE_ID",
@@ -59981,7 +60020,7 @@
      "managed": true,
      "type": "Redshift"
     },
-    "patient_cov_demographics_age": {
+    "patient_cov_device": {
      "columns": [
       [
        "COHORT_DEFINITION_ID",
@@ -59994,6 +60033,10 @@
       [
        "COHORT_START_DATE",
        "dateonly"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
       ],
       [
        "COVARIATE_ID",
@@ -60008,7 +60051,7 @@
      "managed": true,
      "type": "Redshift"
     },
-    "patient_cov_demographics_age_group": {
+    "patient_cov_drug": {
      "columns": [
       [
        "COHORT_DEFINITION_ID",
@@ -60023,166 +60066,8 @@
        "dateonly"
       ],
       [
-       "COVARIATE_ID",
-       "bigint"
-      ],
-      [
-       "COVARIATE_VALUE",
-       "double"
-      ]
-     ],
-     "connection": "redshift-solutions",
-     "managed": true,
-     "type": "Redshift"
-    },
-    "patient_cov_demographics_gender": {
-     "columns": [
-      [
-       "COHORT_DEFINITION_ID",
-       "bigint"
-      ],
-      [
-       "SUBJECT_ID",
-       "bigint"
-      ],
-      [
-       "COHORT_START_DATE",
-       "dateonly"
-      ],
-      [
-       "COVARIATE_ID",
-       "bigint"
-      ],
-      [
-       "COVARIATE_VALUE",
-       "double"
-      ]
-     ],
-     "connection": "redshift-solutions",
-     "managed": true,
-     "type": "Redshift"
-    },
-    "patient_cov_demographics_post_observation_time": {
-     "columns": [
-      [
-       "COHORT_DEFINITION_ID",
-       "bigint"
-      ],
-      [
-       "SUBJECT_ID",
-       "bigint"
-      ],
-      [
-       "COHORT_START_DATE",
-       "dateonly"
-      ],
-      [
-       "COVARIATE_ID",
-       "bigint"
-      ],
-      [
-       "COVARIATE_VALUE",
-       "double"
-      ]
-     ],
-     "connection": "redshift-solutions",
-     "managed": true,
-     "type": "Redshift"
-    },
-    "patient_cov_demographics_prior_observation_time": {
-     "columns": [
-      [
-       "COHORT_DEFINITION_ID",
-       "bigint"
-      ],
-      [
-       "SUBJECT_ID",
-       "bigint"
-      ],
-      [
-       "COHORT_START_DATE",
-       "dateonly"
-      ],
-      [
-       "COVARIATE_ID",
-       "bigint"
-      ],
-      [
-       "COVARIATE_VALUE",
-       "double"
-      ]
-     ],
-     "connection": "redshift-solutions",
-     "managed": true,
-     "type": "Redshift"
-    },
-    "patient_cov_demographics_race": {
-     "columns": [
-      [
-       "COHORT_DEFINITION_ID",
-       "bigint"
-      ],
-      [
-       "SUBJECT_ID",
-       "bigint"
-      ],
-      [
-       "COHORT_START_DATE",
-       "dateonly"
-      ],
-      [
-       "COVARIATE_ID",
-       "bigint"
-      ],
-      [
-       "COVARIATE_VALUE",
-       "double"
-      ]
-     ],
-     "connection": "redshift-solutions",
-     "managed": true,
-     "type": "Redshift"
-    },
-    "patient_cov_demographics_time_in_cohort": {
-     "columns": [
-      [
-       "COHORT_DEFINITION_ID",
-       "bigint"
-      ],
-      [
-       "SUBJECT_ID",
-       "bigint"
-      ],
-      [
-       "COHORT_START_DATE",
-       "dateonly"
-      ],
-      [
-       "COVARIATE_ID",
-       "bigint"
-      ],
-      [
-       "COVARIATE_VALUE",
-       "double"
-      ]
-     ],
-     "connection": "redshift-solutions",
-     "managed": true,
-     "type": "Redshift"
-    },
-    "patient_cov_drug_group_era_long_term": {
-     "columns": [
-      [
-       "COHORT_DEFINITION_ID",
-       "bigint"
-      ],
-      [
-       "SUBJECT_ID",
-       "bigint"
-      ],
-      [
-       "COHORT_START_DATE",
-       "dateonly"
+       "ANALYSIS_ID",
+       "int"
       ],
       [
        "COVARIATE_ID",
@@ -60212,7 +60097,19 @@
        "string"
       ],
       [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
        "ENTRY_COUNT",
+       "bigint"
+      ],
+      [
+       "ROW_COUNT",
        "bigint"
       ],
       [
@@ -60226,50 +60123,522 @@
       [
        "SECONDS",
        "bigint"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_log_condition": {
+     "columns": [
+      [
+       "RUN_TIMESTAMP",
+       "string"
       ],
       [
-       "ROWS_DEMOGRAPHICS_GENDER",
+       "COHORT_DEFINITION_ID",
        "bigint"
       ],
       [
-       "ROWS_DEMOGRAPHICS_AGE",
+       "BUILD_TIMESTAMP",
+       "string"
+      ],
+      [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
+       "ENTRY_COUNT",
        "bigint"
       ],
       [
-       "ROWS_DEMOGRAPHICS_AGE_GROUP",
+       "ROW_COUNT",
        "bigint"
       ],
       [
-       "ROWS_DEMOGRAPHICS_RACE",
+       "STATUS",
+       "string"
+      ],
+      [
+       "ERROR",
+       "string"
+      ],
+      [
+       "SECONDS",
+       "bigint"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_log_demographics": {
+     "columns": [
+      [
+       "RUN_TIMESTAMP",
+       "string"
+      ],
+      [
+       "COHORT_DEFINITION_ID",
        "bigint"
       ],
       [
-       "ROWS_DEMOGRAPHICS_PRIOR_OBSERVATION_TIME",
+       "BUILD_TIMESTAMP",
+       "string"
+      ],
+      [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
+       "ENTRY_COUNT",
        "bigint"
       ],
       [
-       "ROWS_DEMOGRAPHICS_POST_OBSERVATION_TIME",
+       "ROW_COUNT",
        "bigint"
       ],
       [
-       "ROWS_DEMOGRAPHICS_TIME_IN_COHORT",
+       "STATUS",
+       "string"
+      ],
+      [
+       "ERROR",
+       "string"
+      ],
+      [
+       "SECONDS",
+       "bigint"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_log_device": {
+     "columns": [
+      [
+       "RUN_TIMESTAMP",
+       "string"
+      ],
+      [
+       "COHORT_DEFINITION_ID",
        "bigint"
       ],
       [
-       "ROWS_CONDITION_GROUP_ERA_LONG_TERM",
+       "BUILD_TIMESTAMP",
+       "string"
+      ],
+      [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
+       "ENTRY_COUNT",
        "bigint"
       ],
       [
-       "ROWS_DRUG_GROUP_ERA_LONG_TERM",
+       "ROW_COUNT",
        "bigint"
       ],
       [
-       "ROWS_CHARLSON_INDEX",
+       "STATUS",
+       "string"
+      ],
+      [
+       "ERROR",
+       "string"
+      ],
+      [
+       "SECONDS",
+       "bigint"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_log_drug": {
+     "columns": [
+      [
+       "RUN_TIMESTAMP",
+       "string"
+      ],
+      [
+       "COHORT_DEFINITION_ID",
        "bigint"
       ],
       [
-       "ROWS_VISIT_CONCEPT_COUNT_LONG_TERM",
+       "BUILD_TIMESTAMP",
+       "string"
+      ],
+      [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
+       "ENTRY_COUNT",
        "bigint"
+      ],
+      [
+       "ROW_COUNT",
+       "bigint"
+      ],
+      [
+       "STATUS",
+       "string"
+      ],
+      [
+       "ERROR",
+       "string"
+      ],
+      [
+       "SECONDS",
+       "bigint"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_log_measurement": {
+     "columns": [
+      [
+       "RUN_TIMESTAMP",
+       "string"
+      ],
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "BUILD_TIMESTAMP",
+       "string"
+      ],
+      [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
+       "ENTRY_COUNT",
+       "bigint"
+      ],
+      [
+       "ROW_COUNT",
+       "bigint"
+      ],
+      [
+       "STATUS",
+       "string"
+      ],
+      [
+       "ERROR",
+       "string"
+      ],
+      [
+       "SECONDS",
+       "bigint"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_log_observation": {
+     "columns": [
+      [
+       "RUN_TIMESTAMP",
+       "string"
+      ],
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "BUILD_TIMESTAMP",
+       "string"
+      ],
+      [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
+       "ENTRY_COUNT",
+       "bigint"
+      ],
+      [
+       "ROW_COUNT",
+       "bigint"
+      ],
+      [
+       "STATUS",
+       "string"
+      ],
+      [
+       "ERROR",
+       "string"
+      ],
+      [
+       "SECONDS",
+       "bigint"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_log_procedure": {
+     "columns": [
+      [
+       "RUN_TIMESTAMP",
+       "string"
+      ],
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "BUILD_TIMESTAMP",
+       "string"
+      ],
+      [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
+       "ENTRY_COUNT",
+       "bigint"
+      ],
+      [
+       "ROW_COUNT",
+       "bigint"
+      ],
+      [
+       "STATUS",
+       "string"
+      ],
+      [
+       "ERROR",
+       "string"
+      ],
+      [
+       "SECONDS",
+       "bigint"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_log_risk_score": {
+     "columns": [
+      [
+       "RUN_TIMESTAMP",
+       "string"
+      ],
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "BUILD_TIMESTAMP",
+       "string"
+      ],
+      [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
+       "ENTRY_COUNT",
+       "bigint"
+      ],
+      [
+       "ROW_COUNT",
+       "bigint"
+      ],
+      [
+       "STATUS",
+       "string"
+      ],
+      [
+       "ERROR",
+       "string"
+      ],
+      [
+       "SECONDS",
+       "bigint"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_log_visit": {
+     "columns": [
+      [
+       "RUN_TIMESTAMP",
+       "string"
+      ],
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "BUILD_TIMESTAMP",
+       "string"
+      ],
+      [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
+       "ENTRY_COUNT",
+       "bigint"
+      ],
+      [
+       "ROW_COUNT",
+       "bigint"
+      ],
+      [
+       "STATUS",
+       "string"
+      ],
+      [
+       "ERROR",
+       "string"
+      ],
+      [
+       "SECONDS",
+       "bigint"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_measurement": {
+     "columns": [
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "SUBJECT_ID",
+       "bigint"
+      ],
+      [
+       "COHORT_START_DATE",
+       "dateonly"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_VALUE",
+       "double"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_observation": {
+     "columns": [
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "SUBJECT_ID",
+       "bigint"
+      ],
+      [
+       "COHORT_START_DATE",
+       "dateonly"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_VALUE",
+       "double"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_procedure": {
+     "columns": [
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "SUBJECT_ID",
+       "bigint"
+      ],
+      [
+       "COHORT_START_DATE",
+       "dateonly"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_VALUE",
+       "double"
       ]
      ],
      "connection": "redshift-solutions",
@@ -60323,7 +60692,430 @@
      "managed": true,
      "type": "Redshift"
     },
-    "patient_cov_visit_concept_count_long_term": {
+    "patient_cov_ref_condition": {
+     "columns": [
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_NAME",
+       "string"
+      ],
+      [
+       "CONCEPT_ID",
+       "bigint"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "ANALYSIS_NAME",
+       "string"
+      ],
+      [
+       "DOMAIN_ID",
+       "string"
+      ],
+      [
+       "START_DAY",
+       "int"
+      ],
+      [
+       "END_DAY",
+       "int"
+      ],
+      [
+       "IS_BINARY",
+       "string"
+      ],
+      [
+       "DATASET",
+       "string"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_ref_demographics": {
+     "columns": [
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_NAME",
+       "string"
+      ],
+      [
+       "CONCEPT_ID",
+       "bigint"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "ANALYSIS_NAME",
+       "string"
+      ],
+      [
+       "DOMAIN_ID",
+       "string"
+      ],
+      [
+       "START_DAY",
+       "int"
+      ],
+      [
+       "END_DAY",
+       "int"
+      ],
+      [
+       "IS_BINARY",
+       "string"
+      ],
+      [
+       "DATASET",
+       "string"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_ref_device": {
+     "columns": [
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_NAME",
+       "string"
+      ],
+      [
+       "CONCEPT_ID",
+       "bigint"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "ANALYSIS_NAME",
+       "string"
+      ],
+      [
+       "DOMAIN_ID",
+       "string"
+      ],
+      [
+       "START_DAY",
+       "int"
+      ],
+      [
+       "END_DAY",
+       "int"
+      ],
+      [
+       "IS_BINARY",
+       "string"
+      ],
+      [
+       "DATASET",
+       "string"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_ref_drug": {
+     "columns": [
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_NAME",
+       "string"
+      ],
+      [
+       "CONCEPT_ID",
+       "bigint"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "ANALYSIS_NAME",
+       "string"
+      ],
+      [
+       "DOMAIN_ID",
+       "string"
+      ],
+      [
+       "START_DAY",
+       "int"
+      ],
+      [
+       "END_DAY",
+       "int"
+      ],
+      [
+       "IS_BINARY",
+       "string"
+      ],
+      [
+       "DATASET",
+       "string"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_ref_measurement": {
+     "columns": [
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_NAME",
+       "string"
+      ],
+      [
+       "CONCEPT_ID",
+       "bigint"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "ANALYSIS_NAME",
+       "string"
+      ],
+      [
+       "DOMAIN_ID",
+       "string"
+      ],
+      [
+       "START_DAY",
+       "int"
+      ],
+      [
+       "END_DAY",
+       "int"
+      ],
+      [
+       "IS_BINARY",
+       "string"
+      ],
+      [
+       "DATASET",
+       "string"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_ref_observation": {
+     "columns": [
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_NAME",
+       "string"
+      ],
+      [
+       "CONCEPT_ID",
+       "bigint"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "ANALYSIS_NAME",
+       "string"
+      ],
+      [
+       "DOMAIN_ID",
+       "string"
+      ],
+      [
+       "START_DAY",
+       "int"
+      ],
+      [
+       "END_DAY",
+       "int"
+      ],
+      [
+       "IS_BINARY",
+       "string"
+      ],
+      [
+       "DATASET",
+       "string"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_ref_procedure": {
+     "columns": [
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_NAME",
+       "string"
+      ],
+      [
+       "CONCEPT_ID",
+       "bigint"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "ANALYSIS_NAME",
+       "string"
+      ],
+      [
+       "DOMAIN_ID",
+       "string"
+      ],
+      [
+       "START_DAY",
+       "int"
+      ],
+      [
+       "END_DAY",
+       "int"
+      ],
+      [
+       "IS_BINARY",
+       "string"
+      ],
+      [
+       "DATASET",
+       "string"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_ref_risk_score": {
+     "columns": [
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_NAME",
+       "string"
+      ],
+      [
+       "CONCEPT_ID",
+       "bigint"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "ANALYSIS_NAME",
+       "string"
+      ],
+      [
+       "DOMAIN_ID",
+       "string"
+      ],
+      [
+       "START_DAY",
+       "int"
+      ],
+      [
+       "END_DAY",
+       "int"
+      ],
+      [
+       "IS_BINARY",
+       "string"
+      ],
+      [
+       "DATASET",
+       "string"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_ref_visit": {
+     "columns": [
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_NAME",
+       "string"
+      ],
+      [
+       "CONCEPT_ID",
+       "bigint"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "ANALYSIS_NAME",
+       "string"
+      ],
+      [
+       "DOMAIN_ID",
+       "string"
+      ],
+      [
+       "START_DAY",
+       "int"
+      ],
+      [
+       "END_DAY",
+       "int"
+      ],
+      [
+       "IS_BINARY",
+       "string"
+      ],
+      [
+       "DATASET",
+       "string"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_risk_score": {
      "columns": [
       [
        "COHORT_DEFINITION_ID",
@@ -60336,6 +61128,41 @@
       [
        "COHORT_START_DATE",
        "dateonly"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
+      ],
+      [
+       "COVARIATE_ID",
+       "bigint"
+      ],
+      [
+       "COVARIATE_VALUE",
+       "double"
+      ]
+     ],
+     "connection": "redshift-solutions",
+     "managed": true,
+     "type": "Redshift"
+    },
+    "patient_cov_visit": {
+     "columns": [
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "SUBJECT_ID",
+       "bigint"
+      ],
+      [
+       "COHORT_START_DATE",
+       "dateonly"
+      ],
+      [
+       "ANALYSIS_ID",
+       "int"
       ],
       [
        "COVARIATE_ID",
@@ -61036,9 +61863,10 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-11-30T09:30Z",
+   "fetched_at": "2026-12-02T16:40Z",
    "flow_sources": [
     "PREP_RWD_RS_1K.concept_ancestor_rs",
+    "PREP_RWD_RS_1K.concept_relationship_rs",
     "PREP_RWD_RS_1K.concept_rs",
     "PREP_RWD_RS_1K.condition_era_rs",
     "PREP_RWD_RS_1K.condition_occurrence_rs",
@@ -61069,12 +61897,12 @@
     },
     "python/solution": {
      "checkout": "solution-revision-v1-2",
-     "hash": "b15b6ff464e711d5f2159021734d7a61e5888642",
+     "hash": "b940bbcae72f1a04f8b6078d694049e25568e873",
      "remote": "https://github.com/lhfudataiku/bs-rwe-assets.git"
     }
    },
    "name": "TMP RWD solution v1.1.2 test",
-   "probed_at": "2026-11-30T09:31Z",
+   "probed_at": "2026-12-02T16:40Z",
    "variables": {
     "local": {
      "cohort_build_error": 0,
@@ -61103,6 +61931,7 @@
      ],
      "concept": "concept_rs",
      "concept_ancestor": "concept_ancestor_rs",
+     "concept_relationship": "concept_relationship_rs",
      "condition_era": "condition_era_rs",
      "condition_occurrence": "condition_occurrence_rs",
      "data_preparation_project_key": "PREP_RWD_RS_1K",
@@ -61148,21 +61977,21 @@
      "cohort_submission": [
       {
        "description": "first diagnosis of anemia",
-       "file": "c_anemia.sql",
+       "file": "features_cond_anemia.sql",
        "id": 1,
        "name": "Anemia",
        "replace": true
       },
       {
        "description": "The first condition record of Type 2 Diabetes Mellitus, which is followed by another Type 2 Diabetes Mellitus condition record, at least 2 drugs used to treat Type 2 diabetes, or at least 2 HbA1c measurements with value > 6.5%",
-       "file": "c_dmt2.sql",
+       "file": "features_cond_dm2.sql",
        "id": 2,
        "name": "Diabetes mellitus type 2",
        "replace": true
       },
       {
        "description": "first diagnosis followed by at least two record of antidepressant or depression procedure within 30 days, or second diagnosis in the following history.",
-       "file": "c_depression.sql",
+       "file": "features_cond_depression.sql",
        "id": 3,
        "name": "Depression",
        "replace": true
@@ -61171,7 +62000,7 @@
      "concept": "concept_rs",
      "concept_ancestor": "concept_ancestor_rs",
      "concept_class": "concept_class",
-     "concept_relationship": "concept_relationship",
+     "concept_relationship": "concept_relationship_rs",
      "concept_synonym": "concept_synonym",
      "condition_count_for_charlson_score": 2,
      "condition_era": "condition_era_rs",
@@ -61188,6 +62017,119 @@
      "drug_exposure": "drug_exposure_rs",
      "drug_strength": "drug_strength",
      "enable_pipeline": false,
+     "extraction_submission": [
+      {
+       "analyses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        210,
+        212,
+        410,
+        412,
+        413,
+        502,
+        504,
+        602,
+        604,
+        702,
+        704,
+        802,
+        804,
+        806,
+        901,
+        902,
+        903,
+        904,
+        923,
+        925
+       ],
+       "id": 1,
+       "replace": false,
+       "saved": "2026-12-02T16:31:16Z"
+      },
+      {
+       "analyses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        210,
+        212,
+        410,
+        412,
+        413,
+        502,
+        504,
+        602,
+        604,
+        702,
+        704,
+        802,
+        804,
+        806,
+        901,
+        902,
+        903,
+        904,
+        923,
+        925
+       ],
+       "id": 2,
+       "replace": false,
+       "saved": "2026-12-02T16:31:16Z"
+      },
+      {
+       "analyses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        210,
+        212,
+        410,
+        412,
+        413,
+        502,
+        504,
+        602,
+        604,
+        702,
+        704,
+        802,
+        804,
+        806,
+        901,
+        902,
+        903,
+        904,
+        923,
+        925
+       ],
+       "id": 3,
+       "replace": false,
+       "saved": "2026-12-02T16:31:16Z"
+      }
+     ],
      "fact_relationship": "fact_relationship",
      "folder_connection": "filesystem_folders",
      "location": "location_rs",

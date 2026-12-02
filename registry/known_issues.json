@@ -3,10 +3,6 @@
     "plan": "D1 step 4",
     "note": "Reads the unbuilt DEMO_SF_OMOP2M_DATAPREP tables; its local scope also overrides 5 table variables with names that do not exist there. Cleared when D1 recreates it on DEMO_SF_PREP_OMOP_2M3."
   },
-  "MAPPING_BROKEN:TMP_RWD_SOL_V112_TEST": {
-    "plan": "W4b.11",
-    "note": "Its variable concept_relationship names concept_relationship, which PREP_RWD_RS_1K does not have; the dataset is concept_relationship_rs. Set when W4b.11 imports concept_relationship into TMP."
-  },
   "PREP_KEY_DANGLING:DEMO_DB_RWD2:local": {
     "plan": "D3 step 1",
     "note": "Names the non-existent SNOWFLAKESYNPUFOMOP23DATAPREPERATION. Cleared when DEMO_DB_RWD2 is retired."
