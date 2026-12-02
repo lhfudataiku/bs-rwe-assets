@@ -25,7 +25,7 @@ def do(payload, config, plugin_config, inputs):
             errors = validate_extraction(rows, built_ids, extracted, chosen)
             if errors:
                 return {"ok": False, "errors": errors}
-            saved = set_local(project, EXTRACTION_SUBMISSION, extraction_submission(rows, chosen))
+            saved = set_local(project, EXTRACTION_SUBMISSION, extraction_submission(rows, chosen, extracted=extracted))
             return {"ok": True, "saved": len(saved)}
         last = get_setting(EXTRACTION_SUBMISSION, variables) or []
         rows = extraction_rows(definitions, build_logs, extraction_logs, last if isinstance(last, list) else [],

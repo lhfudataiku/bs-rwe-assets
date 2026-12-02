@@ -152,13 +152,22 @@ class ExtractionRows(unittest.TestCase):
 class ReplacePerAnalysis(unittest.TestCase):
     EXTRACTED = {1: [1, 2, 9]}
 
-    def test_an_extracted_analysis_needs_replace(self):
+    def test_only_a_cohort_holding_every_chosen_analysis_needs_replace(self):
         rows = [{"id": 1, "name": "Anemia", "submit": True}]
-        self.assertEqual(xs.validate_extraction(rows, [1, 2], self.EXTRACTED, PART3),
-                         ["Anemia: cohort 1 already holds some of the chosen analyses. Tick Replace to extract them "
+        self.assertEqual(xs.validate_extraction(rows, [1, 2], self.EXTRACTED, [1, 9]),
+                         ["Anemia: cohort 1 already holds every chosen analysis. Tick Replace to extract them "
                           "again."])
         rows[0]["replace"] = True
-        self.assertEqual(xs.validate_extraction(rows, [1, 2], self.EXTRACTED, PART3), [])
+        self.assertEqual(xs.validate_extraction(rows, [1, 2], self.EXTRACTED, [1, 9]), [])
+
+    def test_an_overlap_saves_only_the_new_analyses(self):
+        # The owner's case: cohort 1 holds some of the chosen analyses and 806 is added.
+        rows = [{"id": 1, "name": "Anemia", "submit": True}, {"id": 2, "submit": True, "replace": True}]
+        self.assertEqual(xs.validate_extraction(rows, [1, 2], self.EXTRACTED, [1, 2, 806]), [])
+        saved = xs.extraction_submission(rows, [1, 2, 806], T3, self.EXTRACTED)
+        self.assertEqual([e["analyses"] for e in saved], [[806], [1, 2, 806]])
+        rows[0]["replace"] = True
+        self.assertEqual(xs.extraction_submission(rows, [1, 2, 806], T3, self.EXTRACTED)[0]["analyses"], [1, 2, 806])
 
     def test_adding_an_analysis_needs_no_replace(self):
         rows = [{"id": 1, "name": "Anemia", "submit": True}]
@@ -181,8 +190,12 @@ class ReplacePerAnalysis(unittest.TestCase):
         # The run reads the batch's own choice, not the tiles as they are now.
         self.assertEqual(xs.selected_extraction(saved, [1, 2], {}), {2: [210, 901]})
         self.assertEqual(xs.selected_extraction([], [1], {}), {})
-        with self.assertRaises(ValueError):  # extracted, then saved again without Replace
-            xs.selected_extraction([{"id": 1, "saved": T3, "analyses": [2]}], [1], self.EXTRACTED)
+        # Without Replace the run drops what the cohort holds by now, and skips it when nothing is left.
+        self.assertEqual(xs.selected_extraction([{"id": 1, "saved": T3, "analyses": [2, 806]}], [1],
+                                                self.EXTRACTED), {1: [806]})
+        self.assertEqual(xs.selected_extraction([{"id": 1, "saved": T3, "analyses": [2]}], [1], self.EXTRACTED), {})
+        self.assertEqual(xs.selected_extraction([{"id": 1, "replace": True, "saved": T3, "analyses": [2]}], [1],
+                                                self.EXTRACTED), {1: [2]})
         with self.assertRaises(ValueError):  # saved before entries carried analyses
             xs.selected_extraction([{"id": 2, "saved": T3}], [2], {})
 
@@ -447,8 +460,11 @@ class Recipes(unittest.TestCase):
         self.assertIn("'demographics', '1', 0, 0, 'FAILED', 'boom'", sessions[-1][0])
 
     def test_the_batch_is_checked_again(self):
-        # Extracted, then saved again without Replace.
-        error, _ = self.run_domain("demographics", [{"id": 1, "saved": T3, "analyses": [1]}], [log(T2, 1)])
+        # Extracted, then saved again without Replace: the held analysis is dropped, nothing runs.
+        rows, sessions = self.run_domain("demographics", [{"id": 1, "saved": T3, "analyses": [1]}], [log(T2, 1)])
+        self.assertEqual((rows, len(sessions)), ([], 1))
+        # A batch that cannot run (no successful build) still fails the recipe.
+        error, _ = self.run_domain("demographics", [{"id": 4, "saved": T3, "analyses": [1]}])
         self.assertIsInstance(error, ValueError)
         # Logged SUCCESS since it was saved: nothing pending, nothing runs.
         rows, sessions = self.run_domain("demographics", [{"id": 1, "saved": T1, "analyses": [1]}], [log(T2, 1)])

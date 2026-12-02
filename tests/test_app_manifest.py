@@ -326,10 +326,11 @@ class InlineTiles(unittest.TestCase):
             self.assertEqual(do({"action": "save", "rows": loaded["rows"]}, {}, {}, [])["errors"],
                              ["Tick In batch on at least one cohort."])
             rows = [dict(r, submit=True) for r in loaded["rows"]]
-            refused = do({"action": "save", "rows": rows}, {}, {}, [])
-            self.assertEqual(refused["errors"], ["Anemia: cohort 1 already holds some of the chosen analyses. Tick "
-                                                 "Replace to extract them again."])
-            project.set_variables.assert_not_called()
+            # Without Replace cohort 1 keeps only the analyses it does not hold yet.
+            self.assertEqual(do({"action": "save", "rows": rows}, {}, {}, []), {"ok": True, "saved": 2})
+            added = project.set_variables.call_args.args[0]["local"]["extraction_submission"]
+            self.assertEqual([r["analyses"] for r in added],
+                             [[210, 412, 502, 901, 923, 925], [1, 2, 9, 210, 412, 502, 901, 923, 925]])
             rows[0]["replace"] = True
             self.assertEqual(do({"action": "save", "rows": rows}, {}, {}, []), {"ok": True, "saved": 2})
         saved = project.set_variables.call_args.args[0]["local"]["extraction_submission"]

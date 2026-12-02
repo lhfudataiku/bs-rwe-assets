@@ -236,18 +236,28 @@ def _extraction_label(row):
     return (row.get("name") or "").strip() or "Cohort %s" % row.get("id")
 
 
+def new_analyses(row, wanted, extracted):
+    """The analyses a ticked row extracts: all of `wanted` with *Replace*, else those its cohort does not
+    hold yet (adding an analysis needs no *Replace*)."""
+    if row.get("replace"):
+        return list(wanted)
+    held = set((extracted or {}).get(as_int(row.get("id")), []))
+    return [a for a in wanted if a not in held]
+
+
 def validate_extraction(rows, built_ids, extracted, chosen):
     """Errors in the ticked rows, as sentences. Empty when the batch can be extracted.
 
     extracted: {cohort id: extracted analyses}; chosen: the analyses of the batch, used for a row
-    without its own `analyses` (the tile's rows; the saved entries carry theirs).
+    without its own `analyses` (the tile's rows; the saved entries carry theirs). Without *Replace* a
+    row is refused only when its cohort already holds every analysis it would extract.
     """
     ticked = [r for r in rows if r.get("submit")]
     wanted = {id(r): analysis_ids(r["analyses"]) if "analyses" in r else analysis_ids(chosen) for r in ticked}
     done_ids = [as_int(r.get("id")) for r in ticked
-                if set(wanted[id(r)]) & set((extracted or {}).get(as_int(r.get("id")), []))]
+                if wanted[id(r)] and not new_analyses(dict(r, replace=False), wanted[id(r)], extracted)]
     errors, valid = batch_errors(rows, done_ids, _extraction_label, "cohort",
-                                 "already holds some of the chosen analyses", "extract them again")
+                                 "already holds every chosen analysis", "extract them again")
     built_ids = {as_int(i) for i in built_ids}
     for row, cohort_id in valid:
         if not wanted[id(row)]:
@@ -259,22 +269,29 @@ def validate_extraction(rows, built_ids, extracted, chosen):
     return errors
 
 
-def extraction_submission(rows, chosen, saved=None):
+def extraction_submission(rows, chosen, saved=None, extracted=None):
     """The `extraction_submission` value for the ticked rows, each stamped with when it was saved and
-    the analyses chosen then."""
+    the analyses it extracts: the chosen ones, less those its cohort holds unless *Replace* is ticked."""
     saved = saved or utc_timestamp()
+    wanted = analysis_ids(chosen)
     return [{"id": as_int(r.get("id")), "replace": bool(r.get("replace")), "saved": saved,
-             "analyses": analysis_ids(chosen)} for r in rows if r.get("submit")]
+             "analyses": new_analyses(r, wanted, extracted)} for r in rows if r.get("submit")]
 
 
 def selected_extraction(submission_value, built_ids, extracted):
     """{cohort id: sorted analysis ids} the run extracts, checked again as the authority. Raises on any
-    error. An entry saved before entries carried analyses has none, and is refused."""
-    rows = [{"id": r.get("id"), "submit": True, "replace": bool(r.get("replace")),
-             "analyses": analysis_ids(r.get("analyses"))} for r in (submission_value or [])]
+    error. An entry without *Replace* drops the analyses its cohort holds by now, and is skipped when
+    none is left; an entry with no analyses at all is refused."""
+    rows = []
+    for r in submission_value or []:
+        wanted = analysis_ids(r.get("analyses"))
+        keep = new_analyses(r, wanted, extracted)
+        if wanted and not keep:
+            continue  # every analysis is held already: nothing to do for this cohort
+        rows.append({"id": r.get("id"), "submit": True, "replace": bool(r.get("replace")), "analyses": keep})
     if not rows:
         return {}
-    errors = validate_extraction(rows, built_ids, extracted, [])
+    errors = validate_extraction(rows, built_ids, {}, [])
     if errors:
         raise ValueError("The extraction batch cannot run:\n- " + "\n- ".join(errors))
     return {as_int(r["id"]): r["analyses"] for r in rows}

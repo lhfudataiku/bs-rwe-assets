@@ -1412,8 +1412,9 @@ browser; tables and logs read with `dku` after each step.
 
 ### W4b.10 SOL (Snowflake)
 
-*Objects in place on SOL_RWD_COHORT_DISCOVERY (2026-12-01), started on the owner's "start W4b.10";
-the runs for G4b.10 wait for the owner.*
+*Objects in place on SOL_RWD_COHORT_DISCOVERY (2026-12-01), started on the owner's "start W4b.10".
+G4b.10 read on 2026-12-02: every item passes except Replace per analysis, which waits for an owner
+run.*
 - **Backup** in `~/Documents/bs-rwe-assets-backups/step4b-w4b10-2026-12-01/`: variables, Setup
   manifest, the three scenarios touched, the old recipe and `characterize_cohorts`, every
   `patient_cov_*` dataset and `characterization_log`, the zones, the row count of each old table and
@@ -1470,6 +1471,43 @@ the runs for G4b.10 wait for the owner.*
     log", run always) builds the two.
   - *Zones:* "Patient Covariates" holds the two stacks and their outputs; each domain has its zone
     "Patient Covariates: <domain>" with its recipe and three datasets.
+  - *Applied:* library resynced to `6f2c5ff`, Setup applied (`--check` matches). Smoke run with an
+    empty batch, 43 s, SUCCESS: the 29 tables exist and are empty; `patient_cov_ref` and
+    `patient_cov_log` carry the stacked columns, `DATASET` included.
+
+- **Owner runs (2026-12-02).** The table pickers of "Connect OMOP Common Data Model Standard
+  Tables" saved. Characterization of cohorts 1–3 and the population: SUCCESS, entries 611 / 593 /
+  247 and 935 as before, each row with `analysis_set`. Extract of cohorts 1–3 with 29 analyses
+  (all but 710–716, 806, 808): one scenario run, 179 s, 27 SUCCESS log rows (3 cohorts × 9 domains).
+- **G4b.10, read with SQL against the characterization of the same day:**
+  - *Binary, all nine domains:* 15,911 (cohort, covariate) pairs have exactly `sum_value` rows; the
+    28,717 others are all in `covariate_censored` with 1 to 4 rows; none unexplained, none missing.
+  - *Continuous* (2, 8, 9, 10, 901–904, 923, 925): all 60 pairs match `covariate_continuous` on
+    rows, mean over the cohort's entries, minimum and maximum.
+  - *Integrity:* no duplicate (entry, covariate), no row outside `cohort`, every covariate id ends in
+    its analysis id and is in `patient_cov_ref`; no null value.
+  - *Independent, against the OMOP tables:* procedure 502, the two most frequent covariates of
+    cohort 1 (concepts 2414397, 2108115): 961 and 938 entries with the procedure in the 365 days
+    before index, the same entries as extracted. CHADS2 (903), recomputed from `condition_era`,
+    `concept_ancestor` (the five categories) and `person`: equal for all 1,451 entries, total 3,887.
+  - *The 11 original analyses* give W4b.4's figures: 1,451 rows each for 1, 2, 3, 8, 9, 10; 1,352
+    for 4; 190,417 for 210; 158,466 for 410; 1,374 for 901; 2,558 for 923; 9,461 covariate names.
+  - *Parallel:* the nine recipes ran in one job, five at a time (DSS's activity limit per job): the
+    first five from 0 s, the others as slots freed. Time per domain: demographics 111 s, risk
+    scores 106 s, drug 59 s, condition 50 s, procedure 45 s, device 43 s, visit 33 s, measurement
+    29 s, observation 29 s; the two stacks 5 s.
+  - *Nothing pending:* the batch is still saved (OD-58); a second run extracted and logged nothing
+    (27 log rows, 248,686 condition rows before and after).
+  - *Open:* Replace per analysis. Cohorts 1–3 held nothing before this run, so no Replace was
+    needed or tested.
+- **Batch rule fixed (2026-12-02).** The owner's first Replace test was refused. The test added 806 for
+  cohort 1 without *Replace*, and the refusal read "already holds some of the chosen analyses",
+  because *Save batch* takes every analysis chosen in the tiles and cohort 1 held 29 of them. That
+  contradicted the Setup text ("adding an analysis needs no *Replace*"). The fix:
+  - Without *Replace*, an entry is saved with only the analyses its cohort does not hold yet. It is
+    refused only when the cohort holds every chosen analysis.
+  - The recipes, which are the authority, drop analyses that the cohort holds by the time they run,
+    and skip an entry that has none left.
 
 ### OD-50 Prep projects: `concept_relationship` (2026-11-30)
 
