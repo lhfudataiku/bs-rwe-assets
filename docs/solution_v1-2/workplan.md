@@ -18,7 +18,7 @@ current ids. What each step ran is in [`records.md`](records.md), the owner's de
 | 2. Cohort build | R5, R6 | Offline tests (statement splitter on every script in `cohort_scripts/`, literal escaping); E4 rerun; a forced failure on Databricks leaves no `rwdtmp_` table |
 | 3. Setup | R1, R2; regenerate tiles with `tools/app_manifest.py` | Two submissions in a row; a reused id is refused without **Replace** and accepted with it; "Built cohorts" lists both batches |
 | 4. Characterization and dashboard | R3 as decided | Same results on SF, DB and RS for the E4 cohorts; independent SQL checks of a binary, a continuous and a concept covariate; standardized differences (precomputed against the population, on request between two cohorts) equal a hand calculation; a batch computes only its own cohorts; all cohorts selectable by filter; the 9 `DEMO_SF_RWE` inputs unchanged. See the [step 4 work session](#w4-characterization-and-dashboard-step-4) |
-| 4b. Patient-level covariates | R9 (after step 4's gate); widened to 35 analyses (OD-46–OD-48) | W4b.1–W4b.6 done 2026-11-30 for 11 presets; reopened 2026-11-30 for 35 analyses; **W4b.7–W4b.12 done 2026-12-02** (G4b.10 on SOL, G4b.11 on TMP: the same 116 aggregates on SF, RS and DB): [step 4b execution sequence](#w4b-patient-level-covariates-step-4b). Rendering check in both modes; one E4 extract identical on SF, DB and RS; per-preset datasets match `patient_cov_ref`; aggregate parity with `covariate` and `covariate_continuous`; *Replace* rule; characterization unchanged |
+| 4b. Patient-level covariates | R9 (after step 4's gate); widened to 35 analyses (OD-46–OD-48) | W4b.1–W4b.6 done 2026-11-30 for 11 presets; reopened 2026-11-30 for 35 analyses; **W4b.7–W4b.13 done 2026-12-02** (G4b.10 on SOL, G4b.11 on TMP: the same 116 aggregates on SF, RS and DB; G4b.13: the domain datasets cover all 342 features of `DEMO_SF_RWE`'s models): [step 4b execution sequence](#w4b-patient-level-covariates-step-4b). Rendering check in both modes; one E4 extract identical on SF, DB and RS; per-preset datasets match `patient_cov_ref`; aggregate parity with `covariate` and `covariate_continuous`; *Replace* rule; characterization unchanged |
 | 5. Release check | Project macro test; `tools/app_manifest.py --check`; wiki articles 03, 09, 16, 17, 18, 23, 24, 28 and Release Notes 1.2.0, pushed with the owner's approval | Gate below |
 
 Steps 1–3 are done; what was run and found is in [records](records.md#w1w3-foundation-cohort-build-and-setup-steps-13).
@@ -285,8 +285,8 @@ repo part `cb94a16`, `1b70539`, `b15b6ff`; DSS part on SOL and TMP, both on `b15
 widened the set to 35 analyses, chosen per batch for the extract, with one dataset per domain
 ([OD-46](decisions.md#od-46-characterization-runs-featureextractions-defaults-plus-6)–[OD-48](decisions.md#od-48-one-output-dataset-per-domain-each-built-by-its-own-recipe),
 [design](scope.md#r9-revised-35-analyses-chosen-per-batch-one-dataset-per-domain-2026-11-30)).
-W4b.7–W4b.12 do that; W5 waits for them. Open: the
-52 TMP tables left on Databricks, and sharing the extract to Part 3 (below).
+W4b.7–W4b.13 did that (done 2026-12-02); W4b.14 (planned) retires the Part 3 covariate zones; W5 follows. Part 3 keeps its 5 tables and moves to the
+domain datasets in a separately scoped revision ([OD-59](decisions.md#od-59-demo_sf_rwe-stays-the-baseline-w4b-checks-coverage-only-part-3-is-revised-as-a-new-project)).
 
 Each stage ends at a gate. The next stage starts only after the gate passes and the owner approves
 it. Every DSS change names its project and objects first; every commit and push is approved
@@ -512,6 +512,74 @@ owner's approval.
 
 *Done (2026-12-02).* [Record](records.md#w4b12-write-up).
 
+### W4b.13 Part 3 coverage check
+
+The domain datasets are checked against every feature used by `DEMO_SF_RWE`'s current models
+(OD-59). It is read-only: on design, the saved models' features and SOL's vocabulary and extract;
+on production (profile `prod`), the deployed `DEMO_SF_RWE`. Nothing in Part 3 is changed.
+
+Gate G4b.13: each model feature is mapped to an analysis of the 35, or listed as a gap, with the
+method differences named.
+
+*Done (2026-12-02): every one of the 342 features is covered; three method differences, no gap.*
+[Record](records.md#w4b13-part-3-coverage-check).
+
+### W4b.14 Retire the Part 3 covariate zones (OD-60)
+
+*Planned (2026-12-02).* On SOL_RWD_COHORT_DISCOVERY. Parts 1 and 2 are read-only. Part 3 changes
+DSS, and each object is named for the owner's approval first.
+
+1. **Production baseline figures**, read with profile `prod`, aggregates only:
+   - cohort sizes, treated and untreated, outcomes;
+   - the two models' active versions and metrics;
+   - the Cox coefficients and hazard ratios, if the `survival` notebook's last output can be read.
+2. **Backup of the two zones**:
+   - Outside the repo: recipes with their payloads, dataset settings and schemas, the
+     `charlson_scoring` reference data, the scenario "Build Covariate Datasets" (`BUILDCOVARIATEDATASETS`),
+     and the steps of "Import Datasets from DataPrep Project", "Reconfigure Connections" and
+     "⚠️ Format Solution⚠️" that name them.
+   - In the repo, under `dss/part3_baseline/`: the recipe definitions only, no data, so the
+     baseline project can recreate the zones.
+3. **Drop** the 29 objects, each with its table:
+   - "Covariates: Clinical Concepts": 9 recipes and 10 datasets, `charlson_scoring` among them;
+   - "Covariates: Demography": 5 recipes and 5 datasets.
+
+   Then:
+   - delete "Build Covariate Datasets" and its call in "Import Datasets";
+   - remove `charlson_scoring` from "Reconfigure Connections"' input list;
+   - remove the zones' datasets from "⚠️ Format Solution⚠️";
+   - delete the two empty zones.
+4. **Docs**: the wiki revision (articles 02, 14, 15, 22 and 28 for SOL; articles 14 and 15 leave),
+   `scope.md` (R3 "Kept"), and the release notes ("removed in 1.2: the five Part 3 tables").
+   The proposal's data-contract row is also updated.
+
+No solution code reads these datasets. The `charlson_scoring` in the rendered SQL is
+FeatureExtraction's own temporary table.
+
+Gate G4b.14:
+- the production figures are recorded and the backup is complete;
+- after the drop, "Import Datasets", "Reconfigure Connections" and "Create Cohort Scripts" succeed
+  on SOL;
+- characterization, the dashboard and the extract are unchanged;
+- SOL is refreshed in the index, `--check` passes, and `tools/app_manifest.py --check` matches.
+
+TMP keeps its copies: it is retired in D3 step 6.
+
+**Migration plan changes (for D1 and D2, to apply in `docs/dwe_asset_v1-2/migration-revision-plan.md`
+once its move lands):**
+- **D1 step 7** checks `cohort` and `cohort_definition` only. The solution no longer has the
+  other 7 inputs of `DEMO_SF_RWE`.
+- **D2** becomes "Build the Part 3 baseline project". It is a copy of `DEMO_SF_RWE` (key named by
+  the owner) whose two zones are recreated from `dss/part3_baseline/` reading
+  `DEMO_SF_PREP_OMOP_2M3`, with `cohort` and `cohort_definition` from `DEMO_SF_RWD`. Both models are
+  retrained with the same specifications, and the Cox report is built in the flow (today's D2 steps
+  3–7).
+  - The results are compared with W4b.14's production figures and recorded. Differences are
+    expected (data version).
+  - This project is the baseline of the Part 3 revision (OD-59).
+- **D3** retires `DEMO_SF_RWE` and its production deployment only after the Part 3 revision
+  replaces it.
+
 ### W4b for the owner
 
 - Sharing the nine domain datasets and `patient_cov_ref` to Part 3: not in the gate, and
@@ -582,7 +650,9 @@ Cited by the migration plan as the gate of E5 (`G-E5`).
   [Part 2/3 boundary](scope.md#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30)
 - [ ] **Q3.** Quarterly prevalence per cohort (R3 decision 7): a change of the characterization recipe; the
   dashboard has no tile for it yet (part 6 closed without it, 2026-11-27). The county views are dropped
-- [ ] **Q4.** When `DEMO_SF_RWE` moves from the 5 hand-built tables to the `patient_cov_` datasets, and with which
+- [x] **Q4.** *Replaced by [OD-59](decisions.md#od-59-demo_sf_rwe-stays-the-baseline-w4b-checks-coverage-only-part-3-is-revised-as-a-new-project)
+  (2026-12-02): `DEMO_SF_RWE` stays the baseline; a separately scoped Part 3 revision, built as a new
+  project, makes the move.* When `DEMO_SF_RWE` moves from the 5 hand-built tables to the `patient_cov_` datasets, and with which
   presets for its propensity models (LEGEND used thousands of characteristics; today's 11 presets
   are a review set). Proposed after D2, against its Cox baseline; the 30-day visits have no preset
   among the 11; 925 closes that gap in the 35 ([analysis](scope.md#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30))

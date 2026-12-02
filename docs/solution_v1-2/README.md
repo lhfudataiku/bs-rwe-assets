@@ -4,7 +4,7 @@
 > agents · **Authority:** router for the v1.2 revision of `SOL_RWD_COHORT_DISCOVERY` and its ID scheme ·
 > **Update when:** a file in this folder is added, split or changes role, or an ID is added.
 
-**Status (2026-12-02).** W0–W4 and W4b are done; W4b runs 35 analyses (W4b.7–W4b.12, OD-46–OD-58), built on SOL and TMP with the same results on Snowflake, Redshift and Databricks; W5 (release check, wiki) follows. The revision ships as
+**Status (2026-12-02).** W0–W4 are done; W4b runs 35 analyses, built on SOL and TMP with the same results on Snowflake, Redshift and Databricks and covering every feature of `DEMO_SF_RWE`'s current models (W4b.7–W4b.13, OD-46–OD-59); W4b.14, retiring the Part 3 covariate zones (OD-60), is planned; W5 (release check, wiki) follows. The revision ships as
 1.2.0 from branch `solution-revision-v1-2` and is phase 4 (E5) of the
 [migration plan](../migration-revision-plan.md).
 
@@ -30,8 +30,8 @@ Durable choices that meet the admission rule go to the
 | --- | --- | --- |
 | Requirement | `R1`–`R9` | Unchanged. A new requirement continues at `R10`. |
 | Owner decision | `OD-01`… | Flat and never renumbered. R3's decisions 1–16 keep their numbers. A revision is recorded on its entry, with its date; a replacement gets a new id and names the one it supersedes. |
-| Work item | `W0`–`W5`; `W4.0`–`W4.9`; `W4b.1`–`W4b.12` | Revision steps and their items. "Step", "part" and "stage" are no longer used as ids. |
-| Gate | `G4.1`–`G4.6`; `G4b.1`–`G4b.12`; `G-E5` | W4's gates each close several items; each W4b item has its own gate. `G-E5` is the exit gate the migration plan cites. |
+| Work item | `W0`–`W5`; `W4.0`–`W4.9`; `W4b.1`–`W4b.14` | Revision steps and their items. "Step", "part" and "stage" are no longer used as ids. |
+| Gate | `G4.1`–`G4.6`; `G4b.1`–`G4b.14`; `G-E5` | W4's gates each close several items; each W4b item has its own gate. `G-E5` is the exit gate the migration plan cites. |
 | Open question | `Q1`… | Flat. A question once decided becomes an `OD` entry. |
 | v1.1 Setup sections | names | The former labels S1–S8 are replaced by the section names. |
 | Defined elsewhere | E4, E5, D1–D3, B3, phase N, M0–M3, option A/C, DEC-RWD-###, Part 1–3 | Unchanged. "Part" means only the suite's three parts; the Setup's "part heading" is a "Setup heading". |

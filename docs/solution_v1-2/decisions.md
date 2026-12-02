@@ -14,7 +14,7 @@ the [record](records.md) they link to.
 | Ids | Requirement |
 | --- | --- |
 | OD-01–OD-16, OD-32–OD-42, OD-45 | R3 characterization and dashboard |
-| OD-17–OD-25, OD-44 | R9 patient-level covariates |
+| OD-17–OD-25, OD-44, OD-59, OD-60 | R9 patient-level covariates |
 | OD-46–OD-49 | R3, R9 presets widened to FeatureExtraction's defaults |
 | OD-26, OD-27 | R7 project variables |
 | OD-28–OD-30 | R1, R2 registration and Setup |
@@ -473,7 +473,7 @@ test. Definitions are saved outside the repo before a retirement ([W4.7 record](
 
 ### OD-44 `DEMO_SF_RWE` keeps the 5 tables in 1.2
 
-*2026-11-26 · R9*
+*2026-11-26 · R9* · replaced by [OD-60](decisions.md#od-60-the-part-3-covariate-zones-leave-the-solution-a-part-3-baseline-project-rebuilt-on-23m-owns-them) (2026-12-02)
 
 `DEMO_SF_RWE` keeps reading the 5 hand-built tables in 1.2, unchanged. Moving it to the
 `patient_cov_` datasets is Part 3 work after 1.2 (open as Q4). Stated in the plan's
@@ -635,6 +635,38 @@ after a failure redoes only the domains that failed. An analysis counts as extra
 row of its domain lists it; the tile shows *Extraction failed* while any domain's latest run for the
 cohort failed. A domain recipe that dies before it can write (its Python environment, say) leaves
 no row: its analyses stay pending and the job log has the reason.
+
+### OD-59 `DEMO_SF_RWE` stays the baseline; W4b checks coverage only; Part 3 is revised as a new project
+
+*2026-12-02 · R9 · owner* · settles [OD-44](decisions.md#od-44-demo_sf_rwe-keeps-the-5-tables-in-12)'s
+follow-up and replaces Q4
+
+`DEMO_SF_RWE` is kept unchanged as the baseline. W4b only checks that the domain datasets cover
+every feature its current models use (W4b.13). Moving Part 3 to the domain datasets is a Part 3
+revision, scoped separately and built as a new project, so the baseline project is never rewired.
+That revision decides which analyses enter its models, as [OD-52](decisions.md#od-52-part-3-keeps-its-vocabulary-reads-and-pivots-per-domain)
+requires.
+
+### OD-60 The Part 3 covariate zones leave the solution; a Part 3 baseline project rebuilt on 2.3M owns them
+
+*2026-12-02 · R9 · owner* · replaces [OD-44](decisions.md#od-44-demo_sf_rwe-keeps-the-5-tables-in-12);
+refines [OD-59](decisions.md#od-59-demo_sf_rwe-stays-the-baseline-w4b-checks-coverage-only-part-3-is-revised-as-a-new-project)
+
+Nothing in the solution reads the zones "Covariates: Clinical Concepts" and "Covariates: Demography".
+Their five tables are hand-built inputs of `DEMO_SF_RWE` alone, and W4b.13 showed that the domain
+datasets cover every feature its models use. Decisions:
+
+- **1.2 drops both zones** (W4b.14), with their scenario "Build Covariate Datasets" and the steps
+  that name them. The release notes say that the five tables are removed.
+- **The baseline is rebuilt, not the production snapshot.** A new Part 3 baseline project, a copy
+  of `DEMO_SF_RWE` with a key named by the owner, recreates the two zones from W4b.14's backup. It
+  reads `DEMO_SF_PREP_OMOP_2M3` and takes `cohort` and `cohort_definition` from `DEMO_SF_RWD`. It
+  retrains both models with the same specifications and builds the Cox report in the flow. On the
+  same data and cohorts as the Part 3 revision, the only difference left is the method. It replaces
+  D2's repoint of `DEMO_SF_RWE`.
+- **The production snapshot is a historical reference.** Production's `DEMO_SF_RWE` cannot be
+  rebuilt: production `DEMO_SF_RWD`'s five source tables are gone, and its `visit_occurrence_db` is
+  fanned out. Its figures are recorded in W4b.14 before anything is dropped.
 
 ## Register candidates
 

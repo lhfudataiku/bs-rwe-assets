@@ -1595,6 +1595,54 @@ G4b.11 passed on TMP_RWD_SOL_V112_TEST.*
 - **Registry pin:** SOL refreshed; its library pin moved from `f8ba93b` to `933ea82`. TMP's moved
   to `b940bbc` in W4b.11. 16 known issues, none new.
 
+### W4b.13 Part 3 coverage check
+
+*Done (2026-12-02), on the owner's decision OD-59: read-only, nothing in Part 3 changed. Every
+feature of the current models is covered.*
+- **What the models use.** Both saved models are logistic regressions trained on
+  `cohort_data_prepared`: "Propensity score estimation" (target `TREATMENT`) and "Causal model for
+  Firstline ACEi use" (target `OUTCOME_1Y_CV_IP`, treatment `TREATMENT`). Their active versions
+  take the same 342 input features, on design and on production. By source:
+
+  | Features | Source in `DEMO_SF_RWE` | Analysis | Coverage |
+  | --- | --- | --- | --- |
+  | 250 condition groups, 365 days | `condition_group_occurrence`: SNOMED level 3 below 441840, held by at least 1% of the target | 210 | All 250. Each is a level-3 descendant of 441840, which FeatureExtraction's group rule includes (more than 2 levels, none of the excluded names) |
+  | 83 drug groups, 365 days | `drug_class_exposure`: ATC 3rd level, at least 1% | 410 | All 83. Each is an ATC code of length 4, which 410 includes |
+  | 6 visit types, 30 days | `visit_occurrence_labeled` | 925 (count > 0) | All 6, by the names in SOL's 925 reference |
+  | `GENDER_CONCEPT_ID` | `person_location_joined` | 1 | Full |
+  | `AGE_BIN`, 5-year bins | `person_location_joined.AGE` | 3, or 2 binned | Full, with a different age (below) |
+  | `CHARLSON_SCORE` | `charlson_score_occurrence` | 901 | Full, with a different method (below) |
+
+  Not features: `TREATMENT` and the outcome come from `cohort` and `cohort_definition`, which Part 3
+  keeps. The censoring date (`OBSERVATION_PERIOD_END_DATE`) is analysis 9's post-index observation
+  time.
+- **How it was checked:**
+  - The feature names are the pivots' slugs of concept names. Each was matched to the vocabulary on
+    SOL (exact slug, hyphens kept), so names only, no patient data.
+  - The conditions and drugs were tested against the group rules of the rendered 210 and 410 SQL.
+  - The visits were matched to the covariate names of SOL's 925 reference.
+- **Method differences:**
+  - Conditions and drugs come from eras rather than occurrences or exposures, and FeatureExtraction's
+    window (day −365 to 0) includes the index day.
+  - Age is at index in FeatureExtraction. Today `AGE` is `diff(OBSERVATION_PERIOD_START_DATE,
+    BIRTH_DATETIME, 'year')`, the age at the start of observation.
+  - Charlson changes from the hand-built score to Romano's (901).
+
+  The selection, the 1% threshold, the levels and the pivots stay Part 3 work (OD-52).
+- **Production (profile `prod`), as the baseline:**
+  - `DEMO_SF_RWE` comes from bundle `v0-1-0` and reads its 9 inputs from production's `DEMO_SF_RWD`
+    (`drug_exposure_grouped`, not `drug_class_exposure`).
+  - The propensity model was trained 2025-02-11 and the causal model 2025-03-13, both on 9,900
+    rows. The propensity AUC is 0.728.
+  - `cohort_data_prepared` has 12,401 rows: 3,739 treated and 8,662 untreated. The group-selection
+    intermediates are not built.
+  - *Finding:* production's `visit_occurrence_db` holds 4,710,958 rows for 78,247 visits. It has
+    two visit concepts carrying 54 labels, most of them concept ids, which points to a fanned-out
+    concept join. `cohort_data_prepared` still has the 6 clean visit features, so it was built
+    before that. A rebuild on production would change the visit features. This is for the Part 3
+    revision's baseline, not fixed here.
+  - On design, `DEMO_SF_RWE`'s tables are not built, so production is the only baseline with data.
+
 ### OD-50 Prep projects: `concept_relationship` (2026-11-30)
 
 *Run with the owner's approval (2026-11-30). All eight prep projects done.*
