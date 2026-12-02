@@ -18,7 +18,7 @@ current ids. What each step ran is in [`records.md`](records.md), the owner's de
 | 2. Cohort build | R5, R6 | Offline tests (statement splitter on every script in `cohort_scripts/`, literal escaping); E4 rerun; a forced failure on Databricks leaves no `rwdtmp_` table |
 | 3. Setup | R1, R2; regenerate tiles with `tools/app_manifest.py` | Two submissions in a row; a reused id is refused without **Replace** and accepted with it; "Built cohorts" lists both batches |
 | 4. Characterization and dashboard | R3 as decided | Same results on SF, DB and RS for the E4 cohorts; independent SQL checks of a binary, a continuous and a concept covariate; standardized differences (precomputed against the population, on request between two cohorts) equal a hand calculation; a batch computes only its own cohorts; all cohorts selectable by filter; the 9 `DEMO_SF_RWE` inputs unchanged. See the [step 4 work session](#w4-characterization-and-dashboard-step-4) |
-| 4b. Patient-level covariates | R9 (after step 4's gate); widened to 35 analyses (OD-46–OD-48) | W4b.1–W4b.6 done 2026-11-30 for 11 presets; **reopened 2026-11-30**, W4b.7–W4b.12 open: [step 4b execution sequence](#w4b-patient-level-covariates-step-4b). Rendering check in both modes; one E4 extract identical on SF, DB and RS; per-preset datasets match `patient_cov_ref`; aggregate parity with `covariate` and `covariate_continuous`; *Replace* rule; characterization unchanged |
+| 4b. Patient-level covariates | R9 (after step 4's gate); widened to 35 analyses (OD-46–OD-48) | W4b.1–W4b.6 done 2026-11-30 for 11 presets; reopened 2026-11-30 for 35 analyses; **W4b.7–W4b.12 done 2026-12-02** (G4b.10 on SOL, G4b.11 on TMP: the same 116 aggregates on SF, RS and DB): [step 4b execution sequence](#w4b-patient-level-covariates-step-4b). Rendering check in both modes; one E4 extract identical on SF, DB and RS; per-preset datasets match `patient_cov_ref`; aggregate parity with `covariate` and `covariate_continuous`; *Replace* rule; characterization unchanged |
 | 5. Release check | Project macro test; `tools/app_manifest.py --check`; wiki articles 03, 09, 16, 17, 18, 23, 24, 28 and Release Notes 1.2.0, pushed with the owner's approval | Gate below |
 
 Steps 1–3 are done; what was run and found is in [records](records.md#w1w3-foundation-cohort-build-and-setup-steps-13).
@@ -510,6 +510,8 @@ Records, the step table row, `scope.md`'s "as built", the registry pin; the cost
 [Covariate presets](scope.md#covariate-presets) replaced by the measurement. Commit and push with the
 owner's approval.
 
+*Done (2026-12-02).* [Record](records.md#w4b12-write-up).
+
 ### W4b for the owner
 
 - Sharing the nine domain datasets and `patient_cov_ref` to Part 3: not in the gate, and
@@ -528,9 +530,9 @@ Also noted, no action in this revision:
 
 Open items found in the records, with no open question of their own (collected 2026-11-30):
 
-- **80 TMP tables on Databricks.** Managed `tmp_rwd_sol_v112_test_*` tables in
-  `business_solutions.default`: 39 from W4, 13 from W4b.5 and the rest from W4b.11. Dropping them waits for the owner
-  ([W4b.5 record](records.md#w4b5-tmp-redshift-then-databricks-step-4b-stage-5)).
+- **TMP tables on Databricks:** none left. The 80 managed `tmp_rwd_sol_v112_test_*` tables in
+  `business_solutions.default` (W4, W4b.5, W4b.11) were dropped with the owner's approval on 2026-12-02
+  ([W4b.12 record](records.md#w4b12-write-up)).
 - **Sharing the extract to Part 3:** see [W4b for the owner](#w4b-for-the-owner).
 - **SOL's bundle content settings** still list `cohort_metadata`, deleted in W3; a failed export
   left the unusable id `step4-part5-pre-2026-11-25`. `e4-rerun-pre-2026-11-19` is the last bundle

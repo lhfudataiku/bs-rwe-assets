@@ -373,7 +373,7 @@
       "library": {
         "python/solution": {
           "branch": "solution-revision-v1-2",
-          "hash": "f8ba93b64c"
+          "hash": "933ea82ee2"
         },
         "python/ds_common": {
           "branch": "v2-3-1",

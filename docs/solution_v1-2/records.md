@@ -1577,6 +1577,24 @@ G4b.11 passed on TMP_RWD_SOL_V112_TEST.*
   `business_solutions.default`: the 52 listed in the workplan's open items, plus those of this
   run. Dropping them waits for the owner.
 
+### W4b.12 Write-up
+
+*Done (2026-12-02), started on the owner's "start W4b.12. drop the tables". Step 4b is done.*
+- **Databricks tables dropped.** All 80 managed `tmp_rwd_sol_v112_test_*` tables in
+  `business_solutions.default` on `bs-databricks-per-user` were dropped, with the owner's approval:
+  39 from W4, 13 from W4b.5 and 28 from W4b.11. Before the drop, no TMP dataset used that connection.
+  Afterwards each table was probed by name, and none exists. The list of names is kept outside the
+  repo.
+- **Docs:**
+  - the step table row of 4b in the workplan;
+  - in `scope.md`, R9 revised is marked as built;
+  - the cost section of Covariate presets now uses the scenario runs of W4b.10 and W4b.11. With
+    35 analyses, characterization took 388 s, against 182–203 s with 11. The extract took 179 s on
+    Snowflake, 42 s on Redshift and 370 s on Databricks;
+  - the workplan's open item on the TMP tables is closed.
+- **Registry pin:** SOL refreshed; its library pin moved from `f8ba93b` to `933ea82`. TMP's moved
+  to `b940bbc` in W4b.11. 16 known issues, none new.
+
 ### OD-50 Prep projects: `concept_relationship` (2026-11-30)
 
 *Run with the owner's approval (2026-11-30). All eight prep projects done.*

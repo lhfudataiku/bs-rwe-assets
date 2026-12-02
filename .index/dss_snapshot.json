@@ -27417,7 +27417,7 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-12-02T16:40Z",
+   "fetched_at": "2026-12-02T16:49Z",
    "flow_sources": [
     "ATHENA_CONCEPT",
     "ATHENA_CONCEPT_ANCESTOR",
@@ -27441,7 +27441,7 @@
    ],
    "git_references": {},
    "name": "PREP RWD S3 1K",
-   "probed_at": "2026-12-02T16:40Z",
+   "probed_at": "2026-12-02T16:49Z",
    "variables": {
     "local": {},
     "standard": {}
@@ -34746,7 +34746,7 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-12-01T22:46Z",
+   "fetched_at": "2026-12-02T16:49Z",
    "flow_sources": [
     "PREP_RWD_S3_1K.concept",
     "PREP_RWD_S3_1K.concept_ancestor",
@@ -34767,7 +34767,7 @@
    ],
    "git_references": {},
    "name": "PREP RWD SF 1K",
-   "probed_at": "2026-12-01T22:47Z",
+   "probed_at": "2026-12-02T16:49Z",
    "variables": {
     "local": {},
     "standard": {}
@@ -39164,6 +39164,429 @@
      "managed": true,
      "type": "Snowflake"
     },
+    "patient_cov_log_condition": {
+     "columns": [
+      [
+       "RUN_TIMESTAMP",
+       "string"
+      ],
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "BUILD_TIMESTAMP",
+       "string"
+      ],
+      [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
+       "ENTRY_COUNT",
+       "bigint"
+      ],
+      [
+       "ROW_COUNT",
+       "bigint"
+      ],
+      [
+       "STATUS",
+       "string"
+      ],
+      [
+       "ERROR",
+       "string"
+      ],
+      [
+       "SECONDS",
+       "bigint"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_log_demographics": {
+     "columns": [
+      [
+       "RUN_TIMESTAMP",
+       "string"
+      ],
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "BUILD_TIMESTAMP",
+       "string"
+      ],
+      [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
+       "ENTRY_COUNT",
+       "bigint"
+      ],
+      [
+       "ROW_COUNT",
+       "bigint"
+      ],
+      [
+       "STATUS",
+       "string"
+      ],
+      [
+       "ERROR",
+       "string"
+      ],
+      [
+       "SECONDS",
+       "bigint"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_log_device": {
+     "columns": [
+      [
+       "RUN_TIMESTAMP",
+       "string"
+      ],
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "BUILD_TIMESTAMP",
+       "string"
+      ],
+      [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
+       "ENTRY_COUNT",
+       "bigint"
+      ],
+      [
+       "ROW_COUNT",
+       "bigint"
+      ],
+      [
+       "STATUS",
+       "string"
+      ],
+      [
+       "ERROR",
+       "string"
+      ],
+      [
+       "SECONDS",
+       "bigint"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_log_drug": {
+     "columns": [
+      [
+       "RUN_TIMESTAMP",
+       "string"
+      ],
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "BUILD_TIMESTAMP",
+       "string"
+      ],
+      [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
+       "ENTRY_COUNT",
+       "bigint"
+      ],
+      [
+       "ROW_COUNT",
+       "bigint"
+      ],
+      [
+       "STATUS",
+       "string"
+      ],
+      [
+       "ERROR",
+       "string"
+      ],
+      [
+       "SECONDS",
+       "bigint"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_log_measurement": {
+     "columns": [
+      [
+       "RUN_TIMESTAMP",
+       "string"
+      ],
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "BUILD_TIMESTAMP",
+       "string"
+      ],
+      [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
+       "ENTRY_COUNT",
+       "bigint"
+      ],
+      [
+       "ROW_COUNT",
+       "bigint"
+      ],
+      [
+       "STATUS",
+       "string"
+      ],
+      [
+       "ERROR",
+       "string"
+      ],
+      [
+       "SECONDS",
+       "bigint"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_log_observation": {
+     "columns": [
+      [
+       "RUN_TIMESTAMP",
+       "string"
+      ],
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "BUILD_TIMESTAMP",
+       "string"
+      ],
+      [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
+       "ENTRY_COUNT",
+       "bigint"
+      ],
+      [
+       "ROW_COUNT",
+       "bigint"
+      ],
+      [
+       "STATUS",
+       "string"
+      ],
+      [
+       "ERROR",
+       "string"
+      ],
+      [
+       "SECONDS",
+       "bigint"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_log_procedure": {
+     "columns": [
+      [
+       "RUN_TIMESTAMP",
+       "string"
+      ],
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "BUILD_TIMESTAMP",
+       "string"
+      ],
+      [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
+       "ENTRY_COUNT",
+       "bigint"
+      ],
+      [
+       "ROW_COUNT",
+       "bigint"
+      ],
+      [
+       "STATUS",
+       "string"
+      ],
+      [
+       "ERROR",
+       "string"
+      ],
+      [
+       "SECONDS",
+       "bigint"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_log_risk_score": {
+     "columns": [
+      [
+       "RUN_TIMESTAMP",
+       "string"
+      ],
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "BUILD_TIMESTAMP",
+       "string"
+      ],
+      [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
+       "ENTRY_COUNT",
+       "bigint"
+      ],
+      [
+       "ROW_COUNT",
+       "bigint"
+      ],
+      [
+       "STATUS",
+       "string"
+      ],
+      [
+       "ERROR",
+       "string"
+      ],
+      [
+       "SECONDS",
+       "bigint"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
+    "patient_cov_log_visit": {
+     "columns": [
+      [
+       "RUN_TIMESTAMP",
+       "string"
+      ],
+      [
+       "COHORT_DEFINITION_ID",
+       "bigint"
+      ],
+      [
+       "BUILD_TIMESTAMP",
+       "string"
+      ],
+      [
+       "DOMAIN",
+       "string"
+      ],
+      [
+       "ANALYSIS_IDS",
+       "string"
+      ],
+      [
+       "ENTRY_COUNT",
+       "bigint"
+      ],
+      [
+       "ROW_COUNT",
+       "bigint"
+      ],
+      [
+       "STATUS",
+       "string"
+      ],
+      [
+       "ERROR",
+       "string"
+      ],
+      [
+       "SECONDS",
+       "bigint"
+      ]
+     ],
+     "connection": "bs-snowflake",
+     "managed": true,
+     "type": "Snowflake"
+    },
     "patient_cov_measurement": {
      "columns": [
       [
@@ -39341,6 +39764,10 @@
       [
        "IS_BINARY",
        "string"
+      ],
+      [
+       "DATASET",
+       "string"
       ]
      ],
      "connection": "bs-snowflake",
@@ -39383,6 +39810,10 @@
       ],
       [
        "IS_BINARY",
+       "string"
+      ],
+      [
+       "DATASET",
        "string"
       ]
      ],
@@ -39427,6 +39858,10 @@
       [
        "IS_BINARY",
        "string"
+      ],
+      [
+       "DATASET",
+       "string"
       ]
      ],
      "connection": "bs-snowflake",
@@ -39469,6 +39904,10 @@
       ],
       [
        "IS_BINARY",
+       "string"
+      ],
+      [
+       "DATASET",
        "string"
       ]
      ],
@@ -39513,6 +39952,10 @@
       [
        "IS_BINARY",
        "string"
+      ],
+      [
+       "DATASET",
+       "string"
       ]
      ],
      "connection": "bs-snowflake",
@@ -39555,6 +39998,10 @@
       ],
       [
        "IS_BINARY",
+       "string"
+      ],
+      [
+       "DATASET",
        "string"
       ]
      ],
@@ -39599,6 +40046,10 @@
       [
        "IS_BINARY",
        "string"
+      ],
+      [
+       "DATASET",
+       "string"
       ]
      ],
      "connection": "bs-snowflake",
@@ -39642,6 +40093,10 @@
       [
        "IS_BINARY",
        "string"
+      ],
+      [
+       "DATASET",
+       "string"
       ]
      ],
      "connection": "bs-snowflake",
@@ -39684,6 +40139,10 @@
       ],
       [
        "IS_BINARY",
+       "string"
+      ],
+      [
+       "DATASET",
        "string"
       ]
      ],
@@ -40116,7 +40575,7 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-12-01T22:46Z",
+   "fetched_at": "2026-12-02T16:49Z",
    "flow_sources": [
     "PREP_RWD_SF_1K.concept_ancestor_sf",
     "PREP_RWD_SF_1K.concept_relationship_sf",
@@ -40150,12 +40609,12 @@
     },
     "python/solution": {
      "checkout": "solution-revision-v1-2",
-     "hash": "f8ba93b64c2e3c947fba58385318e3b0a9f2f341",
+     "hash": "933ea82ee2c972416338b32012b215e9c58e0448",
      "remote": "https://github.com/lhfudataiku/bs-rwe-assets.git"
     }
    },
    "name": "RWD Cohort Discovery",
-   "probed_at": "2026-12-01T22:47Z",
+   "probed_at": "2026-12-02T16:49Z",
    "variables": {
     "local": {
      "characterization_submission": [],
@@ -40211,11 +40670,110 @@
        "replace": false
       }
      ],
+     "concept": "concept_sf",
+     "concept_ancestor": "concept_ancestor_sf",
+     "concept_relationship": "concept_relationship_sf",
+     "condition_era": "condition_era_sf",
+     "condition_occurrence": "condition_occurrence_sf",
      "data_preparation_project_key": "PREP_RWD_SF_1K",
+     "death": "death_sf",
+     "device_exposure": "device_exposure_sf",
+     "drug_era": "drug_era_sf",
+     "drug_exposure": "drug_exposure_sf",
      "enable_pipeline": true,
-     "extraction_submission": [],
+     "extraction_analyses_condition": [
+      "210",
+      "212"
+     ],
+     "extraction_analyses_demographics": [
+      "1",
+      "2",
+      "9",
+      "8",
+      "10",
+      "6",
+      "7",
+      "5",
+      "4",
+      "3"
+     ],
+     "extraction_analyses_device": [
+      "602",
+      "604"
+     ],
+     "extraction_analyses_drug": [
+      "410",
+      "412",
+      "413"
+     ],
+     "extraction_analyses_measurement": [
+      "702",
+      "704"
+     ],
+     "extraction_analyses_observation": [
+      "802",
+      "804",
+      "806"
+     ],
+     "extraction_analyses_procedure": [
+      "502",
+      "504"
+     ],
+     "extraction_analyses_risk_score": [
+      "901",
+      "904",
+      "903",
+      "902"
+     ],
+     "extraction_analyses_visit": [
+      "923",
+      "925"
+     ],
+     "extraction_submission": [
+      {
+       "analyses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        210,
+        212,
+        410,
+        412,
+        413,
+        502,
+        504,
+        602,
+        604,
+        702,
+        704,
+        802,
+        804,
+        806,
+        901,
+        902,
+        903,
+        904,
+        923,
+        925
+       ],
+       "id": 1,
+       "replace": true,
+       "saved": "2026-12-02T16:05:49Z"
+      }
+     ],
      "folder_connection": "filesystem_folders",
+     "location": "location_sf",
      "main_connection": "bs-snowflake",
+     "measurement": "measurement_sf",
+     "observation": "observation_sf",
+     "observation_period": "observation_period_sf",
      "omop_cdm_standard_tables_import": [
       "person",
       "observation_period",
@@ -40227,14 +40785,15 @@
       "measurement",
       "observation",
       "death",
-      "location",
       "drug_era",
       "condition_era"
      ],
      "omop_standardised_vocabulary_tables_import": [
-      "concept",
-      "concept_ancestor"
-     ]
+      "concept"
+     ],
+     "person": "person_sf",
+     "procedure_occurrence": "procedure_occurrence_sf",
+     "visit_occurrence": "visit_occurrence_sf"
     },
     "standard": {
      "cohort_script_table_naming": "atlas",

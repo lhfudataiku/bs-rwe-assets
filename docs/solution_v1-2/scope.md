@@ -544,9 +544,9 @@ manuscript NIHMS1546136, Methods):
 
 **W4b.10 (owner, 2026-12-02).** [OD-58](decisions.md#od-58-each-domain-recipe-logs-its-own-runs-stack-recipes-make-the-reference-and-the-log) each domain recipe logs its own runs; Stack recipes make the reference and the log (replaces OD-54).
 
-The design below is R9 as built in W4b.1–W4b.6 (11 presets, one dataset each). What changes is in
-[R9 revised](#r9-revised-35-analyses-chosen-per-batch-one-dataset-per-domain-2026-11-30); work and
-gates in [W4b.7–W4b.12](workplan.md#w4b-patient-level-covariates-step-4b).
+The design below is R9 as first built in W4b.1–W4b.6 (11 presets, one dataset each). R9 as built for
+1.2 is [R9 revised](#r9-revised-35-analyses-chosen-per-batch-one-dataset-per-domain-2026-11-30),
+built in W4b.9–W4b.11; work and gates in [W4b.7–W4b.12](workplan.md#w4b-patient-level-covariates-step-4b).
 
 **Design.**
 
@@ -629,7 +629,9 @@ gates in [W4b.7–W4b.12](workplan.md#w4b-patient-level-covariates-step-4b).
 
 ### R9 revised: 35 analyses, chosen per batch, one dataset per domain (2026-11-30)
 
-Proposed design for OD-46–OD-49; W4b.7 measured it and W4b.8 settled what was open (OD-50–OD-55).
+As built (2026-12-02), on OD-46–OD-58: W4b.7 measured the design, W4b.8–W4b.10 settled what was
+open, W4b.9 built it in the repo, W4b.10 on SOL (Snowflake) and W4b.11 on TMP (Redshift and
+Databricks), with the same results on all three.
 
 - **Analyses.** The 35 of OD-46, listed by domain in [Covariate presets](#covariate-presets).
   `tools/render_feature_extraction.py` renders them:
@@ -656,7 +658,7 @@ Proposed design for OD-46–OD-49; W4b.7 measured it and W4b.8 settled what was 
   changed since characterized*, ticked with *Replace* (OD-57): `characterization_log.analysis_set`
   records the set each run used, and a log created earlier gains the column on the next run. The dashboard's charts and filters are checked against the new
   domains; the dashboard's covariate tables show all 35 analyses (OD-55).
-- **Outputs: one dataset per domain** (OD-48), zone "Patient Covariates", managed on the main
+- **Outputs: one dataset per domain** (OD-48), each in its zone "Patient Covariates: <domain>", managed on the main
   connection, each written by its own recipe:
 
   | Dataset | Analyses |
@@ -706,9 +708,8 @@ Proposed design for OD-46–OD-49; W4b.7 measured it and W4b.8 settled what was 
     *Replace*. A domain with nothing selected writes nothing.
   - The nine keys join `LOCAL_KEYS` in `solution/variables.py`, so `tools/app_manifest.py --check`
     and the tests cover them.
-- **Retiring the 11 datasets.** The `patient_cov_*` datasets of W4b.4 and W4b.5 on SOL and TMP are
-  replaced by the nine. Deleting them drops their data; each is named for the owner's approval in
-  W4b.10 and W4b.11.
+- **Retiring the 11 datasets.** The `patient_cov_*` datasets of W4b.4 and W4b.5 were deleted with
+  their data, with the owner's approval: on SOL in W4b.10, on TMP in W4b.11.
 - **Part 3 mapping (Q6).** What `DEMO_SF_RWE` would read instead of its 5 tables:
 
   | `DEMO_SF_RWE` input | From | Analyses |
@@ -794,7 +795,8 @@ until v2.0's preset selection.
 analyses: its 29 defaults, the 5 non-default ones W4 chose for the v1.1 dashboard figures (2, 8, 9,
 10, 923) and 925 for `DEMO_SF_RWE`'s 30-day visits. Characterization runs all 35; an extract runs the
 ones chosen for its batch (OD-47). W4b.1–W4b.6 built and verified the first 11 (marked *built*); the
-other 24 are W4b.7–W4b.12's work. Windows: long term is the 365 days before index, medium 180, short
+other 24 were built in W4b.9–W4b.11 and give the same results on Snowflake, Redshift and
+Databricks (G4b.10, G4b.11). Windows: long term is the 365 days before index, medium 180, short
 30. Analyses FeatureExtraction switches on by default are marked **(default)**; *empty* means no rows
 on SYNPUF: no measurement has `range_low`, `range_high` and `value_as_number` together, and no
 measurement or observation has a `value_as_concept_id` other than 0. Counted on `PREP_RWD_SF_1K`
@@ -823,31 +825,35 @@ The "any time prior" analyses were dropped on purpose (owner, 2026-11-25): the p
 year of history. Analysis 925 (visits in the 30 days before index) is the one `DEMO_SF_RWE`'s
 propensity model would need ([Part 2/3 boundary analysis](#part-23-boundary-and-replacing-the-5-tables-analysis-2026-11-30)).
 
-*Cost of the 35, measured (W4b.7, 2026-11-30).* Read-only runs of the rendered SQL on Snowflake
-(Large warehouse), session temporary tables only, construction time alone:
-[record](records.md#w4b7-render-and-measure-the-35-analyses). It replaces the estimates written
-here before.
+*Cost of the 35, measured in the solution (W4b.10 and W4b.11, 2026-12-02).* Scenario runs on the
+1K cohorts 1–3 (1,451 entries), with the analyses chosen in Setup: 29 on Snowflake (all but 710–716,
+806 and 808), 30 on Redshift and Databricks (806 added, which has no row on SYNPUF). Records:
+[W4b.10](records.md#w4b10-sol-snowflake), [W4b.11](records.md#w4b11-tmp-redshift-then-databricks).
+It replaces the construction-only estimate of W4b.7
+([record](records.md#w4b7-render-and-measure-the-35-analyses)), whose 100K figures (42,714,075 rows
+for the population, 491 per entry) were not rerun.
 
-| | 11 analyses (today) | 35 analyses |
+| | 11 analyses (W4b.4, W4b.5) | 35 analyses |
 | --- | --- | --- |
-| Characterization, 1K (cohorts 1–3 and population, 2,386 entries) | 183 statements, 112 s | 402 statements, 240 s |
-| Characterization, 100K population (87,019 entries) | 121 s | 247 s |
-| Extract rows, 1K cohorts 1–3 (1,451 entries) | 362,873 | 570,990 (+57%) |
-| Extract time, 1K cohorts 1–3 | 59 s (one construction) | 9 domains: 169 s summed, 64 s the longest (risk score) |
-| Extract rows, 100K population | — | 42,714,075 (491 per entry) |
-| Extract time, 100K population | — | 177 s summed, 61 s the longest |
+| Characterization, SOL, cohorts 1–3 and population | 182–203 s (2026-11-27) | 388 s |
+| Extract rows, cohorts 1–3 | 362,873 | 569,443 (+57%) |
+| Extract, Snowflake (SOL) | one recipe | 179 s; the nine recipes five at a time (DSS's limit per job); longest demographics 111 s, risk scores 106 s |
+| Extract, Redshift (TMP) | 31 s | 42 s; longest risk scores 15 s |
+| Extract, Databricks (TMP, `bs-databricks-per-user`) | 269 s, cold warehouse | 370 s; longest risk scores 215 s, demographics 212 s |
+| Adding one analysis to an extracted cohort (806, SOL) | — | 58 s, one domain |
+| Redoing a cohort with *Replace* (cohort 1, 30 analyses, SOL) | — | 185 s |
 
 - **Patient-level extract:** rows per domain on 1K cohorts 1–3: demographics 14,341, condition
-  248,686, drug 265,148, procedure 23,437, device 483, measurement 3,094, observation 6,280, risk
-  score 5,595, visit 3,926. The group-era analyses (210, 212, 410, 412, 413) are 90% of the rows. On
+  248,686, drug 265,148, procedure 23,437, device 483, measurement 1,547 (3,094 in W4b.7, with 710 and
+  712's spurious rows), observation 6,280, risk score 5,595, visit 3,926. The group-era analyses (210, 212, 410, 412, 413) are 90% of the rows. On
   2.3M a cohort of 188,113 entries would give about 74M rows at 1K's rate per entry, about 92M at
   100K's (not run; OD-41).
 - **Characterization:** before the minimum cell count, 63,402 covariate rows against 32,536 on 1K
   (22,654 distinct covariates against 10,292), 45,385 against 14,425 on the 100K population.
-- **Time** follows the statement count, not the data: each domain takes about the same seconds on
-  1K and on 100K. Characterization roughly doubles. The extract's domains run in parallel (OD-48),
-  so its construction is bounded by the risk score domain (about 65 s); see W4b.8 for running only
-  the chosen analyses.
+- **Time** follows the statement count, not the data (W4b.7: each domain took about the same seconds
+  on 1K and on 100K). Characterization doubles. The extract's domains run in parallel (OD-48), at
+  most five at a time in one DSS job, so a full extract is bounded by the slowest domains
+  (demographics and risk scores everywhere); adding analyses runs only their domains (OD-58).
 - **Beyond size:** `procedure_occurrence`, `device_exposure`, `measurement` and `observation`
   become mandatory tables (schema check, every prep project), and 902 (DCSI) also reads
   `concept_relationship`, which becomes mandatory (OD-50); every cohort needs characterizing again.
