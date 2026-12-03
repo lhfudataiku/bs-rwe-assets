@@ -42,7 +42,8 @@ record of W4b.12, not from this draft.
 - **Six articles describe objects that are gone:** Cohort Features (07), Cohort Selection (10),
   Cohort Visualization (11), Covariate Visualisation (13) and Dashboard Creation (17). Their zones,
   datasets and Setup section were deleted in W4.7. The Dashboard article (16) describes the deleted
-  dashboard `4OpJPy0`.
+  dashboard `4OpJPy0`. Covariates: Clinical Concepts (14) and Covariates: Demography (15) follow:
+  W4b.14 removed their zones ([OD-60](decisions.md#od-60-the-part-3-covariate-zones-leave-the-solution-a-part-3-baseline-project-rebuilt-on-23m-owns-them)).
 - **Six new articles are needed:**
   - two Setup parts: Cohort Characterization, and Patient Covariates (_pending_ in part);
   - three flow zones: Characterisation, Dashboard, and Patient Covariates (_pending_);
@@ -75,8 +76,8 @@ workplan lists the article. Verdicts: **unchanged**, **revise**, **rewrite** (mo
 | 11 | 17 | Cohort Visualization | Zone feeding slide 1 | no | retire |
 | 12 | 13 | Cohorts | Zone: `cohort`, `cohort_definition`, log; runtime SQL recipes | no | revise |
 | 13 | 18 | Covariate Visualisation | Zone feeding slide 2 | no | retire |
-| 14 | 14 | Covariates: Clinical Concepts | Zone of 4 of the 5 person-level tables | no | revise (small) |
-| 15 | 15 | Covariates: Demography | Zone of `person_location_joined` | no | revise (small) |
+| 14 | 14 | Covariates: Clinical Concepts | Zone of 4 of the 5 person-level tables | no | retire |
+| 15 | 15 | Covariates: Demography | Zone of `person_location_joined` | no | retire |
 | 16 | 9 | Dashboard | "Cohort Discovery Insights", 2 slides | yes | rewrite |
 | 17 | 30 | Dashboard Creation | Setup part: pick a cohort, rebuild the dashboard | yes | retire (or reuse id for N1) |
 | 18 | 3 | Data Model | Input tables, types, mandatory subset, every OMOP table's columns | yes | revise |
@@ -114,9 +115,8 @@ Quotes are short extracts of the live text; "→" gives what replaces them.
   covariates from the same FeatureExtraction analyses, for studies downstream (R9,
   [OD-17](decisions.md#od-17-a-separate-function-extract_patient_covariates)). The dataset names
   and analysis count are _pending_ (nine domain datasets, 35 analyses).
-- "Clinical Covariates … on a population level": keep. Say that these 5 tables stay unchanged in
-  1.2 as the inputs of the RWE demo ([OD-44](decisions.md#od-44-demo_sf_rwe-keeps-the-5-tables-in-12)).
-  Say too that their definitions differ from the dashboard's, which follows FeatureExtraction.
+- "Clinical Covariates … on a population level" → remove. The 5 tables left the solution in 1.2
+  and belong to the RWE demo's baseline project ([OD-60](decisions.md#od-60-the-part-3-covariate-zones-leave-the-solution-a-part-3-baseline-project-rebuilt-on-23m-owns-them), W4b.14).
 - "Cohort Dashboard", "first part … incidence and prevalence, demographics, and disease burden",
   "The second slide describes … three predefined clinical covariates": rewrite for the "Cohort
   Characterization" dashboard.
@@ -154,7 +154,7 @@ point 10). Whatever the form, these must go or change:
 - "Slide 1 … Incidence Rate … new cases per 1,000 person-years" and "cohort and control
   (patients … in the rest of the population)" → see [16 Dashboard](#16-dashboard-id-9).
 - "Project Output Datasets": add the characterization tables and the patient-level extract
-  (_pending_ names).
+  (_pending_ names); remove the 5 clinical covariate tables ([OD-60](decisions.md#od-60-the-part-3-covariate-zones-leave-the-solution-a-part-3-baseline-project-rebuilt-on-23m-owns-them)).
 - The list of mandatory tables (see 23) and every screenshot.
 
 ### 03 Technical Requirements (id 19)
@@ -278,20 +278,6 @@ Failure" should be checked against what `build_cohorts` writes. All 3 screenshot
   and left-overs from a crash are swept at the next build (R6).
 - Screenshot → new.
 
-### 14 Covariates: Clinical Concepts (id 14) and 15 Covariates: Demography (id 15)
-
-Both zones are kept unchanged (R3 "Kept", [OD-44](decisions.md#od-44-demo_sf_rwe-keeps-the-5-tables-in-12)).
-Add one paragraph to each:
-
-- These tables are the inputs of the RWE demo (`DEMO_SF_RWE`) in 1.2.
-- Their definitions are hand-built and differ from the dashboard's FeatureExtraction covariates.
-  For example, Charlson here counts a category from 2 occurrences and any time; the dashboard uses
-  the Romano adaptation up to index.
-- They are filled by "Import Datasets from DataPrep Project" through "Build Covariate Datasets".
-
-15 also lists `observation_period_quarter_exploded_by_QUARTER` and `demographic_covariates`, which
-the zone still holds.
-
 ### 16 Dashboard (id 9)
 
 Rewrite for the dashboard "Cohort Characterization" (`yBMGZvP`). Sources: R3 design;
@@ -401,7 +387,6 @@ Project Setup, Flow, Dashboard, Scenarios and Output Datasets.
 - "turns column names to upper case via prepare recipes": check against the current import
   (W1 changed it to rename every non-uppercase column in one job; the draft Data Model states the
   contract). Reword to match, and link the Data Model's column-name section.
-- Add that the import also builds the 5 person-level covariate tables ("Build Covariate Datasets").
 
 ### 22 Output Datasets (id 26)
 
@@ -420,9 +405,8 @@ Rewrite as the list of what other projects may read:
   `cohort_sd`, `comparator_mean`, `comparator_sd`, `std_diff`, `abs_std_diff`. Say that v2.0 is
   meant to fill the same tables (register candidate in
   [decisions](decisions.md#register-candidates)).
-- **Clinical Covariates:** the 5 person-level tables, unchanged, the RWE demo's inputs in 1.2
-  ([OD-44](decisions.md#od-44-demo_sf_rwe-keeps-the-5-tables-in-12)). Keep the current paragraph,
-  without "of the OMOP database **population**" as a contrast to cohorts.
+- **Clinical Covariates** → remove. The 5 person-level tables left the solution in 1.2
+  ([OD-60](decisions.md#od-60-the-part-3-covariate-zones-leave-the-solution-a-part-3-baseline-project-rebuilt-on-23m-owns-them)); the RWE demo's baseline project builds them.
 - **Patient-level covariates** _pending_:
   - the nine `patient_cov_<domain>` datasets, with columns `cohort_definition_id`, `subject_id`,
     `cohort_start_date`, `analysis_id`, `covariate_id`, `covariate_value`;
@@ -518,9 +502,8 @@ Rewrite from the live list of 10 scenarios (2026-11-30):
 | Group | Scenario (id) | Run by | Does |
 | --- | --- | --- | --- |
 | Pipeline Configuration | Reconfigure Connections (`RECONFIGURECONNECTIONS`) | Setup | Sets connections, checks the SQL type, clears the script folders, sets the SQL pipeline |
-| | Import Datasets from DataPrep Project (`IMPORTDATASETSFROMDATAPREPPROJECT`) | Setup | Runs the schema check, imports the tables, builds the 5 covariate tables |
+| | Import Datasets from DataPrep Project (`IMPORTDATASETSFROMDATAPREPPROJECT`) | Setup | Runs the schema check, imports the tables |
 | | Check OMOP CDM Schema (`CHECKOMOPCDMSCHEMA`) | the import | v1.1 schema check of the imported tables |
-| | Build Covariate Datasets (`BUILDCOVARIATEDATASETS`) | the import | Builds the zones Covariates: Clinical Concepts and Demography |
 | Cohort Ingestion | Create Cohort Scripts (`CREATECOHORTSCRIPTS`); Setup button "Write batch to cohort definition" | Setup | Builds `register_cohorts` from the saved batch |
 | | Write Cohort to Datasets (`WRITECOHORTTODATASETS`); button "Build cohorts" | Setup | Builds `cohort` through `build_cohorts` |
 | Cohort Characterization | Characterize Cohorts (`Characterize_Cohorts`) | Setup | Characterizes the saved batch and the population if needed, then rebuilds the dashboard's display and filter datasets |
@@ -536,9 +519,10 @@ Rewrite from the live list of 10 scenarios (2026-11-30):
   - Build Cohort Dataset;
   - Build Cohort Metadata Dataset;
   - Update project variables;
-  - Update Dashboard Metrics.
-- None has a trigger. Setup runs them, and no scenario starts another except the import's two
-  supporting steps (R5).
+  - Update Dashboard Metrics;
+  - Build Covariate Datasets (W4b.14, [OD-60](decisions.md#od-60-the-part-3-covariate-zones-leave-the-solution-a-part-3-baseline-project-rebuilt-on-23m-owns-them)).
+- None has a trigger. Setup runs them, and no scenario starts another except the import's
+  schema check (R5).
 - The live link "[Project Setup](article 8)" is malformed; it should be `(article:8)`.
 - The 3 screenshots → new.
 
@@ -555,6 +539,8 @@ the live flow or Setup refers to them, but other articles link to them (`article
 | 11 | 17 | Cohort Visualization | Zone and its 9 datasets deleted |
 | 13 | 18 | Covariate Visualisation | Zone and its 3 datasets deleted |
 | 17 | 30 | Dashboard Creation | Setup section removed ([OD-11](decisions.md#od-11-project-setup-has-no-dashboard-section)) |
+| 14 | 14 | Covariates: Clinical Concepts | Zone and its 10 datasets removed in W4b.14 ([OD-60](decisions.md#od-60-the-part-3-covariate-zones-leave-the-solution-a-part-3-baseline-project-rebuilt-on-23m-owns-them)); its text moves to the Part 3 baseline project |
+| 15 | 15 | Covariates: Demography | Zone and its 5 datasets removed in W4b.14; as 14 |
 
 Deleting an article in DSS cannot be undone and loses its history. Rewriting one in place keeps its
 id, history and taxonomy position. Proposed: reuse id 30 for N1 (Cohort Characterization, the Setup
@@ -739,14 +725,14 @@ _pending_ are confirmed or reworded after W4b.12. The date and the label are ope
 - Solution library moved to the bs-rwe-assets repository, with offline tests
 - Project variables: Setup writes the local scope, shipped defaults stay in standard, one reader for both; unused keys removed
 - No dedicated code environment: the instance default Python environment with pandas and numpy
-- Removed: the custom table mapping section and folder, the cohort metadata upload, the Create Cohort Dashboard section, the Cohort Selection, Cohort Visualization, Covariate Visualisation and Cohort Features zones and their datasets, and 8 scenarios
+- Removed: the custom table mapping section and folder, the cohort metadata upload, the Create Cohort Dashboard section, the Cohort Selection, Cohort Visualization, Covariate Visualisation, Cohort Features, Covariates: Clinical Concepts and Covariates: Demography zones and their datasets, and 9 scenarios
 - Document the uppercase column-name contract in the Data Model article
 - Update Wiki
 
 ## Upgrading from 1.1
 - The cohort metadata CSV and the table name mapping JSON are no longer read: register scripts in the Register cohorts table and choose the table naming once
 - The datasets cohort_demographics, cohort_visit_events, cohort_condition_group_events and cohort_drug_group_events no longer exist; use the patient-level covariates
-- The five clinical covariate tables (person_location_joined, charlson_score_occurrence, condition_group_occurrence, drug_class_exposure, visit_occurrence_labeled) are unchanged
+- Removed in 1.2: the five clinical covariate tables (person_location_joined, charlson_score_occurrence, condition_group_occurrence, drug_class_exposure, visit_occurrence_labeled) and the scenario Build Covariate Datasets; they move to the RWE demo's baseline project. Use the patient-level covariates instead
 - Characterize every cohort once after upgrading
 ```
 

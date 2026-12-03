@@ -1,0 +1,152 @@
+{
+ "inputs": [
+  "concept_ancestor",
+  "snomed_clinical"
+ ],
+ "name": "compute_CONDITION_GROUPS",
+ "outputs": [
+  "condition_groups"
+ ],
+ "params": null,
+ "payload": {
+  "computedColumns": [],
+  "enableAutoCastInJoinConditions": false,
+  "engineParams": {
+   "containerSelection": {
+    "containerMode": "INHERIT"
+   },
+   "hive": {
+    "addDkuUdf": false,
+    "executionEngine": "HIVESERVER2",
+    "hiveconf": [],
+    "inheritConf": "default",
+    "skipPrerunValidate": false
+   },
+   "impala": {
+    "forceStreamMode": true
+   },
+   "lowerCaseSchemaIfEngineRequiresIt": true,
+   "sparkSQL": {
+    "executionEngine": "SPARK_SUBMIT",
+    "overwriteOutputSchema": false,
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true,
+    "readParams": {
+     "autoModeRepartitionInto": 10,
+     "map": {},
+     "mode": "AUTO"
+    },
+    "skipPrerunValidate": false,
+    "sparkConfig": {
+     "conf": [],
+     "inheritConf": "default"
+    },
+    "useGlobalMetastore": false
+   },
+   "sqlPipelineParams": {
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true
+   }
+  },
+  "joins": [
+   {
+    "conditionsMode": "AND",
+    "on": [
+     {
+      "caseInsensitive": false,
+      "column1": {
+       "name": "ANCESTOR_CONCEPT_ID",
+       "table": 0
+      },
+      "column2": {
+       "name": "CONCEPT_ID",
+       "table": 1
+      },
+      "dateDiffUnit": "SECOND",
+      "maxDistance": 0,
+      "maxMatches": 1,
+      "normalizeText": false,
+      "strict": false,
+      "type": "EQ",
+      "windowFrom": 0,
+      "windowTo": 0
+     }
+    ],
+    "outerJoinOnTheLeft": true,
+    "table1": 0,
+    "table2": 1,
+    "type": "INNER"
+   }
+  ],
+  "postFilter": {
+   "$status": {
+    "schema": {
+     "columns": [
+      {
+       "name": "ANCESTOR_CONCEPT_ID",
+       "type": "int"
+      },
+      {
+       "name": "DESCENDANT_CONCEPT_ID",
+       "type": "int"
+      },
+      {
+       "maxLength": 419000,
+       "name": "CONCEPT_NAME",
+       "type": "string"
+      }
+     ],
+     "userModified": false
+    }
+   },
+   "distinct": true,
+   "enabled": false
+  },
+  "resolvedSelectedColumns": [],
+  "selectedColumns": [
+   {
+    "name": "ANCESTOR_CONCEPT_ID",
+    "table": 0,
+    "type": "int"
+   },
+   {
+    "name": "DESCENDANT_CONCEPT_ID",
+    "table": 0,
+    "type": "int"
+   },
+   {
+    "name": "CONCEPT_NAME",
+    "table": 1,
+    "type": "string"
+   }
+  ],
+  "virtualInputs": [
+   {
+    "alias": "concept_ancestor",
+    "computedColumns": [],
+    "index": 0,
+    "name": "SOL_RWD.concept_ancestor",
+    "originLabel": "concept_ancestor",
+    "outputColumnsSelectionMode": "MANUAL",
+    "preFilter": {
+     "distinct": false,
+     "enabled": false
+    }
+   },
+   {
+    "alias": "snomed_clinical",
+    "computedColumns": [],
+    "index": 1,
+    "name": "SOL_RWD.snomed_clinical",
+    "originLabel": "snomed_clinical",
+    "outputColumnsSelectionMode": "MANUAL",
+    "preFilter": {
+     "distinct": false,
+     "enabled": false
+    }
+   }
+  ]
+ },
+ "type": "join",
+ "zone": "Covariates: Clinical Concepts"
+}

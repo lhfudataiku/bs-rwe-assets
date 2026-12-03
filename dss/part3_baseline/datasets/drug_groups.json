@@ -1,0 +1,51 @@
+{
+ "description": "",
+ "managed": true,
+ "name": "drug_groups",
+ "schema": [
+  {
+   "name": "ANCESTOR_CONCEPT_ID",
+   "type": "int"
+  },
+  {
+   "name": "DESCENDANT_CONCEPT_ID",
+   "type": "int"
+  },
+  {
+   "name": "CONCEPT_ID",
+   "type": "int"
+  },
+  {
+   "maxLength": 65000,
+   "name": "CONCEPT_NAME",
+   "type": "string"
+  },
+  {
+   "maxLength": 65000,
+   "name": "DOMAIN_ID",
+   "type": "string"
+  },
+  {
+   "maxLength": 65000,
+   "name": "VOCABULARY_ID",
+   "type": "string"
+  },
+  {
+   "maxLength": 65000,
+   "name": "CONCEPT_CLASS_ID",
+   "type": "string"
+  },
+  {
+   "maxLength": 65000,
+   "name": "STANDARD_CONCEPT",
+   "type": "string"
+  },
+  {
+   "maxLength": 65000,
+   "name": "CONCEPT_CODE",
+   "type": "string"
+  }
+ ],
+ "type": "Snowflake",
+ "zone": "Covariates: Clinical Concepts"
+}

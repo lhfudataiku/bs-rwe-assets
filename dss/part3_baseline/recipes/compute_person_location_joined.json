@@ -1,0 +1,285 @@
+{
+ "inputs": [
+  "person",
+  "observation_period",
+  "location"
+ ],
+ "name": "compute_person_location_joined",
+ "outputs": [
+  "person_location_joined"
+ ],
+ "params": null,
+ "payload": {
+  "computedColumns": [
+   {
+    "expr": "diff(OBSERVATION_PERIOD_START_DATE, BIRTH_DATETIME, 'year')",
+    "mode": "GREL",
+    "name": "AGE",
+    "type": "float"
+   }
+  ],
+  "enableAutoCastInJoinConditions": false,
+  "engineParams": {
+   "containerSelection": {
+    "containerMode": "INHERIT"
+   },
+   "hive": {
+    "addDkuUdf": false,
+    "executionEngine": "HIVESERVER2",
+    "hiveconf": [],
+    "inheritConf": "default",
+    "skipPrerunValidate": false
+   },
+   "impala": {
+    "forceStreamMode": true
+   },
+   "lowerCaseSchemaIfEngineRequiresIt": true,
+   "sparkSQL": {
+    "executionEngine": "SPARK_SUBMIT",
+    "overwriteOutputSchema": false,
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true,
+    "readParams": {
+     "autoModeRepartitionInto": 10,
+     "map": {},
+     "mode": "AUTO"
+    },
+    "skipPrerunValidate": false,
+    "sparkConfig": {
+     "conf": [],
+     "inheritConf": "default"
+    },
+    "useGlobalMetastore": false
+   },
+   "sqlPipelineParams": {
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true
+   }
+  },
+  "joins": [
+   {
+    "conditionsMode": "AND",
+    "on": [
+     {
+      "caseInsensitive": false,
+      "column1": {
+       "name": "LOCATION_ID",
+       "table": 0
+      },
+      "column2": {
+       "name": "LOCATION_ID",
+       "table": 1
+      },
+      "dateDiffUnit": "DAY",
+      "maxDistance": 0,
+      "maxMatches": 1,
+      "normalizeText": false,
+      "strict": false,
+      "type": "EQ",
+      "windowFrom": 0,
+      "windowTo": 0
+     }
+    ],
+    "outerJoinOnTheLeft": true,
+    "table1": 0,
+    "table2": 1,
+    "type": "LEFT"
+   },
+   {
+    "conditionsMode": "AND",
+    "on": [
+     {
+      "caseInsensitive": false,
+      "column1": {
+       "name": "PERSON_ID",
+       "table": 0
+      },
+      "column2": {
+       "name": "PERSON_ID",
+       "table": 2
+      },
+      "dateDiffUnit": "DAY",
+      "maxDistance": 0,
+      "maxMatches": 1,
+      "normalizeText": false,
+      "strict": false,
+      "type": "EQ",
+      "windowFrom": 0,
+      "windowTo": 0
+     }
+    ],
+    "outerJoinOnTheLeft": true,
+    "rightLimit": {},
+    "table1": 0,
+    "table2": 2,
+    "type": "INNER"
+   }
+  ],
+  "postFilter": {
+   "$status": {
+    "schema": {
+     "columns": [
+      {
+       "name": "PERSON_ID",
+       "type": "int"
+      },
+      {
+       "name": "GENDER_CONCEPT_ID",
+       "type": "int"
+      },
+      {
+       "name": "BIRTH_DATETIME",
+       "type": "date"
+      },
+      {
+       "name": "RACE_CONCEPT_ID",
+       "type": "int"
+      },
+      {
+       "name": "ETHNICITY_CONCEPT_ID",
+       "type": "int"
+      },
+      {
+       "name": "LOCATION_ID",
+       "type": "int"
+      },
+      {
+       "maxLength": 419000,
+       "name": "STATE",
+       "type": "string"
+      },
+      {
+       "maxLength": 419000,
+       "name": "COUNTY",
+       "type": "string"
+      },
+      {
+       "maxLength": 419000,
+       "name": "LOCATION_SOURCE_VALUE",
+       "type": "string"
+      },
+      {
+       "name": "OBSERVATION_PERIOD_START_DATE",
+       "type": "date"
+      },
+      {
+       "name": "OBSERVATION_PERIOD_END_DATE",
+       "type": "date"
+      },
+      {
+       "name": "OBSERVATION_PERIOD",
+       "type": "double"
+      },
+      {
+       "name": "AGE",
+       "type": "float"
+      }
+     ],
+     "userModified": false
+    }
+   },
+   "distinct": false,
+   "enabled": false
+  },
+  "resolvedSelectedColumns": [],
+  "selectedColumns": [
+   {
+    "name": "PERSON_ID",
+    "table": 0,
+    "type": "int"
+   },
+   {
+    "name": "GENDER_CONCEPT_ID",
+    "table": 0,
+    "type": "int"
+   },
+   {
+    "name": "BIRTH_DATETIME",
+    "table": 0,
+    "type": "date"
+   },
+   {
+    "name": "RACE_CONCEPT_ID",
+    "table": 0,
+    "type": "int"
+   },
+   {
+    "name": "ETHNICITY_CONCEPT_ID",
+    "table": 0,
+    "type": "int"
+   },
+   {
+    "name": "LOCATION_ID",
+    "table": 1,
+    "type": "int"
+   },
+   {
+    "name": "STATE",
+    "table": 1,
+    "type": "string"
+   },
+   {
+    "name": "COUNTY",
+    "table": 1,
+    "type": "string"
+   },
+   {
+    "name": "LOCATION_SOURCE_VALUE",
+    "table": 1,
+    "type": "string"
+   },
+   {
+    "name": "OBSERVATION_PERIOD_START_DATE",
+    "table": 2,
+    "type": "date"
+   },
+   {
+    "name": "OBSERVATION_PERIOD_END_DATE",
+    "table": 2,
+    "type": "date"
+   },
+   {
+    "name": "OBSERVATION_PERIOD",
+    "table": 2,
+    "type": "double"
+   }
+  ],
+  "virtualInputs": [
+   {
+    "computedColumns": [],
+    "index": 0,
+    "originLabel": "person",
+    "outputColumnsSelectionMode": "MANUAL",
+    "preFilter": {
+     "distinct": false,
+     "enabled": false
+    }
+   },
+   {
+    "computedColumns": [],
+    "index": 2,
+    "originLabel": "location",
+    "outputColumnsSelectionMode": "MANUAL",
+    "preFilter": {
+     "distinct": false,
+     "enabled": false
+    }
+   },
+   {
+    "computedColumns": [
+     {
+      "expr": "diff(OBSERVATION_PERIOD_END_DATE,OBSERVATION_PERIOD_START_DATE, 'day')/365.25",
+      "mode": "GREL",
+      "name": "OBSERVATION_PERIOD",
+      "type": "double"
+     }
+    ],
+    "index": 1,
+    "outputColumnsSelectionMode": "MANUAL",
+    "preFilter": {}
+   }
+  ]
+ },
+ "type": "join",
+ "zone": "Covariates: Demography"
+}

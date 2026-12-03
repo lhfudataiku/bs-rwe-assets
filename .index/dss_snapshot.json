@@ -25,7 +25,7 @@
   "TMP_RWD_SF_COLCASE_TEST",
   "TMP_RWD_SOL_V112_TEST"
  ],
- "dss_project_count": 1322,
+ "dss_project_count": 1320,
  "external_projects": {
   "SNOWFLAKESYNPUFOMOP23DATAPREPERATION": false
  },
@@ -27417,7 +27417,7 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-12-02T16:49Z",
+   "fetched_at": "2026-12-02T17:37Z",
    "flow_sources": [
     "ATHENA_CONCEPT",
     "ATHENA_CONCEPT_ANCESTOR",
@@ -27441,7 +27441,7 @@
    ],
    "git_references": {},
    "name": "PREP RWD S3 1K",
-   "probed_at": "2026-12-02T16:49Z",
+   "probed_at": "2026-12-02T17:37Z",
    "variables": {
     "local": {},
     "standard": {}
@@ -34746,7 +34746,7 @@
     }
    },
    "exists": true,
-   "fetched_at": "2026-12-02T16:49Z",
+   "fetched_at": "2026-12-02T17:37Z",
    "flow_sources": [
     "PREP_RWD_S3_1K.concept",
     "PREP_RWD_S3_1K.concept_ancestor",
@@ -34767,7 +34767,7 @@
    ],
    "git_references": {},
    "name": "PREP RWD SF 1K",
-   "probed_at": "2026-12-02T16:49Z",
+   "probed_at": "2026-12-02T17:37Z",
    "variables": {
     "local": {},
     "standard": {}
@@ -37422,102 +37422,6 @@
      "managed": true,
      "type": "Snowflake"
     },
-    "charlson_concepts": {
-     "columns": [
-      [
-       "DIAG_CATEGORY_ID",
-       "int"
-      ],
-      [
-       "CONCEPT_ID",
-       "int"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
-    "charlson_score_occurrence": {
-     "columns": [
-      [
-       "CONDITION_ERA_ID",
-       "int"
-      ],
-      [
-       "PERSON_ID",
-       "int"
-      ],
-      [
-       "CONDITION_ERA_START_DATE",
-       "dateonly"
-      ],
-      [
-       "CONDITION_ERA_END_DATE",
-       "dateonly"
-      ],
-      [
-       "CONDITION_OCCURRENCE_COUNT",
-       "int"
-      ],
-      [
-       "DIAG_CATEGORY_ID",
-       "int"
-      ],
-      [
-       "CONCEPT_ID",
-       "int"
-      ],
-      [
-       "DIAG_CATEGORY_NAME",
-       "string"
-      ],
-      [
-       "WEIGHT",
-       "double"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
-    "charlson_scoring": {
-     "columns": [
-      [
-       "DIAG_CATEGORY_ID",
-       "int"
-      ],
-      [
-       "DIAG_CATEGORY_NAME",
-       "string"
-      ],
-      [
-       "WEIGHT",
-       "double"
-      ]
-     ],
-     "connection": "filesystem_managed",
-     "managed": false,
-     "type": "UploadedFiles"
-    },
-    "charlson_scoring_copy": {
-     "columns": [
-      [
-       "DIAG_CATEGORY_ID",
-       "int"
-      ],
-      [
-       "DIAG_CATEGORY_NAME",
-       "string"
-      ],
-      [
-       "WEIGHT",
-       "double"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
     "cohort": {
      "columns": [
       [
@@ -37864,52 +37768,6 @@
       [
        "CONDITION_OCCURRENCE_COUNT",
        "int"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
-    "condition_group_occurrence": {
-     "columns": [
-      [
-       "PERSON_ID",
-       "int"
-      ],
-      [
-       "CONDITION_START_DATE",
-       "dateonly"
-      ],
-      [
-       "CONDITION_END_DATE",
-       "dateonly"
-      ],
-      [
-       "ANCESTOR_CONCEPT_ID",
-       "int"
-      ],
-      [
-       "CONCEPT_NAME",
-       "string"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
-    "condition_groups": {
-     "columns": [
-      [
-       "ANCESTOR_CONCEPT_ID",
-       "int"
-      ],
-      [
-       "DESCENDANT_CONCEPT_ID",
-       "int"
-      ],
-      [
-       "CONCEPT_NAME",
-       "string"
       ]
      ],
      "connection": "bs-snowflake",
@@ -38378,29 +38236,6 @@
      "managed": true,
      "type": "Snowflake"
     },
-    "demographic_covariates": {
-     "columns": [
-      [
-       "PERSON_ID",
-       "bigint"
-      ],
-      [
-       "OBSERVATION_PERIOD_START_DATE",
-       "dateonly"
-      ],
-      [
-       "COVARIATE",
-       "string"
-      ],
-      [
-       "CONCEPT_ID",
-       "bigint"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
     "device_exposure": {
      "columns": [
       [
@@ -38462,37 +38297,6 @@
       [
        "VISIT_DETAIL_ID",
        "int"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
-    "drug_class_exposure": {
-     "columns": [
-      [
-       "DRUG_EXPOSURE_ID",
-       "int"
-      ],
-      [
-       "PERSON_ID",
-       "int"
-      ],
-      [
-       "DRUG_EXPOSURE_START_DATE",
-       "dateonly"
-      ],
-      [
-       "DRUG_EXPOSURE_END_DATE",
-       "dateonly"
-      ],
-      [
-       "ANCESTOR_CONCEPT_ID",
-       "int"
-      ],
-      [
-       "CONCEPT_NAME",
-       "string"
       ]
      ],
      "connection": "bs-snowflake",
@@ -38627,49 +38431,6 @@
       [
        "VISIT_DETAIL_ID",
        "int"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
-    "drug_groups": {
-     "columns": [
-      [
-       "ANCESTOR_CONCEPT_ID",
-       "int"
-      ],
-      [
-       "DESCENDANT_CONCEPT_ID",
-       "int"
-      ],
-      [
-       "CONCEPT_ID",
-       "int"
-      ],
-      [
-       "CONCEPT_NAME",
-       "string"
-      ],
-      [
-       "DOMAIN_ID",
-       "string"
-      ],
-      [
-       "VOCABULARY_ID",
-       "string"
-      ],
-      [
-       "CONCEPT_CLASS_ID",
-       "string"
-      ],
-      [
-       "STANDARD_CONCEPT",
-       "string"
-      ],
-      [
-       "CONCEPT_CODE",
-       "string"
       ]
      ],
      "connection": "bs-snowflake",
@@ -38910,83 +38671,6 @@
       [
        "PERIOD_TYPE_CONCEPT_ID",
        "int"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
-    "observation_period_joined": {
-     "columns": [
-      [
-       "PERSON_ID",
-       "int"
-      ],
-      [
-       "OBSERVATION_PERIOD_START_DATE",
-       "dateonly"
-      ],
-      [
-       "GENDER_CONCEPT_ID",
-       "int"
-      ],
-      [
-       "RACE_CONCEPT_ID",
-       "int"
-      ],
-      [
-       "ETHNICITY_CONCEPT_ID",
-       "int"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
-    "observation_period_quarter_exploded": {
-     "columns": [
-      [
-       "OBSERVATION_PERIOD_ID",
-       "int"
-      ],
-      [
-       "PERSON_ID",
-       "int"
-      ],
-      [
-       "OBSERVATION_PERIOD_START_DATE",
-       "dateonly"
-      ],
-      [
-       "OBSERVATION_PERIOD_END_DATE",
-       "dateonly"
-      ],
-      [
-       "month_range",
-       "bigint"
-      ],
-      [
-       "QUARTER",
-       "string"
-      ],
-      [
-       "PERIOD_TYPE_CONCEPT_ID",
-       "int"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
-    "observation_period_quarter_exploded_by_QUARTER": {
-     "columns": [
-      [
-       "QUARTER",
-       "string"
-      ],
-      [
-       "PERSON_ID_distinct",
-       "bigint"
       ]
      ],
      "connection": "bs-snowflake",
@@ -40295,65 +39979,6 @@
      "managed": true,
      "type": "Snowflake"
     },
-    "person_location_joined": {
-     "columns": [
-      [
-       "PERSON_ID",
-       "int"
-      ],
-      [
-       "GENDER_CONCEPT_ID",
-       "int"
-      ],
-      [
-       "BIRTH_DATETIME",
-       "datetimenotz"
-      ],
-      [
-       "RACE_CONCEPT_ID",
-       "int"
-      ],
-      [
-       "ETHNICITY_CONCEPT_ID",
-       "int"
-      ],
-      [
-       "LOCATION_ID",
-       "int"
-      ],
-      [
-       "STATE",
-       "string"
-      ],
-      [
-       "COUNTY",
-       "string"
-      ],
-      [
-       "LOCATION_SOURCE_VALUE",
-       "string"
-      ],
-      [
-       "OBSERVATION_PERIOD_START_DATE",
-       "dateonly"
-      ],
-      [
-       "OBSERVATION_PERIOD_END_DATE",
-       "dateonly"
-      ],
-      [
-       "OBSERVATION_PERIOD",
-       "double"
-      ],
-      [
-       "AGE",
-       "float"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
     "procedure_occurrence": {
      "columns": [
       [
@@ -40410,29 +40035,6 @@
       ],
       [
        "MODIFIER_SOURCE_VALUE",
-       "string"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
-    },
-    "snomed_clinical": {
-     "columns": [
-      [
-       "ANCESTOR_CONCEPT_ID",
-       "int"
-      ],
-      [
-       "CONCEPT_ID",
-       "int"
-      ],
-      [
-       "CONCEPT_NAME",
-       "string"
-      ],
-      [
-       "DOMAIN_ID",
        "string"
       ]
      ],
@@ -40541,41 +40143,10 @@
      "connection": "bs-snowflake",
      "managed": true,
      "type": "Snowflake"
-    },
-    "visit_occurrence_labeled": {
-     "columns": [
-      [
-       "VISIT_OCCURRENCE_ID",
-       "int"
-      ],
-      [
-       "PERSON_ID",
-       "int"
-      ],
-      [
-       "VISIT_CONCEPT_ID",
-       "int"
-      ],
-      [
-       "VISIT_START_DATE",
-       "dateonly"
-      ],
-      [
-       "VISIT_END_DATE",
-       "dateonly"
-      ],
-      [
-       "CONCEPT_NAME",
-       "string"
-      ]
-     ],
-     "connection": "bs-snowflake",
-     "managed": true,
-     "type": "Snowflake"
     }
    },
    "exists": true,
-   "fetched_at": "2026-12-02T16:49Z",
+   "fetched_at": "2026-12-02T17:37Z",
    "flow_sources": [
     "PREP_RWD_SF_1K.concept_ancestor_sf",
     "PREP_RWD_SF_1K.concept_relationship_sf",
@@ -40593,7 +40164,6 @@
     "PREP_RWD_SF_1K.person_sf",
     "PREP_RWD_SF_1K.procedure_occurrence_sf",
     "PREP_RWD_SF_1K.visit_occurrence_sf",
-    "charlson_scoring",
     "comparison_requests"
    ],
    "git_references": {
@@ -40614,7 +40184,7 @@
     }
    },
    "name": "RWD Cohort Discovery",
-   "probed_at": "2026-12-02T16:49Z",
+   "probed_at": "2026-12-02T17:37Z",
    "variables": {
     "local": {
      "characterization_submission": [],
@@ -40663,11 +40233,25 @@
      "cohort_script_table_prefix": "",
      "cohort_submission": [
       {
-       "description": "fails on purpose: reads a column the person table does not have",
-       "file": "part8_failing_build.sql",
-       "id": 8,
-       "name": "Failing build (part 8 test)",
-       "replace": false
+       "description": "first diagnosis of anemia",
+       "file": "feature_condition_anemia.sql",
+       "id": 1,
+       "name": "Anemia",
+       "replace": true
+      },
+      {
+       "description": "The first condition record of Type 2 Diabetes Mellitus, which is followed by another Type 2 Diabetes Mellitus condition record, at least 2 drugs used to treat Type 2 diabetes, or at least 2 HbA1c measurements with value > 6.5%",
+       "file": "feature_condition_dm2.sql",
+       "id": 2,
+       "name": "Diabetes mellitus type 2",
+       "replace": true
+      },
+      {
+       "description": "first diagnosis followed by at least two record of antidepressant or depression procedure within 30 days, or second diagnosis in the following history.",
+       "file": "feature_condition_depression.sql",
+       "id": 3,
+       "name": "Depression",
+       "replace": true
       }
      ],
      "concept": "concept_sf",

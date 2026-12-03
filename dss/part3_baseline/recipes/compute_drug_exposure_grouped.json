@@ -1,0 +1,137 @@
+{
+ "inputs": [
+  "drug_exposure",
+  "drug_groups"
+ ],
+ "name": "compute_drug_exposure_grouped",
+ "outputs": [
+  "drug_class_exposure"
+ ],
+ "params": null,
+ "payload": {
+  "computedColumns": [],
+  "enableAutoCastInJoinConditions": false,
+  "engineParams": {
+   "containerSelection": {
+    "containerMode": "INHERIT"
+   },
+   "hive": {
+    "addDkuUdf": false,
+    "executionEngine": "HIVESERVER2",
+    "hiveconf": [],
+    "inheritConf": "default",
+    "skipPrerunValidate": false
+   },
+   "impala": {
+    "forceStreamMode": true
+   },
+   "lowerCaseSchemaIfEngineRequiresIt": true,
+   "sparkSQL": {
+    "executionEngine": "SPARK_SUBMIT",
+    "overwriteOutputSchema": false,
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true,
+    "readParams": {
+     "autoModeRepartitionInto": 10,
+     "map": {},
+     "mode": "AUTO"
+    },
+    "skipPrerunValidate": false,
+    "sparkConfig": {
+     "conf": [],
+     "inheritConf": "default"
+    },
+    "useGlobalMetastore": false
+   },
+   "sqlPipelineParams": {
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true
+   }
+  },
+  "joins": [
+   {
+    "conditionsMode": "AND",
+    "on": [
+     {
+      "caseInsensitive": false,
+      "column1": {
+       "name": "DRUG_CONCEPT_ID",
+       "table": 0
+      },
+      "column2": {
+       "name": "DESCENDANT_CONCEPT_ID",
+       "table": 1
+      },
+      "dateDiffUnit": "SECOND",
+      "maxDistance": 0,
+      "maxMatches": 1,
+      "normalizeText": false,
+      "strict": false,
+      "type": "EQ",
+      "windowFrom": 0,
+      "windowTo": 0
+     }
+    ],
+    "outerJoinOnTheLeft": true,
+    "table1": 0,
+    "table2": 1,
+    "type": "INNER"
+   }
+  ],
+  "postFilter": {
+   "distinct": true,
+   "enabled": false
+  },
+  "resolvedSelectedColumns": [],
+  "selectedColumns": [
+   {
+    "name": "DRUG_EXPOSURE_ID",
+    "table": 0
+   },
+   {
+    "name": "PERSON_ID",
+    "table": 0
+   },
+   {
+    "name": "DRUG_EXPOSURE_START_DATE",
+    "table": 0
+   },
+   {
+    "name": "DRUG_EXPOSURE_END_DATE",
+    "table": 0
+   },
+   {
+    "name": "ANCESTOR_CONCEPT_ID",
+    "table": 1
+   },
+   {
+    "name": "CONCEPT_NAME",
+    "table": 1
+   }
+  ],
+  "virtualInputs": [
+   {
+    "computedColumns": [],
+    "index": 0,
+    "originLabel": "drug_exposure",
+    "outputColumnsSelectionMode": "MANUAL",
+    "preFilter": {
+     "distinct": false,
+     "enabled": false
+    }
+   },
+   {
+    "computedColumns": [],
+    "index": 1,
+    "originLabel": "drug_groups",
+    "outputColumnsSelectionMode": "MANUAL",
+    "preFilter": {
+     "distinct": false,
+     "enabled": false
+    }
+   }
+  ]
+ },
+ "type": "join",
+ "zone": "Covariates: Clinical Concepts"
+}

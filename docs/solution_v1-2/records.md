@@ -1643,6 +1643,58 @@ feature of the current models is covered.*
     revision's baseline, not fixed here.
   - On design, `DEMO_SF_RWE`'s tables are not built, so production is the only baseline with data.
 
+### W4b.14 Retire the Part 3 covariate zones
+
+*Done (2026-12-02), on OD-60 and the owner's "Yes, drop them". SOL only; Parts 1 and 2 untouched;
+TMP keeps its copies until D3 step 6.*
+- **Production baseline (profile `prod`, aggregates only).** What the Part 3 baseline project is
+  compared with:
+  - `cohort_data_prepared`: treated ("Firstline monotherapy ACE inhibitors") 3,739, with 189
+    `OUTCOME_1Y_CV_IP`, 212 `OUTCOME` and mean `TIME_TO_EVENT` 333.43; untreated ("Untreated
+    hypertension") 8,662, with 572, 711 and 358.14.
+  - Propensity model, version 1739284225510: train 9,900, test 2,501; AUC 0.7280, log loss 0.5443,
+    lift 1.541, calibration loss 0.0319, average precision 0.5026.
+  - Causal model, version 1741872016737: test ATE 0.00978; normalized AUUC 0.487, Qini 0.480, net
+    uplift 0.610; its propensity check AUC 0.7305, accuracy 0.719.
+  - Cox, notebook `survival` (fitted 2025-02-12): 23,154.1 weighted observations, 1,676.9 events;
+    `TREATMENT` coefficient −0.28 (se 0.05, z −5.57, p < 0.005), HR 0.75 (0.68–0.83); concordance
+    0.53; partial AIC 32,138.65; likelihood-ratio test 31.44 on 1 df.
+  - `cohort_data_scored_prepared` today: 12,142 rows, 3,634 treated, 923 events, sum of time
+    4,348,949, sum of IPW 23,122.4.
+- **Backup.**
+  - Outside the repo (`bs-rwe-assets-backups/step4b-w4b14-2026-12-02/`): the inventory, every
+    recipe and dataset of both zones with their settings, the zones' settings, `charlson_scoring`'s
+    data, the scenarios `BUILDCOVARIATEDATASETS`, `IMPORTDATASETSFROMDATAPREPPROJECT`,
+    `RECONFIGURECONNECTIONS` and `REBOOTSOLUTION` as they were, and the project variables.
+  - In the repo, [`dss/part3_baseline/`](../../dss/part3_baseline/README.md): 14 recipe definitions,
+    15 dataset schemas, and the 17 Charlson weights. No patient data.
+- **Dropped on SOL:**
+  - "Covariates: Clinical Concepts" (9 recipes, 10 datasets) and "Covariates: Demography" (5
+    recipes, 5 datasets), each table checked gone, then the two empty zones;
+  - the scenario "Build Covariate Datasets", and its call in "Import Datasets from DataPrep
+    Project" (3 steps → 2);
+  - `charlson_scoring` from "Reconfigure Connections"' `input_datasets` (now empty);
+  - "Switch covariates datasets to filesystem" and "Datasets for covariates" from "⚠️ Format
+    Solution⚠️" (6 steps → 4).
+
+  Afterwards no recipe, scenario or insight names a dropped dataset.
+- **Gate G4b.14:**
+  - "Import Datasets": SUCCESS in 26 s. It was WARNING before, from the covariate zones' bad-date
+    warnings.
+  - "Create Cohort Scripts": the first run failed, not because of the drop. SOL's stored
+    `cohort_submission` was still the W4.8 test row (cohort 8, `part8_failing_build.sql`,
+    Replace unticked), and the register step refused it as designed. After the E4 library was
+    registered again with Replace (`tools/register_cohorts.py … --apply --replace`; the old value is
+    in the backup), "Create Cohort Scripts" succeeded in 13 s and "Write Cohort to Datasets" in 68 s.
+  - Extract and characterization unchanged: `cohort` 4,009 rows, `PATIENT_COV_LOG` 37,
+    `PATIENT_COV_CONDITION` 248,686, `COVARIATE` 36,507, `CHARACTERIZATION_LOG` 11, before and
+    after. The dashboard reads none of the dropped datasets.
+  - "Reconfigure Connections" was not run. Its folder step empties the script folders. The edit is
+    one line of its script, which now has no input dataset to switch.
+  - Index: SOL refreshed, `--check` passes (16 known issues, none new).
+  - `tools/app_manifest.py --check` on SOL's live Setup: matches the repo, every Setup variable in
+    the contract. The Setup names none of the dropped objects.
+
 ### OD-50 Prep projects: `concept_relationship` (2026-11-30)
 
 *Run with the owner's approval (2026-11-30). All eight prep projects done.*

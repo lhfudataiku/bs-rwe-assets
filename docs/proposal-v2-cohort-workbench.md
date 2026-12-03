@@ -55,7 +55,7 @@ compared. The server holds 408 feature analyses, 106 of them presets.
 | Comparison | Two cohorts side by side: prevalence and distribution tables, standardized difference, a balance scatter plot |
 | Study extraction | A study extraction application (option C) produces each approved study's analytic extract, with its own preset selection. See [Study extraction](#study-extraction-option-c) |
 | Our own views | Quarterly prevalence and the county map, which FeatureExtraction does not cover |
-| Data contract | The 9 datasets `DEMO_SF_RWE` reads are still produced, same names and columns: `cohort`, `cohort_definition`, `concept`, `concept_ancestor`, `charlson_score_occurrence`, `condition_group_occurrence`, `drug_class_exposure`, `person_location_joined`, `visit_occurrence_labeled` |
+| Data contract | `cohort` and `cohort_definition`, same names and columns, plus the patient-level extract (`patient_cov_<domain>`, `patient_cov_ref`). Since v1.2 the 5 person-level covariate tables are built by the Part 3 baseline project, not the solution ([OD-60](solution_v1-2/decisions.md#od-60-the-part-3-covariate-zones-leave-the-solution-a-part-3-baseline-project-rebuilt-on-23m-owns-them)) |
 | Dialects | Snowflake, Databricks and Redshift, as in v1.x |
 
 **Later (v2.x), not in the MVP:**

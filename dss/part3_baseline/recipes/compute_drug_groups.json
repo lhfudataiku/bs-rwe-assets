@@ -1,0 +1,241 @@
+{
+ "inputs": [
+  "concept_ancestor",
+  "concept"
+ ],
+ "name": "compute_drug_groups",
+ "outputs": [
+  "drug_groups"
+ ],
+ "params": null,
+ "payload": {
+  "computedColumns": [],
+  "enableAutoCastInJoinConditions": false,
+  "engineParams": {
+   "containerSelection": {
+    "containerMode": "INHERIT"
+   },
+   "hive": {
+    "addDkuUdf": false,
+    "executionEngine": "HIVESERVER2",
+    "hiveconf": [],
+    "inheritConf": "default",
+    "skipPrerunValidate": false
+   },
+   "impala": {
+    "forceStreamMode": true
+   },
+   "lowerCaseSchemaIfEngineRequiresIt": true,
+   "sparkSQL": {
+    "executionEngine": "SPARK_SUBMIT",
+    "overwriteOutputSchema": false,
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true,
+    "readParams": {
+     "autoModeRepartitionInto": 10,
+     "map": {},
+     "mode": "AUTO"
+    },
+    "skipPrerunValidate": false,
+    "sparkConfig": {
+     "conf": [],
+     "inheritConf": "default"
+    },
+    "useGlobalMetastore": false
+   },
+   "sqlPipelineParams": {
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true
+   }
+  },
+  "joins": [
+   {
+    "conditionsMode": "AND",
+    "on": [
+     {
+      "column1": {
+       "name": "ANCESTOR_CONCEPT_ID",
+       "table": 0
+      },
+      "column2": {
+       "name": "CONCEPT_ID",
+       "table": 1
+      },
+      "dateDiffUnit": "SECOND",
+      "type": "EQ"
+     }
+    ],
+    "outerJoinOnTheLeft": true,
+    "table1": 0,
+    "table2": 1,
+    "type": "INNER"
+   }
+  ],
+  "postFilter": {
+   "$status": {
+    "fullyTranslated": false,
+    "message": "Incorrect formula: '(\n    (\n        \"VOCABULARY_ID\" = 'ATC'\n         AND LENGTH(\"CONCEPT_CODE\") IN (1,3,4,5))\n    OR\n    (\n        \"STANDARD_CONCEPT\"='S'\n        AND \"CONCEPT_CLASS_ID\"= 'Ingredient'\n        AND \"DOMAIN_ID\"= 'Drug')\n)\nAND \"CONCEPT_ID\"!=0' : Unexpected '='. Did you mean '=='? (Parsing error at offset 32)",
+    "ok": false,
+    "schema": {
+     "columns": [
+      {
+       "name": "ANCESTOR_CONCEPT_ID",
+       "type": "int"
+      },
+      {
+       "name": "DESCENDANT_CONCEPT_ID",
+       "type": "int"
+      },
+      {
+       "name": "CONCEPT_ID",
+       "type": "int"
+      },
+      {
+       "maxLength": 419000,
+       "name": "CONCEPT_NAME",
+       "type": "string"
+      },
+      {
+       "maxLength": 419000,
+       "name": "DOMAIN_ID",
+       "type": "string"
+      },
+      {
+       "maxLength": 419000,
+       "name": "VOCABULARY_ID",
+       "type": "string"
+      },
+      {
+       "maxLength": 419000,
+       "name": "CONCEPT_CLASS_ID",
+       "type": "string"
+      },
+      {
+       "maxLength": 419000,
+       "name": "STANDARD_CONCEPT",
+       "type": "string"
+      },
+      {
+       "maxLength": 419000,
+       "name": "CONCEPT_CODE",
+       "type": "string"
+      }
+     ],
+     "userModified": false
+    },
+    "sql": "\"ANCESTOR_CONCEPT_ID\" = 0",
+    "validated": true
+   },
+   "distinct": true,
+   "enabled": true,
+   "expression": "(\n    (\n        VOCABULARY_ID = 'ATC'\n         AND LENGTH(CONCEPT_CODE) IN (1,3,4,5))\n    OR\n    (\n        STANDARD_CONCEPT='S'\n        AND CONCEPT_CLASS_ID= 'Ingredient'\n        AND DOMAIN_ID= 'Drug')\n)\nAND CONCEPT_ID!=0",
+   "uiData": {
+    "$filterOptions": "SQL",
+    "$latestOperator": "&&",
+    "conditions": [
+     {
+      "$showList": false,
+      "col": "DESCENDANT_CONCEPT_ID",
+      "input": "ANCESTOR_CONCEPT_ID",
+      "num": 0,
+      "operator": "== [number]"
+     }
+    ],
+    "mode": "SQL"
+   }
+  },
+  "resolvedSelectedColumns": [],
+  "selectedColumns": [
+   {
+    "name": "ANCESTOR_CONCEPT_ID",
+    "table": 0,
+    "type": "int"
+   },
+   {
+    "name": "DESCENDANT_CONCEPT_ID",
+    "table": 0,
+    "type": "int"
+   },
+   {
+    "name": "CONCEPT_ID",
+    "table": 1,
+    "type": "int"
+   },
+   {
+    "name": "CONCEPT_NAME",
+    "table": 1,
+    "type": "string"
+   },
+   {
+    "name": "DOMAIN_ID",
+    "table": 1,
+    "type": "string"
+   },
+   {
+    "name": "VOCABULARY_ID",
+    "table": 1,
+    "type": "string"
+   },
+   {
+    "name": "CONCEPT_CLASS_ID",
+    "table": 1,
+    "type": "string"
+   },
+   {
+    "name": "STANDARD_CONCEPT",
+    "table": 1,
+    "type": "string"
+   },
+   {
+    "name": "CONCEPT_CODE",
+    "table": 1,
+    "type": "string"
+   }
+  ],
+  "virtualInputs": [
+   {
+    "computedColumns": [],
+    "index": 0,
+    "originLabel": "concept_ancestor",
+    "outputColumnsSelectionMode": "MANUAL",
+    "preFilter": {
+     "distinct": false,
+     "enabled": false
+    }
+   },
+   {
+    "computedColumns": [],
+    "index": 1,
+    "originLabel": "concept",
+    "outputColumnsSelectionMode": "MANUAL",
+    "preFilter": {
+     "$status": {
+      "fullyTranslated": false,
+      "message": "Incorrect formula: '(\n    (\n        \"VOCABULARY_ID\" = 'ATC'\n         AND LENGTH(\"CONCEPT_CODE\") IN (1,3,4,5))\n    OR\n    (\n        \"STANDARD_CONCEPT\"='S'\n        AND \"CONCEPT_CLASS_ID\"= 'Ingredient'\n        AND \"DOMAIN_ID\"= 'Drug')\n)\nAND \"CONCEPT_ID\"!=0' : Unexpected '='. Did you mean '=='? (Parsing error at offset 32)",
+      "ok": false,
+      "validated": true
+     },
+     "distinct": false,
+     "enabled": false,
+     "expression": "",
+     "uiData": {
+      "$filterOptions": "SQL",
+      "$latestOperator": "&&",
+      "conditions": [
+       {
+        "$showList": false,
+        "col": "CONCEPT_NAME",
+        "input": "CONCEPT_ID",
+        "num": 0,
+        "operator": "== [number]"
+       }
+      ],
+      "mode": "SQL"
+     }
+    }
+   }
+  ]
+ },
+ "type": "join",
+ "zone": "Covariates: Clinical Concepts"
+}

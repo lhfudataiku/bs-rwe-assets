@@ -316,7 +316,9 @@ force-rebuilding about 20 datasets.
     ([record](records.md#w47-retirement-step-4-part-7));
   - Setup's dashboard section;
   - `cohort_definition_id` and its tile wrapper `section8_tile1.py`.
-- **Kept.** The 5 person-level covariate tables, unchanged, as the contract with `DEMO_SF_RWE`.
+- **Kept, then removed.** The 5 person-level covariate tables stayed as the contract with
+  `DEMO_SF_RWE` until W4b.14, which dropped them from the solution ([OD-60](decisions.md#od-60-the-part-3-covariate-zones-leave-the-solution-a-part-3-baseline-project-rebuilt-on-23m-owns-them)). The Part 3 baseline
+  project builds them.
 - **For the decision register** (meets its admission rule; to add when the owner agrees): the
   FeatureExtraction result format as the contract between 1.2, the demo copy and v2.0, and the 5
   person-level tables as the contract with `DEMO_SF_RWE`.
@@ -608,8 +610,8 @@ built in W4b.9–W4b.11; work and gates in [W4b.7–W4b.12](workplan.md#w4b-pati
       on the saved batch, and a link to `patient_cov_log`.
   - Shared parts of the two batch tiles move to the one template the characterization part
     anticipated (step 4 part 5).
-- **Part 3 in 1.2.** `DEMO_SF_RWE` keeps reading the 5 hand-built tables; they stay unchanged
-  (R3, [OD-44](decisions.md#od-44-demo_sf_rwe-keeps-the-5-tables-in-12)). Moving it to the `patient_cov_` datasets is Part 3 work after 1.2, with its models checked on
+- **Part 3 in 1.2.** `DEMO_SF_RWE` keeps reading the 5 hand-built tables, which leave the solution:
+  a Part 3 baseline project builds them ([OD-60](decisions.md#od-60-the-part-3-covariate-zones-leave-the-solution-a-part-3-baseline-project-rebuilt-on-23m-owns-them), replacing OD-44). Moving it to the `patient_cov_` datasets is Part 3 work after 1.2, with its models checked on
   the new features. In 1.2 the boundary is project sharing only: whoever can read the shared
   datasets reads every extracted cohort.
 
@@ -777,7 +779,7 @@ until v2.0's preset selection.
    is the case for option C.
 
 **Proposed order.**
-1. 1.2: option A as built; `DEMO_SF_RWE` keeps its 5 tables ([OD-44](decisions.md#od-44-demo_sf_rwe-keeps-the-5-tables-in-12)).
+1. 1.2: option A as built; the 5 tables leave the solution for a Part 3 baseline project ([OD-60](decisions.md#od-60-the-part-3-covariate-zones-leave-the-solution-a-part-3-baseline-project-rebuilt-on-23m-owns-them)).
 2. D1, then D2: repoint the 9 inputs unchanged and reproduce the Cox report through a flow build, which
    fixes the baseline.
 3. The replacement, as Part 3 work after D2: about 20 join, window, count and pivot recipes become

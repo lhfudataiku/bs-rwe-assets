@@ -4,7 +4,7 @@
 > agents · **Authority:** router for the v1.2 revision of `SOL_RWD_COHORT_DISCOVERY` and its ID scheme ·
 > **Update when:** a file in this folder is added, split or changes role, or an ID is added.
 
-**Status (2026-12-02).** W0–W4 are done; W4b runs 35 analyses, built on SOL and TMP with the same results on Snowflake, Redshift and Databricks and covering every feature of `DEMO_SF_RWE`'s current models (W4b.7–W4b.13, OD-46–OD-59); W4b.14, retiring the Part 3 covariate zones (OD-60), is planned; W5 (release check, wiki) follows. The revision ships as
+**Status (2026-12-02).** W0–W4 are done; W4b runs 35 analyses, built on SOL and TMP with the same results on Snowflake, Redshift and Databricks and covering every feature of `DEMO_SF_RWE`'s current models (W4b.7–W4b.13, OD-46–OD-59); W4b.14 retired the Part 3 covariate zones (OD-60); W5 (release check, wiki) follows. The revision ships as
 1.2.0 from branch `solution-revision-v1-2` and is phase 4 (E5) of the
 [migration plan](../migration-revision-plan.md).
 

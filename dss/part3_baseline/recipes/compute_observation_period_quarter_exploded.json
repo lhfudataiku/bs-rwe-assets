@@ -1,0 +1,208 @@
+{
+ "inputs": [
+  "observation_period"
+ ],
+ "name": "compute_observation_period_quarter_exploded",
+ "outputs": [
+  "observation_period_quarter_exploded"
+ ],
+ "params": {
+  "engineParams": {
+   "containerSelection": {
+    "containerMode": "INHERIT"
+   },
+   "hadoopConfigKeys": [],
+   "hive": {
+    "addDkuUdf": false,
+    "executionEngine": "HIVESERVER2",
+    "hiveconf": [],
+    "inheritConf": "default",
+    "skipPrerunValidate": false
+   },
+   "impala": {
+    "forceStreamMode": true
+   },
+   "maxThreads": 8,
+   "spark": {
+    "executionEngine": "SPARK_SUBMIT",
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true,
+    "readParams": {
+     "autoModeRepartitionInto": 10,
+     "map": {
+      "observation_period": {
+       "repartition": 10
+      }
+     },
+     "mode": "AUTO"
+    },
+    "skipPrerunValidate": false,
+    "sparkConfig": {
+     "conf": [],
+     "inheritConf": "default"
+    },
+    "useGlobalMetastore": false,
+    "useNativeProcessors": true
+   },
+   "sqlPipelineParams": {
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true
+   }
+  }
+ },
+ "payload": {
+  "analysisColumnData": {},
+  "coloring": {
+   "coloringGroups": [],
+   "individualColumns": [],
+   "individualColumnsRules": [],
+   "scheme": "MEANING_AND_STATUS",
+   "valueColoringMode": "HASH"
+  },
+  "columnOrder": [],
+  "columnUseScientificNotationByName": {},
+  "columnWidthsByName": {
+   "OBSERVATION_PERIOD_END_DATE": 239,
+   "OBSERVATION_PERIOD_END_DATETIME": 267,
+   "OBSERVATION_PERIOD_ID": 173,
+   "OBSERVATION_PERIOD_START_DATE": 253,
+   "OBSERVATION_PERIOD_START_DATETIME": 263,
+   "PERIOD_TYPE_CONCEPT_ID": 180,
+   "PERSON_ID": 100,
+   "QUARTER": 183,
+   "RANGE": 134,
+   "month_range": 127,
+   "newcolumn_expression": 225,
+   "quarter_range": 225
+  },
+  "columnsSelection": {
+   "list": [
+    {
+     "d": true,
+     "name": "OBSERVATION_PERIOD_ID"
+    },
+    {
+     "d": true,
+     "name": "PERSON_ID"
+    },
+    {
+     "d": true,
+     "name": "OBSERVATION_PERIOD_START_DATE"
+    },
+    {
+     "d": true,
+     "name": "OBSERVATION_PERIOD_END_DATE"
+    },
+    {
+     "d": true,
+     "name": "month_range"
+    },
+    {
+     "d": true,
+     "name": "QUARTER"
+    },
+    {
+     "d": true,
+     "name": "PERIOD_TYPE_CONCEPT_ID"
+    }
+   ],
+   "mode": "ALL"
+  },
+  "explorationFilters": [],
+  "explorationSampling": {
+   "_refreshTrigger": 0,
+   "autoRefreshSample": false,
+   "selection": {
+    "ascending": true,
+    "filter": {
+     "distinct": false,
+     "enabled": false
+    },
+    "latestPartitionsN": 1,
+    "maxReadUncompressedBytes": -1,
+    "maxRecords": 10000,
+    "maxRecordsForDisplay": -1,
+    "maxStoredBytes": 268435456,
+    "ordering": {
+     "enabled": false,
+     "rules": []
+    },
+    "partitionSelectionMethod": "ALL",
+    "samplingMethod": "HEAD_SEQUENTIAL",
+    "targetRatio": 0.02,
+    "timeout": -1,
+    "withinFirstN": -1
+   }
+  },
+  "exploreUIParams": {
+   "autoRefresh": true
+  },
+  "flagNumericValues": true,
+  "globalSearchQuery": "",
+  "maxProcessedMemTableBytes": -1,
+  "origin": "PREPARE_RECIPE",
+  "previewMode": "ALL_ROWS",
+  "sorting": [],
+  "steps": [
+   {
+    "alwaysShowComment": false,
+    "disabled": false,
+    "metaType": "PROCESSOR",
+    "params": {
+     "column": "month_range",
+     "errorColumn": "",
+     "expression": "forRange(0, diff(trunc(OBSERVATION_PERIOD_END_DATE, \"quarter\"), trunc(OBSERVATION_PERIOD_START_DATE, \"quarter\"), 'month') + 1, 3, v, v)"
+    },
+    "preview": false,
+    "type": "CreateColumnWithGREL"
+   },
+   {
+    "alwaysShowComment": false,
+    "disabled": false,
+    "metaType": "PROCESSOR",
+    "params": {
+     "column": "month_range"
+    },
+    "preview": false,
+    "type": "ArrayFold"
+   },
+   {
+    "alwaysShowComment": false,
+    "disabled": false,
+    "metaType": "PROCESSOR",
+    "params": {
+     "column": "QUARTER",
+     "errorColumn": "",
+     "expression": "concat(\n\tdatePart(inc(trunc(OBSERVATION_PERIOD_START_DATE, \"quarter\"), month_range, \"month\"), \"year\"), \"Q\", datePart(inc(trunc(OBSERVATION_PERIOD_START_DATE, \"quarter\"), month_range, \"month\"), \"quarter\"))"
+    },
+    "preview": true,
+    "type": "CreateColumnWithGREL"
+   }
+  ],
+  "vizSampling": {
+   "_refreshTrigger": 0,
+   "autoRefreshSample": false,
+   "selection": {
+    "ascending": true,
+    "filter": {
+     "distinct": false,
+     "enabled": false
+    },
+    "latestPartitionsN": 1,
+    "maxReadUncompressedBytes": -1,
+    "maxRecords": -1,
+    "ordering": {
+     "enabled": false,
+     "rules": []
+    },
+    "partitionSelectionMethod": "ALL",
+    "samplingMethod": "FULL",
+    "targetRatio": 0.02,
+    "useMemTable": false,
+    "withinFirstN": -1
+   }
+  }
+ },
+ "type": "shaker",
+ "zone": "Covariates: Demography"
+}

@@ -1,0 +1,246 @@
+{
+ "inputs": [
+  "condition_era",
+  "charlson_concepts",
+  "charlson_scoring_copy"
+ ],
+ "name": "compute_charlson_score_occurrence",
+ "outputs": [
+  "charlson_score_occurrence"
+ ],
+ "params": null,
+ "payload": {
+  "computedColumns": [],
+  "enableAutoCastInJoinConditions": false,
+  "engineParams": {
+   "containerSelection": {
+    "containerMode": "INHERIT"
+   },
+   "hive": {
+    "addDkuUdf": false,
+    "executionEngine": "HIVESERVER2",
+    "hiveconf": [],
+    "inheritConf": "default",
+    "skipPrerunValidate": false
+   },
+   "impala": {
+    "forceStreamMode": true
+   },
+   "lowerCaseSchemaIfEngineRequiresIt": true,
+   "sparkSQL": {
+    "executionEngine": "SPARK_SUBMIT",
+    "overwriteOutputSchema": false,
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true,
+    "readParams": {
+     "autoModeRepartitionInto": 10,
+     "map": {},
+     "mode": "AUTO"
+    },
+    "skipPrerunValidate": false,
+    "sparkConfig": {
+     "conf": [],
+     "inheritConf": "default"
+    },
+    "useGlobalMetastore": false
+   },
+   "sqlPipelineParams": {
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true
+   }
+  },
+  "joins": [
+   {
+    "conditionsMode": "AND",
+    "on": [
+     {
+      "column1": {
+       "name": "CONDITION_CONCEPT_ID",
+       "table": 0
+      },
+      "column2": {
+       "name": "CONCEPT_ID",
+       "table": 1
+      },
+      "dateDiffUnit": "SECOND",
+      "type": "EQ"
+     }
+    ],
+    "outerJoinOnTheLeft": true,
+    "rightLimit": {},
+    "table1": 0,
+    "table2": 1,
+    "type": "INNER"
+   },
+   {
+    "conditionsMode": "AND",
+    "on": [
+     {
+      "caseInsensitive": false,
+      "column1": {
+       "name": "DIAG_CATEGORY_ID",
+       "table": 1
+      },
+      "column2": {
+       "name": "DIAG_CATEGORY_ID",
+       "table": 2
+      },
+      "dateDiffUnit": "DAY",
+      "maxDistance": 0,
+      "maxMatches": 1,
+      "normalizeText": false,
+      "strict": false,
+      "type": "EQ",
+      "windowFrom": 0,
+      "windowTo": 0
+     }
+    ],
+    "outerJoinOnTheLeft": true,
+    "rightLimit": {},
+    "table1": 1,
+    "table2": 2,
+    "type": "INNER"
+   }
+  ],
+  "postFilter": {
+   "$status": {
+    "fullyTranslated": false,
+    "message": "Column \"COHORT_START_DATE\" doesn't exist. Did you mean \"CONDITION_ERA_START_DATE\"?",
+    "ok": false,
+    "schema": {
+     "columns": [
+      {
+       "name": "CONDITION_ERA_ID",
+       "type": "int"
+      },
+      {
+       "name": "PERSON_ID",
+       "type": "int"
+      },
+      {
+       "maxLength": 4194304,
+       "name": "CONDITION_ERA_START_DATE",
+       "type": "string"
+      },
+      {
+       "maxLength": 4194304,
+       "name": "CONDITION_ERA_END_DATE",
+       "type": "string"
+      },
+      {
+       "name": "CONDITION_OCCURRENCE_COUNT",
+       "type": "int"
+      },
+      {
+       "maxLength": 4194304,
+       "name": "DIAG_CATEGORY_ID",
+       "type": "int"
+      },
+      {
+       "maxLength": 4194304,
+       "name": "CONCEPT_ID",
+       "type": "int"
+      },
+      {
+       "maxLength": 4194304,
+       "name": "DIAG_CATEGORY_NAME",
+       "type": "string"
+      },
+      {
+       "maxLength": 4194304,
+       "name": "WEIGHT",
+       "type": "double"
+      }
+     ],
+     "userModified": false
+    },
+    "validated": true
+   },
+   "distinct": false,
+   "enabled": false,
+   "expression": "CONDITION_ERA_START_DATE <= COHORT_START_DATE",
+   "uiData": {
+    "$filterOptions": "CUSTOM",
+    "$latestOperator": "&&",
+    "conditions": [
+     {
+      "$showList": false,
+      "col": "CONDITION_ERA_START_DATE",
+      "input": "CONDITION_ERA_ID",
+      "num": 0,
+      "num2": 0,
+      "operator": "== [number]"
+     }
+    ],
+    "mode": "CUSTOM"
+   }
+  },
+  "resolvedSelectedColumns": [],
+  "selectedColumns": [
+   {
+    "name": "CONDITION_ERA_ID",
+    "table": 0,
+    "type": "int"
+   },
+   {
+    "name": "PERSON_ID",
+    "table": 0,
+    "type": "int"
+   },
+   {
+    "name": "CONDITION_ERA_START_DATE",
+    "table": 0,
+    "type": "string"
+   },
+   {
+    "name": "CONDITION_ERA_END_DATE",
+    "table": 0,
+    "type": "string"
+   },
+   {
+    "name": "CONDITION_OCCURRENCE_COUNT",
+    "table": 0,
+    "type": "int"
+   },
+   {
+    "name": "DIAG_CATEGORY_ID",
+    "table": 1,
+    "type": "int"
+   },
+   {
+    "name": "CONCEPT_ID",
+    "table": 1,
+    "type": "int"
+   },
+   {
+    "name": "DIAG_CATEGORY_NAME",
+    "table": 2,
+    "type": "string"
+   },
+   {
+    "name": "WEIGHT",
+    "table": 2,
+    "type": "double"
+   }
+  ],
+  "virtualInputs": [
+   {
+    "index": 0,
+    "outputColumnsSelectionMode": "MANUAL",
+    "preFilter": {}
+   },
+   {
+    "index": 1,
+    "outputColumnsSelectionMode": "MANUAL",
+    "preFilter": {}
+   },
+   {
+    "index": 2,
+    "outputColumnsSelectionMode": "MANUAL",
+    "preFilter": {}
+   }
+  ]
+ },
+ "type": "join",
+ "zone": "Covariates: Clinical Concepts"
+}

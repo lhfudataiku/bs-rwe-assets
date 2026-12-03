@@ -1,0 +1,40 @@
+{
+ "description": "",
+ "managed": true,
+ "name": "observation_period_quarter_exploded",
+ "schema": [
+  {
+   "name": "OBSERVATION_PERIOD_ID",
+   "type": "int"
+  },
+  {
+   "name": "PERSON_ID",
+   "type": "int"
+  },
+  {
+   "maxLength": 4194304,
+   "name": "OBSERVATION_PERIOD_START_DATE",
+   "type": "dateonly"
+  },
+  {
+   "maxLength": 4194304,
+   "name": "OBSERVATION_PERIOD_END_DATE",
+   "type": "dateonly"
+  },
+  {
+   "name": "month_range",
+   "type": "bigint"
+  },
+  {
+   "maxLength": 419000,
+   "name": "QUARTER",
+   "type": "string"
+  },
+  {
+   "name": "PERIOD_TYPE_CONCEPT_ID",
+   "type": "int"
+  }
+ ],
+ "type": "Snowflake",
+ "zone": "Covariates: Demography"
+}

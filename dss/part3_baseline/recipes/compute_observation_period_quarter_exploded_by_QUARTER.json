@@ -1,0 +1,172 @@
+{
+ "inputs": [
+  "observation_period_quarter_exploded"
+ ],
+ "name": "compute_observation_period_quarter_exploded_by_QUARTER",
+ "outputs": [
+  "observation_period_quarter_exploded_by_QUARTER"
+ ],
+ "params": null,
+ "payload": {
+  "computedColumns": [],
+  "engineParams": {
+   "containerSelection": {
+    "containerMode": "INHERIT"
+   },
+   "hive": {
+    "addDkuUdf": false,
+    "executionEngine": "HIVESERVER2",
+    "hiveconf": [],
+    "inheritConf": "default",
+    "skipPrerunValidate": false
+   },
+   "impala": {
+    "forceStreamMode": true
+   },
+   "lowerCaseSchemaIfEngineRequiresIt": true,
+   "sparkSQL": {
+    "executionEngine": "SPARK_SUBMIT",
+    "overwriteOutputSchema": false,
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true,
+    "readParams": {
+     "autoModeRepartitionInto": 10,
+     "map": {},
+     "mode": "AUTO"
+    },
+    "skipPrerunValidate": false,
+    "sparkConfig": {
+     "conf": [],
+     "inheritConf": "default"
+    },
+    "useGlobalMetastore": false
+   },
+   "sqlPipelineParams": {
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true
+   }
+  },
+  "enlargeYourBits": true,
+  "globalCount": false,
+  "keys": [
+   {
+    "column": "QUARTER"
+   }
+  ],
+  "outputColumnNameOverrides": {},
+  "postFilter": {
+   "distinct": false,
+   "enabled": false
+  },
+  "preFilter": {
+   "distinct": false,
+   "enabled": false
+  },
+  "values": [
+   {
+    "avg": false,
+    "column": "OBSERVATION_PERIOD_ID",
+    "concat": false,
+    "concatDistinct": false,
+    "count": false,
+    "countDistinct": false,
+    "first": false,
+    "firstLastNotNull": false,
+    "last": false,
+    "max": false,
+    "min": false,
+    "stddev": false,
+    "sum": false,
+    "sum2": false,
+    "type": "int"
+   },
+   {
+    "avg": false,
+    "column": "PERSON_ID",
+    "concat": false,
+    "concatDistinct": false,
+    "count": false,
+    "countDistinct": true,
+    "first": false,
+    "firstLastNotNull": false,
+    "last": false,
+    "max": false,
+    "min": false,
+    "stddev": false,
+    "sum": false,
+    "sum2": false,
+    "type": "int"
+   },
+   {
+    "avg": false,
+    "column": "OBSERVATION_PERIOD_START_DATE",
+    "concat": false,
+    "concatDistinct": false,
+    "count": false,
+    "countDistinct": false,
+    "first": false,
+    "firstLastNotNull": false,
+    "last": false,
+    "max": false,
+    "min": false,
+    "stddev": false,
+    "sum": false,
+    "sum2": false,
+    "type": "date"
+   },
+   {
+    "avg": false,
+    "column": "OBSERVATION_PERIOD_END_DATE",
+    "concat": false,
+    "concatDistinct": false,
+    "count": false,
+    "countDistinct": false,
+    "first": false,
+    "firstLastNotNull": false,
+    "last": false,
+    "max": false,
+    "min": false,
+    "stddev": false,
+    "sum": false,
+    "sum2": false,
+    "type": "date"
+   },
+   {
+    "avg": false,
+    "column": "month_range",
+    "concat": false,
+    "concatDistinct": false,
+    "count": false,
+    "countDistinct": false,
+    "first": false,
+    "firstLastNotNull": false,
+    "last": false,
+    "max": false,
+    "min": false,
+    "stddev": false,
+    "sum": false,
+    "sum2": false,
+    "type": "bigint"
+   },
+   {
+    "avg": false,
+    "column": "PERIOD_TYPE_CONCEPT_ID",
+    "concat": false,
+    "concatDistinct": false,
+    "count": false,
+    "countDistinct": false,
+    "first": false,
+    "firstLastNotNull": false,
+    "last": false,
+    "max": false,
+    "min": false,
+    "stddev": false,
+    "sum": false,
+    "sum2": false,
+    "type": "int"
+   }
+  ]
+ },
+ "type": "grouping",
+ "zone": "Covariates: Demography"
+}

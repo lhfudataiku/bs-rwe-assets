@@ -1,0 +1,21 @@
+{
+ "description": "",
+ "managed": false,
+ "name": "charlson_scoring",
+ "schema": [
+  {
+   "name": "DIAG_CATEGORY_ID",
+   "type": "int"
+  },
+  {
+   "name": "DIAG_CATEGORY_NAME",
+   "type": "string"
+  },
+  {
+   "name": "WEIGHT",
+   "type": "double"
+  }
+ ],
+ "type": "UploadedFiles",
+ "zone": "Covariates: Clinical Concepts"
+}

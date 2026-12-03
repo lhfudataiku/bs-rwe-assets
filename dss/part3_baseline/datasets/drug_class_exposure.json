@@ -1,0 +1,36 @@
+{
+ "description": "",
+ "managed": true,
+ "name": "drug_class_exposure",
+ "schema": [
+  {
+   "name": "DRUG_EXPOSURE_ID",
+   "type": "int"
+  },
+  {
+   "name": "PERSON_ID",
+   "type": "int"
+  },
+  {
+   "maxLength": 4194304,
+   "name": "DRUG_EXPOSURE_START_DATE",
+   "type": "dateonly"
+  },
+  {
+   "maxLength": 4194304,
+   "name": "DRUG_EXPOSURE_END_DATE",
+   "type": "dateonly"
+  },
+  {
+   "name": "ANCESTOR_CONCEPT_ID",
+   "type": "int"
+  },
+  {
+   "maxLength": 65000,
+   "name": "CONCEPT_NAME",
+   "type": "string"
+  }
+ ],
+ "type": "Snowflake",
+ "zone": "Covariates: Clinical Concepts"
+}

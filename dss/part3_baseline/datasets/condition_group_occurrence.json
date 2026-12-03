@@ -1,0 +1,32 @@
+{
+ "description": "",
+ "managed": true,
+ "name": "condition_group_occurrence",
+ "schema": [
+  {
+   "name": "PERSON_ID",
+   "type": "int"
+  },
+  {
+   "maxLength": 4194304,
+   "name": "CONDITION_START_DATE",
+   "type": "dateonly"
+  },
+  {
+   "maxLength": 4194304,
+   "name": "CONDITION_END_DATE",
+   "type": "dateonly"
+  },
+  {
+   "name": "ANCESTOR_CONCEPT_ID",
+   "type": "int"
+  },
+  {
+   "maxLength": 65000,
+   "name": "CONCEPT_NAME",
+   "type": "string"
+  }
+ ],
+ "type": "Snowflake",
+ "zone": "Covariates: Clinical Concepts"
+}

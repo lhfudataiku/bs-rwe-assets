@@ -1,0 +1,19 @@
+{
+ "description": "",
+ "managed": true,
+ "name": "charlson_concepts",
+ "schema": [
+  {
+   "maxLength": 4194304,
+   "name": "DIAG_CATEGORY_ID",
+   "type": "int"
+  },
+  {
+   "maxLength": 65000,
+   "name": "CONCEPT_ID",
+   "type": "int"
+  }
+ ],
+ "type": "Snowflake",
+ "zone": "Covariates: Clinical Concepts"
+}

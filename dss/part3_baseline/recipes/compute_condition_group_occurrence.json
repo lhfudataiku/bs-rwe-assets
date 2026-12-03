@@ -1,0 +1,157 @@
+{
+ "inputs": [
+  "condition_occurrence",
+  "condition_groups"
+ ],
+ "name": "compute_condition_group_occurrence",
+ "outputs": [
+  "condition_group_occurrence"
+ ],
+ "params": null,
+ "payload": {
+  "computedColumns": [],
+  "enableAutoCastInJoinConditions": false,
+  "engineParams": {
+   "containerSelection": {
+    "containerMode": "INHERIT"
+   },
+   "hive": {
+    "addDkuUdf": false,
+    "executionEngine": "HIVESERVER2",
+    "hiveconf": [],
+    "inheritConf": "default",
+    "skipPrerunValidate": false
+   },
+   "impala": {
+    "forceStreamMode": true
+   },
+   "lowerCaseSchemaIfEngineRequiresIt": true,
+   "sparkSQL": {
+    "executionEngine": "SPARK_SUBMIT",
+    "overwriteOutputSchema": false,
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true,
+    "readParams": {
+     "autoModeRepartitionInto": 10,
+     "map": {},
+     "mode": "AUTO"
+    },
+    "skipPrerunValidate": false,
+    "sparkConfig": {
+     "conf": [],
+     "inheritConf": "default"
+    },
+    "useGlobalMetastore": false
+   },
+   "sqlPipelineParams": {
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true
+   }
+  },
+  "joins": [
+   {
+    "conditionsMode": "AND",
+    "on": [
+     {
+      "column1": {
+       "name": "CONDITION_CONCEPT_ID",
+       "table": 0
+      },
+      "column2": {
+       "name": "DESCENDANT_CONCEPT_ID",
+       "table": 1
+      },
+      "dateDiffUnit": "SECOND",
+      "type": "EQ"
+     }
+    ],
+    "outerJoinOnTheLeft": true,
+    "table1": 0,
+    "table2": 1,
+    "type": "INNER"
+   }
+  ],
+  "postFilter": {
+   "$status": {
+    "schema": {
+     "columns": [
+      {
+       "name": "PERSON_ID",
+       "type": "int"
+      },
+      {
+       "name": "CONDITION_START_DATE",
+       "type": "date"
+      },
+      {
+       "name": "CONDITION_END_DATE",
+       "type": "date"
+      },
+      {
+       "name": "ANCESTOR_CONCEPT_ID",
+       "type": "int"
+      },
+      {
+       "maxLength": 419000,
+       "name": "CONCEPT_NAME",
+       "type": "string"
+      }
+     ],
+     "userModified": false
+    }
+   }
+  },
+  "resolvedSelectedColumns": [],
+  "selectedColumns": [
+   {
+    "name": "PERSON_ID",
+    "table": 0,
+    "type": "int"
+   },
+   {
+    "name": "CONDITION_START_DATE",
+    "table": 0,
+    "type": "date"
+   },
+   {
+    "name": "CONDITION_END_DATE",
+    "table": 0,
+    "type": "date"
+   },
+   {
+    "name": "ANCESTOR_CONCEPT_ID",
+    "table": 1,
+    "type": "int"
+   },
+   {
+    "name": "CONCEPT_NAME",
+    "table": 1,
+    "type": "string"
+   }
+  ],
+  "virtualInputs": [
+   {
+    "computedColumns": [],
+    "index": 0,
+    "originLabel": "condition_occurrence",
+    "outputColumnsSelectionMode": "MANUAL",
+    "preFilter": {
+     "distinct": false,
+     "enabled": false
+    }
+   },
+   {
+    "computedColumns": [],
+    "index": 1,
+    "originLabel": "condition_groups",
+    "outputColumnsSelectionMode": "MANUAL",
+    "preFilter": {
+     "distinct": false,
+     "enabled": false
+    }
+   }
+  ]
+ },
+ "type": "join",
+ "zone": "Covariates: Clinical Concepts"
+}

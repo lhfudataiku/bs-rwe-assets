@@ -1,0 +1,18 @@
+DIAG_CATEGORY_ID,DIAG_CATEGORY_NAME,WEIGHT
+1,Myocardial infarction,1.0
+2,Congestive heart failure,1.0
+3,Peripheral vascular disease,1.0
+4,Cerebrovascular disease,1.0
+5,Dementia,1.0
+6,Chronic pulmonary disease,1.0
+7,Rheumatologic disease,1.0
+8,Peptic ulcer disease,1.0
+9,Mild liver disease,1.0
+10,Diabetes (mild to moderate),1.0
+11,Diabetes with chronic complications,2.0
+12,Hemoplegia or paralegia,2.0
+13,Renal disease,2.0
+14,Any malignancy,2.0
+15,Moderate to severe liver disease,3.0
+16,Metastatic solid tumor,6.0
+17,AIDS,6.0
