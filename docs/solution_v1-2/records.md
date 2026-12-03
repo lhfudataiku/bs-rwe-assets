@@ -1738,6 +1738,11 @@ TMP keeps its copies until D3 step 6.*
   wording is gone from them.
 - **Drafts.** 20 articles revised, 6 new, 7 retired, written locally from the as-built records
   (see [wiki-revision.md](wiki-revision.md)). Charlson's N was checked on SOL (open point 6).
+- **Troubleshooting sections (owner, 2026-12-03).** The code still raises every message quoted in
+  the Setup articles (08, 23, 29, 30), so none was dropped. In each article the section is now "If something goes wrong":
+  one heading per problem, the message without the exception name, and a one-sentence fix. The
+  Databricks scratch-table entries moved to a "Good to know" note. Entry 08 "missing OMOP table"
+  now says it concerns optional tables, since the required ones are always imported.
 
 ### OD-50 Prep projects: `concept_relationship` (2026-11-30)
 

@@ -63,20 +63,24 @@ Binary covariates held by 1 to 4 cohort entries are not stored (minimum cell cou
 ### Timing
 On the 1K SynPUF sample on Snowflake, three cohorts and the population take about 6.5 minutes. The time depends mostly on the number of analyses, not on the size of the data or the number of cohorts in the batch.
 
-### Troubleshoot 🔧
-1. The batch is refused
- - Error message:
- <div class="alert">
-ValueError: The characterization batch cannot run: <br>
-- {cohort name}: cohort {id} is already characterized. Tick Replace to characterize it again. <br>
-- {cohort name}: cohort {id} has no successful build. Build it in Build Cohorts first.
- </div>
- - **Solution**: tick *Replace* for a cohort you want to redo, or build the cohort first in **Build Cohorts**. "Tick In batch on at least one cohort." means the batch is empty.
-2. The run fails
- - Error message:
- <div class="alert">
-ValueError: Characterization failed for {cohort ids} (see characterization_log): {error}
- </div>
- - **Solution**: read the error in [characterization_log](dataset:characterization_log). A run that fails while computing the covariates changes no result, and the saved batch is kept: fix the cause and click **Characterize cohorts** again.
-3. Databricks: scratch tables
- - On Databricks, a run creates scratch tables named `rwdtmp_<project key>__ch_<name>` in the schema of the project variable `temp_schema`, or, if it is not set, in the schema of the `cohort` table. They are dropped at the end of the run, and any left by a crashed run are dropped at the start of the next one.
+### If something goes wrong 🔧
+**The batch is refused.**
+<div class="alert">
+The characterization batch cannot run:<br>
+- <i>name</i>: cohort <i>id</i> is already characterized. Tick Replace to characterize it again.
+</div>
+
+Each line names a cohort and what to do:
+- "is already characterized": tick **Replace** to characterize it again.
+- "has no successful build": build the cohort first in **Build Cohorts**.
+- "Tick In batch on at least one cohort.": the batch is empty.
+
+**The run fails.**
+<div class="alert">
+Characterization failed for <i>cohort ids</i> (see characterization_log): <i>error</i>
+</div>
+
+Read the error in [characterization_log](dataset:characterization_log). A run that fails while computing the covariates changes no result and keeps the saved batch, so fix the cause and click **Characterize cohorts** again.
+
+### Good to know
+On Databricks, a run creates scratch tables named `rwdtmp_<project key>__ch_<name>` in the schema set by the project variable `temp_schema`, or in the schema of the `cohort` table when it is not set. They are dropped at the end of the run. Tables left by a crashed run are dropped at the start of the next one.

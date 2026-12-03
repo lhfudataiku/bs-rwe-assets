@@ -33,13 +33,13 @@ Click the **Reconfigure Connections** button. It moves the project's datasets an
 
 > 📷 Screenshot pending: the Connection Reconfiguration section with Set Project Connections, Enable SQL Pipeline and the Reconfigure Connections button.
 
-### Troubleshoot 🔧 
-1. Unsupported connection type
- - **Error message** : 
- <div class="alert">
-⚠️AssertionError: {connection_type} is not supported in this version! Supported SQL connections: Snowflake, Databricks, Redshift
- </div> 
- -  **Solution**: select a Snowflake, Databricks, or Redshift connection.
+### If something goes wrong 🔧
+**The connection type is not supported.**
+<div class="alert">
+<i>connection type</i> is not supported in this version! Supported SQL connections: Snowflake, Databricks, Redshift
+</div>
+
+Choose a Snowflake, Databricks or Redshift connection and run the scenario again.
 
 <br>
 ## Connect OMOP Common Data Model Standard Tables
@@ -68,21 +68,17 @@ Click **Import Datasets**. It checks every selected source dataset against the O
 
 > 📷 Screenshot pending: the Connect OMOP Common Data Model Standard Tables section with the project select box, the table multiselects, the table mapping and the Import Datasets button.
 
-### Troubleshoot 🔧 
-1. Missing OMOP table
- - **Error message**:
- <div class="alert">
-⚠️  ValueError: Expecting OMOP table '{dataset}' for import! All OMOP tables displayed in the Connect OMOP Common Data Model Standard Tables section require a source dataset.
-</div> 
- -  **Solution**: Check if all OMOP tables have selected source datasets
-2. OMOP CDM schema violation for the source datasets
- - **Error message** :  
-  <div class="alert">
-⚠️Required column(s) missing or mismatched in import dataset '{imported_table_name}' from Project '{project_key}'!! Expect column(s) '{required_columns}' for CDM Table '{dataset}'. 
-  </div> 
- - **Solution**:  fix required columns in datasets at the source project. Column names may use any case. Check the types: dates must be `dateonly` and datetimes `datetimenotz`; the legacy `date` type fails the check.
- - **Error message** : 
+### If something goes wrong 🔧
+**An OMOP table has no source dataset.**
 <div class="alert">
-⚠️Optional column datatype error in import dataset '{imported_table_name}' from Project '{project_key}'!! Expect column(s) '{optional_columns}' for CDM Table '{dataset}'.
- </div> 
- - **Solution**:  fix the data type of the optional columns in datasets at the source project.
+Expecting OMOP table '<i>table</i>' for import! All OMOP tables displayed in the Connect OMOP Common Data Model Standard Tables section require a source dataset.
+</div>
+
+Every table shown in the section needs a dataset from the source project. Map the table named, or remove it from the selection if it is optional, and run **Import Datasets** again.
+
+**A source dataset does not match the OMOP CDM.**
+<div class="alert">
+Required column(s) missing or mismatched in import dataset '<i>dataset</i>' from Project '<i>project</i>'!! Expect column(s) '<i>columns</i>' for CDM Table '<i>table</i>'.
+</div>
+
+Fix the columns in the source project, then import again. Column names may use any case. Dates must be `dateonly` and datetimes `datetimenotz`; the legacy `date` type fails the check. A similar message, "Optional column datatype error …", names optional columns with the wrong type: fix their types in the source project the same way.

@@ -92,28 +92,29 @@ Measured on the 1K sample, cohorts 1 to 3 (1,451 entries), with 29 analyses:
 
 Adding one analysis to an extracted cohort runs only its domain: about a minute on Snowflake. The condition and drug group analyses (210, 212, 410, 412, 413) give about 90% of the rows.
 
-### Troubleshoot 🔧
-1. The batch cannot be saved
- - **Error messages** (in the tile):
- <div class="alert">
-Tick In batch on at least one cohort.<br>
-{cohort}: cohort {id} already holds every chosen analysis. Tick Replace to extract them again.<br>
-{cohort}: no analysis is chosen. Choose analyses in Choose Patient Covariates, then save the batch again.<br>
-{cohort}: cohort {id} has no successful build. Build it in Build Cohorts first.
- </div>
- - **Solution**: follow the sentence for each cohort, then click **Save batch** again.
-2. The saved batch is refused at run time
- - **Error message**:
- <div class="alert">
-ValueError: The extraction batch cannot run:<br>
-- {the problems, one per line}
- </div>
- - **Solution**: the recipes check the batch again before running. This happens when cohorts changed after the batch was saved, for example a cohort whose latest build has since failed. Fix the cohorts, then save the batch again.
-3. A domain failed
- - **Error message**:
- <div class="alert">
-ValueError: Extraction of {domain} failed for cohorts {ids} (see patient_cov_log_{domain}): {error}
- </div>
- - **Solution**: read the error in [patient_cov_log](dataset:patient_cov_log), fix its cause, and click **Extract patient covariates** again. The domains that succeeded are not run again.
-4. Scratch tables on Databricks
- - On Databricks each domain writes scratch tables named `rwdtmp_<project key>__pc_<domain>_…`. They are dropped after the run. Any left by a crash are dropped by the next run of the same domain.
+### If something goes wrong 🔧
+**The batch cannot be saved.** The tile lists each problem, one per line:
+- "Tick In batch on at least one cohort.": the batch is empty.
+- "already holds every chosen analysis. Tick Replace to extract them again.": tick **Replace**, or choose other analyses.
+- "no analysis is chosen": choose analyses in **Choose Patient Covariates**.
+- "has no successful build": build the cohort first in **Build Cohorts**.
+
+Then click **Save batch** again.
+
+**The saved batch is refused when it runs.**
+<div class="alert">
+The extraction batch cannot run:<br>
+- <i>one problem per line</i>
+</div>
+
+The extract checks the batch again before it runs. This happens when the cohorts changed after you saved it, for example a cohort whose latest build has since failed. Fix the cohorts, save the batch again and run the extract.
+
+**A domain failed.**
+<div class="alert">
+Extraction of <i>domain</i> failed for cohorts <i>ids</i> (see patient_cov_log_<i>domain</i>): <i>error</i>
+</div>
+
+Read the error in [patient_cov_log](dataset:patient_cov_log), fix its cause and click **Extract patient covariates** again. The domains that succeeded are not run again.
+
+### Good to know
+On Databricks, each domain writes scratch tables named `rwdtmp_<project key>__pc_<domain>_…`. They are dropped after the run. Tables left by a crash are dropped by the next run of the same domain.

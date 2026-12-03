@@ -63,52 +63,47 @@ If any check fails, nothing is written and every problem is listed. Otherwise th
 2. [Written Scripts](managed_folder:lMM00YKr): the scripts as the project runs them, one per cohort. Useful for debugging in a SQL notebook.
 3. [uploaded_cohort_definition](dataset:uploaded_cohort_definition): the last written batch, which **Build Cohorts** runs.
 
-### Troubleshoot 🔧
-1. The batch is refused
- - Error message:
- <div class="alert">
-ValueError: Cohort registration refused; nothing was written: <br>
-- {script}: cohort {id} already exists. Tick Replace to rebuild it from this script, or choose another id. <br>
-- ...
-  </div>
- - **Solution**: every problem in the batch is listed, one per line. Fix each one in the Register cohorts table, click **Register batch**, then **Write batch to cohort definition** again. The most common lines are:
-   - "Tick In batch on at least one script."
-   - "{script}: the cohort id must be a whole number, 0 or more, not ..."
-   - "{script}: cohort id {id} is also given to {other script}."
-   - "{script}: the cohort needs a name."
-   - "{script}: the script is not in Original Scripts."
-2. Script exported for another SQL dialect
- - Error message:
- <div class="alert">
-{script}: the script was exported for {dialect}, but this project runs on {connection type}. Export it from Atlas for {connection type}.
-  </div>
- or
- <div class="alert">
-{script}: the script is the untranslated OHDSI SQL template, which the solution does not run. Export it from Atlas for {connection type}.
-  </div>
- - **Solution**: export the cohort from Atlas again for the SQL dialect of the project's main connection, upload it and register it. A PostgreSQL export is refused the same way.
-3. The table naming does not match the script
- - Error message:
- <div class="alert">
-Cohort {id} ({name}, {script}): the script uses {references}, which the '{table naming}' table naming does not cover. Check 'Cohort Script Table Naming' in Project Setup.
-  </div>
- or
- <div class="alert">
-Cohort {id} ({name}): No OMOP table was found in the script. Check that 'Cohort Script Table Naming' in Project Setup matches how the script names OMOP tables.
-  </div>
- - **Solution**: choose the option in **Cohort Script Table Naming** that matches how your scripts name OMOP tables. Atlas exports need **OHDSI Atlas placeholders**.
-4. Missing OMOP tables for the cohort script
- - Error message:
- <div class="alert">
-Cohort {id} ({name}): Expecting input OMOP table(s) '{cdm tables}' for cohort script! Please add all required OMOP CDM tables to the Connect OMOP Common Data Model Standard Tables section
-  </div>
- - **Solution**: add the tables in **Connect OMOP Common Data Model Standard Tables** and run **Import Datasets** again.
-5. No batch saved
- - Error message:
- <div class="alert">
-ValueError: No cohorts submitted. Register cohorts in Project Setup first.
-  </div>
- - **Solution**: tick **In batch** for at least one script and click **Register batch** before **Write batch to cohort definition**.
+### If something goes wrong 🔧
+**The batch is refused.** Nothing is written, and every problem in the batch is listed, one per line:
+<div class="alert">
+Cohort registration refused; nothing was written:<br>
+- <i>script</i>: cohort <i>id</i> already exists. Tick Replace to rebuild it from this script, or choose another id.
+</div>
+
+Fix each line in the **Register cohorts** table, click **Register batch**, then **Write batch to cohort definition** again. The other lines you may see:
+- "Tick In batch on at least one script.": the batch is empty.
+- "the cohort id must be a whole number, 0 or more": correct the id.
+- "cohort id … is also given to …": give each script its own id.
+- "the cohort needs a name": type a name.
+- "the script is not in Original Scripts": upload the script again.
+
+**The script was exported for another database.**
+<div class="alert">
+<i>script</i>: the script was exported for <i>dialect</i>, but this project runs on <i>Snowflake</i>. Export it from Atlas for <i>Snowflake</i>.
+</div>
+
+Export the cohort from Atlas again for the project's database (Snowflake, Databricks or Redshift), upload it and register it. The same applies to the untranslated OHDSI SQL template ("the script is the untranslated OHDSI SQL template"), which the solution does not run.
+
+**The script names OMOP tables in another way.**
+<div class="alert">
+Cohort <i>id</i> (<i>name</i>, <i>script</i>): the script uses …, which the '…' table naming does not cover. Check 'Cohort Script Table Naming' in Project Setup.
+</div>
+
+or "No OMOP table was found in the script." In **Cohort Script Table Naming**, choose the option that matches how your scripts name OMOP tables. Atlas exports need **OHDSI Atlas placeholders**.
+
+**The script uses an OMOP table the project has not imported.**
+<div class="alert">
+Cohort <i>id</i> (<i>name</i>): Expecting input OMOP table(s) '<i>table</i>' for cohort script! Please add all required OMOP CDM tables to the Connect OMOP Common Data Model Standard Tables section
+</div>
+
+The required OMOP tables are always imported, so this concerns an optional one. Add it in **Connect OMOP Common Data Model Standard Tables** (see [Pipeline Configuration](article:28)), map it and run **Import Datasets** again.
+
+**No batch was registered.**
+<div class="alert">
+No cohorts submitted. Register cohorts in Project Setup first.
+</div>
+
+Tick **In batch** for at least one script and click **Register batch** before **Write batch to cohort definition**.
 
 <br>
 ## Build Cohorts
@@ -144,11 +139,11 @@ The links **Review Cohort**, **Review Cohort Definition** and **Review Cohort Lo
 1. [cohort](dataset:cohort): an OMOP results table, one row per cohort entry.
 2. [cohort_building_log](dataset:cohort_building_log): every build of every cohort. Useful for debugging and tracking.
 
-### Troubleshoot 🔧
-1. A cohort failed to build
- - Error message:
+### If something goes wrong 🔧
+**A cohort failed to build.**
 <div class="alert">
-⚠️ ValueError: Cohort building failed for {N} of {M} cohorts (see cohort_building_log): <br>
-Cohort {id} ({name}): {error}
-  </div>
- - **Solution**: read the error in [cohort_building_log](dataset:cohort_building_log) or the Built cohorts table. Fix the script, upload it again (it shows as *Changed since written*), tick **In batch** and **Replace**, write the batch, and build again. The other cohorts of the batch were built.
+Cohort building failed for <i>N</i> of <i>M</i> cohorts (see cohort_building_log):<br>
+Cohort <i>id</i> (<i>name</i>): <i>error</i>
+</div>
+
+The other cohorts of the batch were built. Read the error in [cohort_building_log](dataset:cohort_building_log) or in the **Built cohorts** table. Fix the script and upload it again: the Register cohorts table shows it as *Changed since written*. Tick **In batch** and **Replace**, write the batch and build again.
