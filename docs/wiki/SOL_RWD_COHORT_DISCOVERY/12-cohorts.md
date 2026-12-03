@@ -1,6 +1,6 @@
 This flow zone builds the cohorts registered in the [Cohort SQL Scripts](article:12) zone. It populates the OMOP table ' **cohort** ' and the cohort building log. It is run from [Cohort Ingestion](article:29), **Build Cohorts**.
 
-> 📷 Screenshot pending: the Cohorts flow zone: the build_cohorts recipe with cohort and cohort_building_log.
+![Flow cohorts](573O9hTvqC3l)
 
 [build_cohorts](recipe:build_cohorts), a Python recipe, runs the scripts of the last written batch ([uploaded_cohort_definition](dataset:uploaded_cohort_definition), scripts from the [Written Scripts](managed_folder:lMM00YKr) folder) on the imported OMOP tables. It builds one cohort at a time, each in one SQL session, and writes in-database. A failed cohort is logged and the build goes on with the next one; the recipe fails at the end if any cohort failed.
 

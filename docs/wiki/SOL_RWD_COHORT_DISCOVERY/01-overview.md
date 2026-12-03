@@ -20,10 +20,10 @@ The RWD pipeline creates the centralized **cohort repository**, the **cohort cha
 The OMOP standardized results schema table " **cohort** " and " **cohort_definition** " store patient cohorts that are shareable and reusable for future analysis. For example, users can select and join cohorts to create a population of interest (eligible patients, clinical features, and outcomes) for statistical analysis and clinical prediction modeling.
 
 ### Cohort Characterization
-Each built cohort is described with 35 OHDSI FeatureExtraction analyses: demographics, condition and drug groups, procedures, devices, measurements, observations, risk scores and visits. Each cohort is compared with the population, every person with at least 365 days of observation, through standardized differences. The results are stored in FeatureExtraction's aggregated format. Binary covariates held by fewer than 5 cohort entries are not stored or shown. See [Cohort Characterization](article:NEW-29).
+Each built cohort is described with 35 OHDSI FeatureExtraction analyses: demographics, condition and drug groups, procedures, devices, measurements, observations, risk scores and visits. Each cohort is compared with the population, every person with at least 365 days of observation, through standardized differences. The results are stored in FeatureExtraction's aggregated format. Binary covariates held by fewer than 5 cohort entries are not stored or shown. See [Cohort Characterization](article:31).
 
 ### Patient-level Covariates
-On request, the solution extracts the covariates of every entry of the chosen cohorts, from the same FeatureExtraction analyses, for a study downstream (for example, propensity models and outcome analyses). Cohorts are extracted whole, with no sampling. You choose the analyses per domain. Each domain has its own dataset, **patient_cov_**&lt;domain&gt;, and **patient_cov_ref** names every covariate. These datasets hold person-level data with no minimum cell count. See [Patient Covariates](article:NEW-30).
+On request, the solution extracts the covariates of every entry of the chosen cohorts, from the same FeatureExtraction analyses, for a study downstream (for example, propensity models and outcome analyses). Cohorts are extracted whole, with no sampling. You choose the analyses per domain. Each domain has its own dataset, **patient_cov_**&lt;domain&gt;, and **patient_cov_ref** names every covariate. These datasets hold person-level data with no minimum cell count. See [Patient Covariates](article:32).
 
 ## Cohort Characterization Dashboard
 The dashboard **Cohort Characterization** shows every characterized cohort, with no rebuild, to facilitate communication and validation of a cohort query. See [Dashboard](article:9).
@@ -31,11 +31,19 @@ The dashboard **Cohort Characterization** shows every characterized cohort, with
 ### Cohort vs Population
 The first page compares one cohort with the population. Pick the cohort in the page filter. The page shows the cohort's entries, demographics (age groups, sex, race and index year), the Charlson Comorbidity Index, observation time, and every covariate ranked by its standardized difference against the population.
 
-> 📷 Screenshot pending: page "Cohort vs Population", a cohort selected in the filter, cohort statistics and demographics
+![Cohort vs population statistics](5JfVdKPfNpsa)
 
-> 📷 Screenshot pending: page "Cohort vs Population", Charlson index, observation time and "All covariates vs population"
+![Demographics age groups](GMfvRMlmB9si)
+
+![Charlson index](1slqB0QPOvVe)
+
+![Observation time](DcJjth8lt5yb)
+
+![All covariates vs population](m9OK4Ab0KIQQ)
 
 ### Cohort vs Cohort
 The second page compares two cohorts. In the **Compare cohorts** tile, pick cohort A and cohort B. Cohort B defaults to the population. A pair not computed yet is computed in the database in a few seconds and kept for later views. Then select the pair in the page filters, cohort and comparator, to see the binary and continuous covariates side by side.
 
-> 📷 Screenshot pending: page "Cohort vs Cohort", the Compare cohorts tile and the binary covariates table
+![Request cohort comparison](Hr8msk9n63cB)
+
+![Comparison binary covariates](hj4ZACAaZTxY)

@@ -6,10 +6,10 @@ The OMOP results schema tables [cohort](dataset:cohort) and [cohort_definition](
 - **cohort**: `COHORT_DEFINITION_ID`, `SUBJECT_ID`, `COHORT_START_DATE`, `COHORT_END_DATE`.
 - **cohort_definition**: `COHORT_DEFINITION_ID`, `COHORT_DEFINITION_NAME`, `COHORT_DEFINITION_DESCRIPTION`, `DEFINITION_TYPE_CONCEPT_ID`, `COHORT_DEFINITION_SYNTAX`, `SUBJECT_CONCEPT_ID`, `COHORT_INITIATION_DATE`.
 
-> 📷 Screenshot pending: the Cohorts flow zone
+![Flow cohorts](SBdjNdf1QjBJ)
 
 ## Characterization
-The zone [Characterisation](flow_zone:EdfvVLQ) holds the results of [Cohort Characterization](article:NEW-29): every characterized cohort and the population (cohort id −1), described with the 35 analyses of [Covariate Presets](article:NEW-34). They are written in OHDSI FeatureExtraction's aggregated format, so tools that read FeatureExtraction's output can read them. The solution's next major version is meant to fill the same tables.
+The zone [Characterisation](flow_zone:EdfvVLQ) holds the results of [Cohort Characterization](article:31): every characterized cohort and the population (cohort id −1), described with the 35 analyses of [Covariate Presets](article:36). They are written in OHDSI FeatureExtraction's aggregated format, so tools that read FeatureExtraction's output can read them. The solution's next major version is meant to fill the same tables.
 
 | Dataset | Content | Columns |
 | --- | --- | --- |
@@ -24,10 +24,10 @@ The zone [Characterisation](flow_zone:EdfvVLQ) holds the results of [Cohort Char
 - A covariate id is the concept id × 1000 + the analysis id.
 - In **covariate_balance**, `COMPARATOR_ID` is −1 for the population. Any other value is a cohort id: a pair requested from the dashboard's page "Cohort vs Cohort" and saved there. See [Dashboard](article:9).
 - Binary covariates held by 1 to 4 cohort entries are not stored. Their ids are listed in **covariate_censored**.
-- The datasets of the zone [Dashboard](flow_zone:7tf9HjJ) are display copies for the dashboard; other projects should read the tables above. See [Dashboard Zone](article:NEW-32).
+- The datasets of the zone [Dashboard](flow_zone:7tf9HjJ) are display copies for the dashboard; other projects should read the tables above. See [Dashboard Zone](article:34).
 
 ## Patient-level covariates
-The zones [Patient Covariates](flow_zone:PTAOC4z) and "Patient Covariates: <domain>" hold the patient-level extract of [Patient Covariates](article:NEW-30): the covariates of every entry of the cohorts chosen for a study, for the analyses chosen in Project Setup. It is extracted on request only. See [Patient Covariates Zone](article:NEW-33).
+The zones [Patient Covariates](flow_zone:PTAOC4z) and "Patient Covariates: <domain>" hold the patient-level extract of [Patient Covariates](article:32): the covariates of every entry of the cohorts chosen for a study, for the analyses chosen in Project Setup. It is extracted on request only. See [Patient Covariates Zone](article:35).
 
 One dataset per domain:
 [patient_cov_demographics](dataset:patient_cov_demographics), [patient_cov_condition](dataset:patient_cov_condition), [patient_cov_drug](dataset:patient_cov_drug), [patient_cov_procedure](dataset:patient_cov_procedure), [patient_cov_device](dataset:patient_cov_device), [patient_cov_measurement](dataset:patient_cov_measurement), [patient_cov_observation](dataset:patient_cov_observation), [patient_cov_risk_score](dataset:patient_cov_risk_score) and [patient_cov_visit](dataset:patient_cov_visit).
@@ -44,7 +44,7 @@ One dataset per domain:
 ⚠️ The patient-level extract has <b>no minimum cell count</b>. Every entry of a cohort is extracted, rare covariates included, so the datasets are patient-level data. Make them accessible only to the analytic team granted access to the study, and do not export them outside the instance.
 </div>
 
-> 📷 Screenshot pending: the Patient Covariates zones in the flow
+![Flow patient covariates](5iqanuiSq82U)
 
 ## Removed in version 1.2
 - **Clinical covariates.** The zones "Covariates: Demography" and "Covariates: Clinical Concepts" and their five tables (person_location_joined, charlson_score_occurrence, condition_group_occurrence, drug_class_exposure, visit_occurrence_labeled) were removed from the solution. Use the patient-level covariates instead.

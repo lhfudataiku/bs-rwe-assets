@@ -1,6 +1,6 @@
 Scenarios run the computations of the flow. They are started from the [Project Setup](article:8): run them there rather than from the scenario list, because the Setup tiles save the choices each scenario reads. No scenario has a trigger, and no scenario starts another, except the import, which runs the schema check first.
 
-> 📷 Screenshot pending: the project's scenario list
+![Scenarios](MQUuWguWIfAS)
 
 ### Scenarios supporting **Pipeline Configuration**
 See [Pipeline Configuration](article:28).
@@ -18,11 +18,11 @@ See [Cohort Ingestion](article:29).
 - [Write Cohort to Datasets](scenario:WRITECOHORTTODATASETS), button **Build cohorts**: builds [cohort](dataset:cohort) and [cohort_building_log](dataset:cohort_building_log) with the recipe [build_cohorts](recipe:build_cohorts), one SQL session per cohort.
 
 ### Scenario supporting **Cohort Characterization**
-See [Cohort Characterization](article:NEW-29).
+See [Cohort Characterization](article:31).
 - [Characterize Cohorts](scenario:Characterize_Cohorts), button **Characterize cohorts**: characterizes the cohorts of the saved batch, and the population when it needs it, then rebuilds the datasets the [Cohort Characterization dashboard](dashboard:yBMGZvP) and its filters read.
 
 ### Scenario supporting **Patient Covariates**
-See [Patient Covariates](article:NEW-30).
+See [Patient Covariates](article:32).
 - [Extract Patient Covariates](scenario:Extract_Patient_Covariates), button **Extract patient covariates**: builds the nine domain datasets **patient_cov_**&lt;domain&gt; for the saved batch in one job, so DSS runs them in parallel; then, whatever the outcome, it rebuilds [patient_cov_ref](dataset:patient_cov_ref) and [patient_cov_log](dataset:patient_cov_log). The batch is not cleared: a second run redoes only the analyses whose domain failed.
 
 ### Scenario supporting the **Dashboard**

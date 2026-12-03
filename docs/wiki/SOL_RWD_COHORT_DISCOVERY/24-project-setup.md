@@ -1,11 +1,17 @@
-> 📷 Screenshot pending: the Project Setup page showing the four part headings: Pipeline Configuration, Cohort Ingestion, Cohort Characterization and Patient Covariates.
+![Setup pipeline configuration](1ysFaMqU68xl)
+
+![Setup cohort ingestion](fjPMyE7irkBU)
+
+![Setup cohort characterization](1LUu2zKMk5I0)
+
+![Setup patient covariates](yzghj44Irgqq)
 
 This Solution requires a complete project setup to function properly. The project setup has four parts, run in this order:
 
 1. [Pipeline Configuration](article:28) (one-time): **Connection Reconfiguration**, then **Connect OMOP Common Data Model Standard Tables**.
 2. [Cohort Ingestion](article:29) (per batch of scripts): **Cohort Script Table Naming** (set once), then **Upload and Register Cohort SQL Scripts** and **Build Cohorts** for each batch.
-3. [Cohort Characterization](article:NEW-29) (after one or more batches): **Characterize Cohorts**. Its results feed the [Dashboard](article:9).
-4. [Patient Covariates](article:NEW-30) (on request, for the cohorts a study needs): **Choose Patient Covariates**, then **Extract Patient Covariates**.
+3. [Cohort Characterization](article:31) (after one or more batches): **Characterize Cohorts**. Its results feed the [Dashboard](article:9).
+4. [Patient Covariates](article:32) (on request, for the cohorts a study needs): **Choose Patient Covariates**, then **Extract Patient Covariates**.
 
 Parts 3 and 4 read the built cohorts and never change them, and neither depends on the other. Run them whenever cohorts have been built; review a cohort in part 3 before extracting it in part 4.
 

@@ -1,8 +1,8 @@
 # Covariate Presets
 The Solution describes cohort entries with analyses from OHDSI FeatureExtraction 3.14.0. Each analysis computes one family of covariates in one time window, for example "condition groups in the 365 days before index". This article lists the 35 analyses of this release.
 
-- [Cohort Characterization](article:NEW-29) always runs all 35.
-- [Patient Covariates](article:NEW-30) runs the analyses chosen per domain in **Choose Patient Covariates**.
+- [Cohort Characterization](article:31) always runs all 35.
+- [Patient Covariates](article:32) runs the analyses chosen per domain in **Choose Patient Covariates**.
 
 The 35 are FeatureExtraction's 29 default analyses, plus six others: age at index, observation time before and after index, time in cohort, and visit counts in the 365 and 30 days before index. FeatureExtraction's full list of prespecified analyses is in [PrespecAnalyses.csv](https://github.com/OHDSI/FeatureExtraction/blob/v3.14.0/inst/csv/PrespecAnalyses.csv).
 

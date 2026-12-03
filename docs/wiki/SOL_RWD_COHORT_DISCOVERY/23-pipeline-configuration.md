@@ -31,7 +31,7 @@ Click the **Reconfigure Connections** button. It moves the project's datasets an
 ⚠️ Reconfiguring also empties the Original Scripts and Written Scripts folders. Upload and register your cohort scripts again afterwards.
 </div>
 
-> 📷 Screenshot pending: the Connection Reconfiguration section with Set Project Connections, Enable SQL Pipeline and the Reconfigure Connections button.
+![Connection reconfiguration](aFOP1BR9jsmH)
 
 ### If something goes wrong 🔧
 **The connection type is not supported.**
@@ -66,7 +66,9 @@ The following OMOP tables are mandatory for the Solution:  **person** ,  **obser
 ### Step 4: Import the tables
 Click **Import Datasets**. It checks every selected source dataset against the OMOP CDM schema, then imports the tables into this project and builds them in one job. Column names are turned to uppercase; see [OMOP CDM Tables](article:11). The step fails at once if the data preparation project does not exist, and fails if any table could not be imported or built.
 
-> 📷 Screenshot pending: the Connect OMOP Common Data Model Standard Tables section with the project select box, the table multiselects, the table mapping and the Import Datasets button.
+![Omop table mapping](HpTpwdehTHpf)
+
+![Omop import](fiuKGTgD1naw)
 
 ### If something goes wrong 🔧
 **An OMOP table has no source dataset.**

@@ -5,7 +5,7 @@ Builds the cohort repository: for each cohort, the patients who meet its definit
 2. **Upload and Register Cohort SQL Scripts**: for each batch of scripts.
 3. **Build Cohorts**: for each batch, after it is registered.
 
-It fills the two OMOP results tables [cohort](dataset:cohort) and [cohort_definition](dataset:cohort_definition). Ingestion is repeatable: run sections 2 and 3, in that order, for every new batch. The built cohorts are then reviewed in [Cohort Characterization](article:NEW-29) and extracted for a study in [Patient Covariates](article:NEW-30).
+It fills the two OMOP results tables [cohort](dataset:cohort) and [cohort_definition](dataset:cohort_definition). Ingestion is repeatable: run sections 2 and 3, in that order, for every new batch. The built cohorts are then reviewed in [Cohort Characterization](article:31) and extracted for a study in [Patient Covariates](article:32).
 
 For what a cohort script must contain, read [Required Files](article:5).
 
@@ -25,7 +25,7 @@ The custom mapping table starts from the Atlas names. Its tables are grouped as 
 ⚠️ Set this once, before registering scripts. It applies to every batch registered afterwards. If you change it later, register the affected scripts again with <b>Replace</b>.
 </div>
 
-> 📷 Screenshot pending: the Cohort Script Table Naming section with the four options, "OHDSI Atlas placeholders" selected.
+![Cohort script table naming](l3QmuVRlvXNN)
 
 ## Upload and Register Cohort SQL Scripts
 ### Step 1: Upload cohort SQL scripts
@@ -56,7 +56,9 @@ Click **Write batch to cohort definition**. The batch is checked again, this tim
 
 If any check fails, nothing is written and every problem is listed. Otherwise the batch is written to [cohort_definition](dataset:cohort_definition), and each script, with its table names replaced by this project's tables, to the [Written Scripts](managed_folder:lMM00YKr) folder.
 
-> 📷 Screenshot pending: the Upload and Register Cohort SQL Scripts section with the Register cohorts table (statuses, In batch and Replace ticks) and the Write batch to cohort definition button.
+![Register cohorts](8yQNOEAIqCPj)
+
+![Write cohort definition](Ssn2T5r2Ygv4)
 
 ### Section outputs
 1. [cohort_definition](dataset:cohort_definition): an OMOP results table. One row per registered cohort: id, name, description, and the script it was written from.
@@ -133,7 +135,7 @@ The links **Review Cohort**, **Review Cohort Definition** and **Review Cohort Lo
 | error                    | the error of a failed build, on one line            | string   |                                |
 | original_script_filename | file name of the uploaded script                    | string   | cohort_script_chronic_t2dm.sql |
 
-> 📷 Screenshot pending: the Build Cohorts section with the Build cohorts button, the three Review links and the Built cohorts table.
+![Build cohorts](pOc3zM1Egh5x)
 
 ### Section outputs
 1. [cohort](dataset:cohort): an OMOP results table, one row per cohort entry.

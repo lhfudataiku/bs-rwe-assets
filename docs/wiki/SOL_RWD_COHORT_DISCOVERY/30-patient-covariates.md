@@ -1,11 +1,11 @@
 # Patient Covariates
-Prepares data for analyses outside this project. Where [Cohort Characterization](article:NEW-29) summarizes a cohort, this part writes the covariates of each patient entry in it, for example as the input of a propensity model or an outcome analysis. The data and informatics team runs it for the cohorts a study needs; the datasets are what an analytic team receives once it is granted access. The analytic team does not use this project.
+Prepares data for analyses outside this project. Where [Cohort Characterization](article:31) summarizes a cohort, this part writes the covariates of each patient entry in it, for example as the input of a propensity model or an outcome analysis. The data and informatics team runs it for the cohorts a study needs; the datasets are what an analytic team receives once it is granted access. The analytic team does not use this project.
 
 - **Complete cohorts.** Every entry of a cohort is extracted: there is no sampling, matching or trimming, and no minimum cell count.
-- **Separate from the characterization.** The extract reads the **cohort** table and the OMOP tables. It never changes **cohort** or the results of [Cohort Characterization](article:NEW-29).
+- **Separate from the characterization.** The extract reads the **cohort** table and the OMOP tables. It never changes **cohort** or the results of [Cohort Characterization](article:31).
 - **Covariates only.** The extract gives each entry's covariates in OHDSI FeatureExtraction's format. Choosing features, pivoting them, and estimating effects (propensity scores, outcome models) remain the work of the analysis project.
 
-The analyses on offer are the 35 that the characterization runs. [Covariate Presets](article:NEW-34) lists them by domain with their time windows.
+The analyses on offer are the 35 that the characterization runs. [Covariate Presets](article:36) lists them by domain with their time windows.
 
 Run this part after **Build Cohorts** in [Cohort Ingestion](article:29). Choose the analyses in **Choose Patient Covariates**, then run **Extract Patient Covariates**.
 
@@ -32,7 +32,7 @@ The choice applies to extracts only. The characterization always runs all 35 ana
 ⚠️ On SYNPUF some analyses return nothing: measurement and observation values as concepts (714, 716, 806, 808), and measurement range groups (710, 712) on the larger data sets. On the 1K sample, 710 and 712 give one "within normal range" row per measurement, because its normal ranges are 0 to 0 with no value. Read them with that in mind.
 </div>
 
-> 📷 Screenshot pending: the "Choose Patient Covariates" section with its nine domain tiles at their defaults
+![Choose patient covariates](uSU1swUB1x98)
 
 ## Extract Patient Covariates
 
@@ -59,7 +59,7 @@ Nothing is ticked by default. Tick *In batch* for the cohorts a study needs, the
 - **Redoing analyses needs *Replace*.** The *Replace* box appears when a ticked cohort already holds some of the chosen analyses. With *Replace*, every chosen analysis is extracted again for that cohort, and its earlier rows for those analyses are replaced. Use it after a cohort was rebuilt or the data was imported again.
 - **Save batch** checks the whole batch and lists every problem. Nothing is saved until the batch passes.
 
-> 📷 Screenshot pending: the "Extraction batch" tile with cohorts ticked In batch, one with Replace
+![Extraction batch](3TbGhRVms9bw)
 
 ### Step 2: Run the extract
 Click **Extract patient covariates**. It runs the scenario [Extract Patient Covariates](scenario:Extract_Patient_Covariates):
@@ -78,7 +78,7 @@ One run covers the whole batch. Nothing clears the batch: an analysis stays pend
 2. [patient_cov_ref](dataset:patient_cov_ref): every covariate extracted, with its name, concept, analysis, time window, whether it is binary, and the dataset that holds it.
 3. [patient_cov_log](dataset:patient_cov_log): the run log.
 
-Extracts are kept until you redo them. The datasets are described in [Output Datasets](article:26), and the recipes in [Patient Covariates Zone](article:NEW-33).
+Extracts are kept until you redo them. The datasets are described in [Output Datasets](article:26), and the recipes in [Patient Covariates Zone](article:35).
 
 <div class="alert">
 ⚠️ The extract holds patient-level rows with no minimum cell count. Anyone who can read this project can read them. Keep the datasets internal: make them accessible only to the analytic team granted access to the study. No access is granted in this release.

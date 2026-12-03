@@ -1,6 +1,6 @@
 This flow zone prepares the characterization results for the dashboard [Cohort Characterization](dashboard:yBMGZvP): readable labels, the latest run per cohort, and the values of the page filters. Every recipe is a visual recipe on the SQL engine, so it runs in the database of the main connection.
 
-> 📷 Screenshot pending: the Dashboard flow zone
+![Flow dashboard](AKUel8KJHkrI)
 
 ## Recipes and datasets
 | Recipe | Type | Input → output | What it does |
@@ -27,4 +27,4 @@ A dashboard tile fails to load when it reads the dataset that its page's filter 
 - **The "Compare cohorts" webapp** rebuilds [covariate_balance_display](dataset:covariate_balance_display) and [comparison_filter](dataset:comparison_filter) after it computes a new pair, so that page "Cohort vs Cohort" shows the pair. The page's tables read the display copy, which carries the labels and domains, so the pair must reach it before the webapp reports it done.
 - **Refresh Dashboard** (scenario) only refreshes the charts' caches. It builds nothing.
 
-See [Dashboard](article:9) for what each page shows, and [Characterisation](article:NEW-31) for the tables this zone reads.
+See [Dashboard](article:9) for what each page shows, and [Characterisation](article:33) for the tables this zone reads.

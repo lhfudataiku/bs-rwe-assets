@@ -1,7 +1,9 @@
 # Patient Covariates Zone
-These flow zones hold the patient-level extract: on request, the FeatureExtraction covariates of every entry of the cohorts chosen in [Patient Covariates](article:NEW-30). There is one zone per domain, plus the zone [Patient Covariates](flow_zone:PTAOC4z) that gathers the nine domains' references and logs.
+These flow zones hold the patient-level extract: on request, the FeatureExtraction covariates of every entry of the cohorts chosen in [Patient Covariates](article:32). There is one zone per domain, plus the zone [Patient Covariates](flow_zone:PTAOC4z) that gathers the nine domains' references and logs.
 
-> 📷 Screenshot pending: the flow around the ten Patient Covariates zones, the nine domain zones feeding the Patient Covariates zone
+![Flow patient covariates](HLCzrkQOlJWl)
+
+![Flow patient covariates hub](asspfL0aC4r4)
 
 ## Domain zones
 Each domain zone holds one Python recipe, **extract_patient_covariates_**&lt;domain&gt;, and its three output datasets.
@@ -18,7 +20,7 @@ Each domain zone holds one Python recipe, **extract_patient_covariates_**&lt;dom
 | [Patient Covariates: Risk scores](flow_zone:zsDVexE) | [extract_patient_covariates_risk_score](recipe:extract_patient_covariates_risk_score) | condition_era, person, concept, concept_ancestor, concept_relationship | 901–904 |
 | [Patient Covariates: Visits](flow_zone:3Axyaak) | [extract_patient_covariates_visit](recipe:extract_patient_covariates_visit) | visit_occurrence, concept | 923, 925 |
 
-Every recipe also reads [cohort](dataset:cohort), [cohort_definition](dataset:cohort_definition) and [cohort_building_log](dataset:cohort_building_log). [Covariate Presets](article:NEW-34) describes each analysis.
+Every recipe also reads [cohort](dataset:cohort), [cohort_definition](dataset:cohort_definition) and [cohort_building_log](dataset:cohort_building_log). [Covariate Presets](article:36) describes each analysis.
 
 Each recipe writes, in append mode, on the main connection:
 - **patient_cov_**&lt;domain&gt;: one row per cohort entry, analysis and covariate (`COHORT_DEFINITION_ID`, `SUBJECT_ID`, `COHORT_START_DATE`, `ANALYSIS_ID`, `COVARIATE_ID`, `COVARIATE_VALUE`);

@@ -1,7 +1,7 @@
 # Cohort Characterization
 The dashboard [Cohort Characterization](dashboard:yBMGZvP) describes every characterized cohort and compares it with the population or with another cohort. It helps biomedical informaticists and clinical experts check that a cohort query selects the patients they expect.
 
-The dashboard shows what [Cohort Characterization](article:NEW-29) last wrote. There is nothing to rebuild per cohort: every characterized cohort can be picked in the page filter.
+The dashboard shows what [Cohort Characterization](article:31) last wrote. There is nothing to rebuild per cohort: every characterized cohort can be picked in the page filter.
 
 It has two pages:
 - **Cohort vs Population**: one cohort against the population.
@@ -13,7 +13,7 @@ The figures follow OHDSI FeatureExtraction. They differ from version 1.1 of the 
 - **Population**: every person with at least 365 days of observation. Their index date is one year after the start of their first observation period, so each of them has exactly one year of history before index.
 - **Cohort entries**: in OMOP, a cohort can represent a clinical phenotype, and a patient can meet its criteria several times. FeatureExtraction counts **cohort entries**, not distinct patients. A patient who entered the cohort twice counts twice.
 - **Index date**: the cohort start date of the entry.
-- **Covariates**: the 35 FeatureExtraction analyses of [Covariate Presets](article:NEW-34): demographics, condition and drug groups, procedures, devices, measurements, observations, risk scores and visits.
+- **Covariates**: the 35 FeatureExtraction analyses of [Covariate Presets](article:36): demographics, condition and drug groups, procedures, devices, measurements, observations, risk scores and visits.
 - **Share (prevalence)**: for a binary covariate, the share of cohort entries that have it in the analysis's window. The long-term window is the 365 days before index, index day included. The short-term window is the 30 days before index.
 - **Standardized difference** between a cohort (1) and its comparator (2):
   - binary covariate, with shares p1 and p2: `(p1 − p2) / sqrt((p1(1 − p1) + p2(1 − p2)) / 2)`;
@@ -25,7 +25,7 @@ The figures follow OHDSI FeatureExtraction. They differ from version 1.1 of the 
 ## Page "Cohort vs Population"
 Select a cohort in the **cohort** filter at the top of the page. It lists the characterized cohorts as "id · name", and shows one cohort at a time.
 
-> 📷 Screenshot pending: page "Cohort vs Population" with its cohort filter and the Cohort Statistics row
+![Cohort vs population statistics](ldfuAI5NuOZy)
 
 ### Cohort Statistics
 - **Cohort ID**, **Cohort Name** and **Cohort Created Date**.
@@ -36,7 +36,11 @@ Select a cohort in the **cohort** filter at the top of the page. It lists the ch
 ### Cohort Demographics
 Age groups, sex, race and index year, each as a chart of the cohort's share next to the population's, beside a table with the cohort share, the population share and the standardized difference. Age is the age at index. Index year is the calendar year of the cohort start date; for the population it is the year of its index date, one year after the start of observation.
 
-> 📷 Screenshot pending: the Cohort Demographics row (age groups, sex, race and index year charts with their tables)
+![Demographics age groups](8zxHiRc455Yx)
+
+![Demographics sex and race](z850E1w8KzVk)
+
+![Demographics index year](EtoIIsYGKNOs)
 
 ### Cohort Disease Burden
 **Charlson index statistics** gives the Charlson Comorbidity Index of the cohort and of the population in one table: N, mean, standard deviation, minimum, 10th and 25th percentiles, median, 75th and 90th percentiles, and maximum.
@@ -45,7 +49,7 @@ Age groups, sex, race and index year, each as a chart of the cohort's share next
 - It uses FeatureExtraction's Romano adaptation: 17 condition categories weighted 1 to 6. One condition era is enough for a category, and only eras up to the index date count.
 - **N** is the number of entries with a score above 0. The mean and the median include entries scoring 0.
 
-> 📷 Screenshot pending: the Charlson index statistics table, cohort and population rows
+![Charlson index](qwHroVUtRIpY)
 
 ### Cohort Observation Duration
 **Observation time statistics** gives, in days, for the cohort only:
@@ -55,12 +59,12 @@ Age groups, sex, race and index year, each as a chart of the cohort's share next
 
 The population is not shown here. Its index is fixed one year after the start of observation, so its prior observation is always 365 days.
 
-> 📷 Screenshot pending: the Observation time statistics table
+![Observation time](xehOAgXlauqc)
 
 ### All covariates
 **All covariates vs population** lists every covariate of the 35 analyses, grouped by domain and ranked by absolute standardized difference, largest first. For each it gives the cohort value, the population value (the share of entries for a binary covariate, the mean for a continuous one), the standardized difference and its absolute value. The charts above cover demographics only; this table holds everything else.
 
-> 📷 Screenshot pending: the All covariates vs population table
+![All covariates vs population](RppjwWvPj9N9)
 
 Every chart and table on this page runs in the database over a small precomputed table, in full: nothing is sampled.
 
@@ -76,10 +80,14 @@ Binary covariates are ranked by absolute standardized difference within each dom
 
 Only users who can change the project can compute a new pair. Other viewers can see the pairs already computed; for a new one, the tile asks them to contact a project contributor.
 
-> 📷 Screenshot pending: page "Cohort vs Cohort" with the Request a comparison tile and a computed pair
+![Request cohort comparison](SgUh9Zy9nnjG)
+
+![Comparison binary covariates](LLcBgaV2ak8B)
+
+![Comparison continuous covariates](3MrhUvOwkhzi)
 
 ## Keeping the dashboard up to date
-- The dashboard shows what **Characterize cohorts** last wrote. A rebuilt cohort keeps its figures until it is characterized again with *Replace*. See [Cohort Characterization](article:NEW-29).
+- The dashboard shows what **Characterize cohorts** last wrote. A rebuilt cohort keeps its figures until it is characterized again with *Replace*. See [Cohort Characterization](article:31).
 - Characterizing a cohort again deletes its saved pairs. They are computed again on the next request.
 - The scenario **Refresh Dashboard** only refreshes the charts' caches. It does not compute anything.
 - Results computed on Snowflake, Redshift and Databricks can differ in the last digits, because each database rounds differently.

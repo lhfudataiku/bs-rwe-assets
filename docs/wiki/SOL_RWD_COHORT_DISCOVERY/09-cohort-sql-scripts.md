@@ -1,6 +1,6 @@
 This flow zone stores the uploaded cohort SQL scripts and registers them: it writes the scripts the project runs and populates the OMOP table 'cohort_definition'. It is run from [Cohort Ingestion](article:29), **Upload and Register Cohort SQL Scripts**.
 
-> 📷 Screenshot pending: the Cohort SQL Scripts flow zone: the Original Scripts folder, the register_cohorts recipe and its three outputs.
+![Flow cohort sql scripts](98OSJvJZVzGG)
 
 - [Original Scripts](managed_folder:PqOBn6B3) folder stores every uploaded cohort SQL script.
 - [register_cohorts](recipe:register_cohorts), a Python recipe, registers the batch saved in Project Setup's **Register cohorts** table. It checks the whole batch against the data first; if any check fails, it writes nothing and lists every problem. Names and descriptions are written in-database as escaped SQL literals, so quotes in them do no harm. Its outputs:

@@ -16,7 +16,7 @@ The population is characterized in the same run as the cohorts when:
 When it is, the balance of every characterized cohort against it is computed again from the stored figures. The cohorts themselves are not characterized again.
 
 ## Characterize Cohorts
-Characterization runs the 35 FeatureExtraction analyses of [Covariate Presets](article:NEW-34) for every cohort of the batch: demographics, condition and drug groups, procedures, devices, measurements, observations, risk scores and visits.
+Characterization runs the 35 FeatureExtraction analyses of [Covariate Presets](article:36) for every cohort of the batch: demographics, condition and drug groups, procedures, devices, measurements, observations, risk scores and visits.
 
 ### Step 1: Choose the batch
 The **Characterization batch** table has one row per cohort whose latest build succeeded, with the columns **Cohort id**, **Name**, **Subjects**, **Built**, **Status**, **Characterized**, **In batch** and **Replace**.
@@ -41,7 +41,9 @@ The **Status** column says where each cohort stands:
 
 Click **Save batch**. The batch is checked first. Every problem is listed, and nothing is saved until all are fixed.
 
-> 📷 Screenshot pending: the Characterization batch tile with new cohorts ticked
+![Characterization batch](uHCoxRMzbxIG)
+
+![Characterization actions](tydSJyahDOsm)
 
 ### Step 2: Run
 Click **Characterize cohorts**. One run covers the whole batch, and the population when it needs it. The scenario then rebuilds the datasets the dashboard reads, so the new cohorts can be picked in the dashboard's filter.
@@ -50,11 +52,11 @@ Click **Characterize cohorts**. One run covers the whole batch, and the populati
 
 **Open Dashboard** opens the [Cohort Characterization dashboard](article:9) in a new tab, where every characterized cohort is in the page filter.
 
-> 📷 Screenshot pending: the characterization_log dataset after a successful run
+![Characterization log](6upOLjrdP9Ut)
 
 ### Section outputs
-1. The characterization results in the zone [Characterisation](flow_zone:EdfvVLQ): [covariate](dataset:covariate), [covariate_continuous](dataset:covariate_continuous), [covariate_ref](dataset:covariate_ref), [analysis_ref](dataset:analysis_ref), [covariate_balance](dataset:covariate_balance) (against the population), [covariate_censored](dataset:covariate_censored) and [characterization_log](dataset:characterization_log). See [Output Datasets](article:26) and [Characterisation](article:NEW-31).
-2. The dashboard's datasets in the zone [Dashboard](flow_zone:7tf9HjJ). See [Dashboard Zone](article:NEW-32).
+1. The characterization results in the zone [Characterisation](flow_zone:EdfvVLQ): [covariate](dataset:covariate), [covariate_continuous](dataset:covariate_continuous), [covariate_ref](dataset:covariate_ref), [analysis_ref](dataset:analysis_ref), [covariate_balance](dataset:covariate_balance) (against the population), [covariate_censored](dataset:covariate_censored) and [characterization_log](dataset:characterization_log). See [Output Datasets](article:26) and [Characterisation](article:33).
+2. The dashboard's datasets in the zone [Dashboard](flow_zone:7tf9HjJ). See [Dashboard Zone](article:34).
 
 A run replaces the results of its cohorts only. Characterizing a cohort again also deletes its pairs saved from the dashboard's page "Cohort vs Cohort". They are computed again on the next request.
 

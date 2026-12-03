@@ -1,6 +1,6 @@
-This flow zone characterizes the built cohorts and the population with OHDSI FeatureExtraction, and holds the results. It is run from the Project Setup part [Cohort Characterization](article:NEW-29).
+This flow zone characterizes the built cohorts and the population with OHDSI FeatureExtraction, and holds the results. It is run from the Project Setup part [Cohort Characterization](article:31).
 
-> 📷 Screenshot pending: the Characterisation flow zone
+![Flow characterisation](HxNzCZuW70PT)
 
 ## The recipe characterize_cohorts
 [characterize_cohorts](recipe:characterize_cohorts) is a static Python recipe. It sends its SQL to the main connection and runs it in the database, in one session; no data passes through DSS.
@@ -18,7 +18,7 @@ The outputs are in append mode: a run deletes and rewrites the rows of its own c
 ## How a run works
 1. The batch is checked again: every cohort must have a successful latest build, and a characterized cohort needs *Replace*.
 2. One scratch cohort table holds every cohort of the batch, and the population (cohort id −1) when it needs characterizing.
-3. FeatureExtraction's SQL computes the 35 analyses of [Covariate Presets](article:NEW-34) for all of them at once.
+3. FeatureExtraction's SQL computes the 35 analyses of [Covariate Presets](article:36) for all of them at once.
 4. The results replace the batch's rows in the output tables. The pairs saved from the dashboard that name a cohort of the batch are deleted.
 5. The balance against the population is computed for the batch's cohorts, or for every characterized cohort when the population was characterized again.
 6. Binary covariates held by 1 to 4 cohort entries are recorded in covariate_censored, then deleted.

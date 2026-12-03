@@ -50,17 +50,21 @@ Please review [Walkthrough](article:4) for setup details.
 **Cohort Dashboard**
 The dashboard **Cohort Characterization** visualizes the descriptive statistics and clinical characteristics of every characterized cohort to facilitate the cohort review process. It helps the clinical research team to examine whether the query captures the intended population. See [Dashboard](article:9).
 
-> 📷 Screenshot pending: page "Cohort vs Population", cohort statistics and demographics against the population
+![Cohort vs population statistics](YFRDKQk66lb3)
 
-> 📷 Screenshot pending: page "Cohort vs Population", Charlson index and observation time statistics
+![Demographics age groups](EBaDBA57L3Bx)
 
-> 📷 Screenshot pending: page "Cohort vs Population", "All covariates vs population" ranked by absolute standardized difference
+![Charlson index](eEzEUZ9Cn463)
 
-> 📷 Screenshot pending: page "Cohort vs Cohort", the Compare cohorts tile
+![Observation time](hPygRgMcVWg3)
 
-> 📷 Screenshot pending: page "Cohort vs Cohort", binary covariates of a pair
+![All covariates vs population](bEjYhfZqlBpk)
 
-> 📷 Screenshot pending: page "Cohort vs Cohort", continuous covariates of a pair
+![Request cohort comparison](yvpmAHcxbW6t)
+
+![Comparison binary covariates](3KYxtXPmLsYB)
+
+![Comparison continuous covariates](oWAIqjEQNgeO)
 
 
 ### Business Impact
