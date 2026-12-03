@@ -93,8 +93,11 @@ class Apply(unittest.TestCase):
         self.assertIn("**Cohort Characterization**", by_title(self.m, "**Cohort Ingestion**")["sectionText"])
         char = by_title(self.m, "Characterize Cohorts")["tiles"]
         self.assertEqual([t.get("module") or t.get("scenarioId") or t.get("prompt") for t in char],
-                         ["characterization_batch", "Characterize_Cohorts", "Review Characterization Log"])
+                         ["characterization_batch", "Characterize_Cohorts", "Review Characterization Log",
+                          "Open Dashboard"])
         self.assertIn("/datasets/characterization_log/explore/", char[2]["html"])
+        self.assertIn("/dashboards/yBMGZvP_cohort-characterization/view/", char[3]["html"])
+        self.assertNotIn("SOL_", char[3]["html"])
         # R9, OD-25: its own part, after the characterization.
         titles = [s.get("sectionTitle") for s in self.m["homepageSections"]]
         self.assertEqual(titles[titles.index("Characterize Cohorts") + 1:],

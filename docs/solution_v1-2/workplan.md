@@ -19,7 +19,7 @@ current ids. What each step ran is in [`records.md`](records.md), the owner's de
 | 3. Setup | R1, R2; regenerate tiles with `tools/app_manifest.py` | Two submissions in a row; a reused id is refused without **Replace** and accepted with it; "Built cohorts" lists both batches |
 | 4. Characterization and dashboard | R3 as decided | Same results on SF, DB and RS for the E4 cohorts; independent SQL checks of a binary, a continuous and a concept covariate; standardized differences (precomputed against the population, on request between two cohorts) equal a hand calculation; a batch computes only its own cohorts; all cohorts selectable by filter; the 9 `DEMO_SF_RWE` inputs unchanged. See the [step 4 work session](#w4-characterization-and-dashboard-step-4) |
 | 4b. Patient-level covariates | R9 (after step 4's gate); widened to 35 analyses (OD-46–OD-48) | W4b.1–W4b.6 done 2026-11-30 for 11 presets; reopened 2026-11-30 for 35 analyses; **W4b.7–W4b.14 done 2026-12-02** (G4b.10 on SOL, G4b.11 on TMP: the same 116 aggregates on SF, RS and DB; G4b.13: the domain datasets cover all 342 features of `DEMO_SF_RWE`'s models; G4b.14: the Part 3 covariate zones dropped from SOL): [step 4b execution sequence](#w4b-patient-level-covariates-step-4b). Rendering check in both modes; one E4 extract identical on SF, DB and RS; per-preset datasets match `patient_cov_ref`; aggregate parity with `covariate` and `covariate_continuous`; *Replace* rule; characterization unchanged |
-| 5. Release check | Project macro test; `tools/app_manifest.py --check`; wiki articles 03, 09, 16, 17, 18, 23, 24, 28 and Release Notes 1.2.0, pushed with the owner's approval | Gate below |
+| 5. Wiki revision | The articles of `wiki-revision.md` (21 changed, 7 retired, 6 new) and Release Notes 1.2.0, pushed with the owner's approval. Narrowed 2026-12-03: the release check (macro test, packaging) moves to D1 | [Gate G5](#w5-wiki-revision-step-5) |
 
 Steps 1–3 are done; what was run and found is in [records](records.md#w1w3-foundation-cohort-build-and-setup-steps-13).
 
@@ -589,9 +589,65 @@ once its move lands):**
 - Sharing the nine domain datasets and `patient_cov_ref` to Part 3: not in the gate. The 5 tables
   left the solution (OD-60); the Part 3 revision reads the domain datasets. Proposed for step 5 or D1.
 
-## W5 Release check (step 5)
+## W5 Wiki revision (step 5)
 
-Work and gate as in the [steps table](#steps). Carry-overs:
+*Planned (2026-12-03). Narrowed by the owner to the wiki revision: the release check (project macro
+test, packaging, bundle) is not part of W5.* On SOL_RWD_COHORT_DISCOVERY's wiki only; the push is
+approved separately.
+
+**Owner decisions (2026-12-03):**
+- W5 covers the full list of [`wiki-revision.md`](wiki-revision.md): 21 articles to change, 7 to
+  retire (07, 10, 11, 13, 17, and now 14 and 15) and 6 to add. This answers its open point 11.
+- The 1.2.0 Release Notes header is "Upgrade Release" (open point 7).
+- DSS 15.2 or later is stated as the requirement (8). The 7 retired articles are deleted at the
+  push, and the 6 new ones get new ids (9). The Walkthrough is a short guided path (10). Article
+  22 says the extract is available to share; no sharing is set up (14). Charlson's N was checked
+  on SOL (6).
+- The drafts are written locally first. The push goes through Dataiku Headless (the
+  `dataiku-headless@dataiku` plugin), not `tools/push_wiki.py --push`, once the owner approves.
+
+**W5.1 Remaining text decisions.** *Done (2026-12-03)*, above. Q1 and Q2 are written as open
+(points 4 and 5).
+
+**W5.2 Drafts.** Write the articles from the as-built records (W4.x, W4b.x), not from the 1.1 text:
+- the _pending_ items of open point 1 resolved from the W4b.12 and W4b.14 records;
+- the 1.2.0 Release Notes from the [draft](wiki-revision.md#release-notes-120-draft), with the
+  header and the release month;
+- the Overview naming version 1.2.0;
+- no patient-level figures, only the aggregates the dashboard shows.
+
+Drafts live in the repo for the owner's review before anything is pushed.
+
+**W5.3 Screenshots.** About 30 images, taken in the owner's browser. The test cohorts 4 and 8 are
+kept out of frame; removing them is a DSS change, and the owner decides it.
+
+**W5.4 Push.** With the owner's approval, through Dataiku Headless: update the changed articles,
+create the 6 new ones, replace the `article:NEW-<nn>` placeholder links with their ids, place them in
+the taxonomy, then delete the 7 retired articles, each named first. `tools/push_wiki.py` stays the
+read-only drift report. The flow zone descriptions (open point 13)
+are pushed with the articles if the owner approves the DSS change.
+
+Gate G5: `tools/push_wiki.py` reports no drift after the push; every article of the list is
+written, retired or reused; the macro test's wiki checks (user manual names 1.2.0, release note has
+a 1.2.0 section) pass, run check only.
+
+**Not in W5: the project macro test findings (2026-12-03), for the release in D1.** The test is the
+dss-greffon macro "check-solution", run on SOL with version 1.2.0, type `solution`, no fixes and no
+bundle. 31 checks pass, 15 fail and 3 warn; 12 are skipped (most run only with `prod`). The log is
+kept outside the repo.
+- Release work:
+  - the version property is still 1.1.0, `dss_compatibility` (15.2.0) is missing, and the Version
+    tag says 1.1.0;
+  - the bundle export settings miss 46 datasets and still list `cohort_metadata`;
+  - an unused chart on `cohort` and an unused notebook;
+  - 18 insights and dashboard `yBMGZvP` are not promoted.
+- Reset by "⚠️ Format Solution⚠️" at packaging: 65 datasets on `bs-snowflake`, and the local
+  variables.
+- Against an earlier decision or the catalog: scenarios and the webapp do not run as `admin` (the
+  scope accepted the run-as user as is); the line-of-business and solution-type tags and meta;
+  `supportedInstanceType` is missing.
+
+Carry-overs:
 
 Also noted, no action in this revision:
 
@@ -634,7 +690,7 @@ Cited by the migration plan as the gate of E5 (`G-E5`).
 - the multi-submission test passes;
 - the dashboard shows every built cohort against the population without a rebuild, and a requested
   comparison of two cohorts;
-- the project macro test passes;
+- the project macro test passes (moved to the release in D1 when W5 was narrowed, 2026-12-03);
 - Setup has no custom-mapping, metadata-CSV or dashboard section, and has a "Characterize Cohorts"
   section whose batch tile includes new cohorts by default and redoes a characterized one only
   with *Replace*;

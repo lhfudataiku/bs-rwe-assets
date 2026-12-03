@@ -1,3 +1,6 @@
 
  1. CMS 2008-2010 Data Entrepreneurs’ Synthetic Public Use File (DE-SynPUF) in OMOP Common Data Model was accessed on November 2024 from https://registry.opendata.aws/cmsdesynpuf-omop with [License](https://www.cms.gov/data-research/statistics-trends-and-reports/medicare-claims-synthetic-public-use-files/cms-2008-2010-data-entrepreneurs-synthetic-public-use-file-de-synpuf).
  2. OHDSI [Software's (Atlas, Athena,  FeatureExtraction)](https://github.com/OHDSI) licenses are under Apache License 2.0.
+ 3. The characterization and patient-level covariate SQL was rendered from OHDSI [FeatureExtraction](https://github.com/OHDSI/FeatureExtraction) version 3.14.0 with [SqlRender](https://github.com/OHDSI/SqlRender) version 1.19.7, both under Apache License 2.0. The rendered SQL ships with the solution library, with its notice.
+ 4. Standardized differences: Austin PC. Balance diagnostics for comparing the distribution of baseline covariates between treatment groups in propensity-score matched samples. *Statistics in Medicine* 2009;28(25):3083–3107.
+ 5. LEGEND-HTN: Suchard MA, Schuemie MJ, Krumholz HM, et al. Comprehensive comparative effectiveness and safety of first-line antihypertensive drug classes: a systematic, multinational, large-scale analysis. *Lancet* 2019;394:1816–26.

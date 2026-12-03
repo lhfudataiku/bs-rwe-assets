@@ -120,6 +120,7 @@ def link_tile(prompt, path, text):
     return {"type": "PROJECT_VARIABLES_EDIT", "behavior": "INLINE_AUTO_SAVE", "params": [],
             "prompt": prompt, "html": LINK_TILE_HTML % (path, text)}
 CHARACTERIZE_SCENARIO = "Characterize_Cohorts"
+DASHBOARD_ID = "yBMGZvP"  # "Cohort Characterization"
 EXTRACT_SCENARIO = "Extract_Patient_Covariates"
 OWN_SECTIONS = {
     "naming": {
@@ -152,6 +153,9 @@ OWN_SECTIONS = {
             {"type": "SCENARIO_RUN", "scenarioId": CHARACTERIZE_SCENARIO, "prompt": "Characterize cohorts"},
             link_tile("Review Characterization Log", "datasets/characterization_log/explore/",
                       "Explore the characterization log dataset"),
+            # The dashboard's id is kept by bundles, so the link works in a copy of the project.
+            link_tile("Open Dashboard", "dashboards/%s_cohort-characterization/view/" % DASHBOARD_ID,
+                      "Open the Cohort Characterization dashboard"),
         ],
     },
     # R9, OD-25: after "Characterize Cohorts", under its own part heading.

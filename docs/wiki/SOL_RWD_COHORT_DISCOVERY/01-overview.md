@@ -1,40 +1,42 @@
 <span id="version" style="color: grey; float: right"> Version 1.2.0</span>
 # Real-World Data (RWD) Cohort Discovery
 
-This solution provides a centralized repository to store and manage cohorts (clinical electronic phenotyping) from real-world data (e.g., electronic health records, medical claims data), adopting the [Observational Medical Outcomes Partnership (OMOP) Common Data Model (CDM)](https://www.ohdsi.org/data-standardization/) [Case Study & Walkthrough](article:2). It turns complex cohort SQL scripts into generalizable and reusable clinical electronic phenotyping for future advanced analytics. It also offers a quick dashboard to review the descriptive statistics and some of the clinical characterizations of a given cohort. 
+This solution provides a centralized repository to store and manage cohorts (clinical electronic phenotyping) from real-world data (e.g., electronic health records, medical claims data), adopting the [Observational Medical Outcomes Partnership (OMOP) Common Data Model (CDM)](https://www.ohdsi.org/data-standardization/) [Case Study & Walkthrough](article:2). It turns complex cohort SQL scripts into generalizable and reusable clinical electronic phenotyping for future advanced analytics.
+
+Every built cohort can be characterized with OHDSI FeatureExtraction covariates and compared with the population through standardized differences. Any two cohorts can be compared on request in the dashboard. On request, the solution also extracts each cohort entry's covariates for a study downstream.
 
 Key beneficiaries include:
  - Biomedical informaticists: ingest and manage cohorts (clinical electronic phenotyping)
  - Clinical researchers: review and validate cohorts
- - Epidemiologists and health outcomes researchers: derive insights from the cohorts and extend their use for further advanced statistical or machine learning outcomes analysis (for example, in real-world evidence studies). 
+ - Epidemiologists and health outcomes researchers: derive insights from the cohorts and extend their use for further advanced statistical or machine learning outcomes analysis (for example, in real-world evidence studies).
+ - Analytic teams running real-world evidence studies: use the patient-level covariates of complete cohorts as the input of their models.
 
 
 
 # Key Outcomes
 ## Shareable and Reusable Datasets
-The RWD pipeline creates the centralized  **cohort repository, clinical covariates, and cohort features** . These datasets can support independent analytic projects, including business analysis, statistical estimation, and clinical modeling. Wiki [Output Datasets](article:26) for more details.
+The RWD pipeline creates the centralized **cohort repository**, the **cohort characterization** and, on request, **patient-level covariates**. These datasets can support independent analytic projects, including business analysis, statistical estimation, and clinical modeling. Wiki [Output Datasets](article:26) for more details.
 
-### Centralized Cohort Repository 
-The OMOP standardized results schema table " **cohort** " and " **cohort_definition** "store patient cohorts that are shareable and reusable for future analysis. For example, users can select and join cohorts to create a population of interest (eligible patients, clinical features, and outcomes) for statistical analysis and clinical prediction modeling. 
+### Centralized Cohort Repository
+The OMOP standardized results schema table " **cohort** " and " **cohort_definition** " store patient cohorts that are shareable and reusable for future analysis. For example, users can select and join cohorts to create a population of interest (eligible patients, clinical features, and outcomes) for statistical analysis and clinical prediction modeling.
 
-### Clinical Covariates
-The pipeline generates critical characteristics, including demographic, geographic, and OMOP clinical group concepts, on a population level. They are the standard concepts from the OMOP Standardized Vocabularies hierarchy. These covariates can generate population descriptive statistics and are useful for fast feature generation in advanced analytics. 
+### Cohort Characterization
+Each built cohort is described with 35 OHDSI FeatureExtraction analyses: demographics, condition and drug groups, procedures, devices, measurements, observations, risk scores and visits. Each cohort is compared with the population, every person with at least 365 days of observation, through standardized differences. The results are stored in FeatureExtraction's aggregated format. Binary covariates held by fewer than 5 cohort entries are not stored or shown. See [Cohort Characterization](article:NEW-29).
 
-### Cohort Features
-These datasets are filtered down to a selected cohort (as part of the cohort dashboard's outputs). They are ready-to-use materials for business analytic projects on a cohort of interest.
+### Patient-level Covariates
+On request, the solution extracts the covariates of every entry of the chosen cohorts, from the same FeatureExtraction analyses, for a study downstream (for example, propensity models and outcome analyses). Cohorts are extracted whole, with no sampling. You choose the analyses per domain. Each domain has its own dataset, **patient_cov_**&lt;domain&gt;, and **patient_cov_ref** names every covariate. These datasets hold person-level data with no minimum cell count. See [Patient Covariates](article:NEW-30).
 
-## Cohort Dashboard
-The dashboard visualizes descriptive statistics and clinical characterizations of a cohort to facilitate communication and validation of a cohort query. 
+## Cohort Characterization Dashboard
+The dashboard **Cohort Characterization** shows every characterized cohort, with no rebuild, to facilitate communication and validation of a cohort query. See [Dashboard](article:9).
 
-### Cohort Descriptive Statistics
-The first part of the dashboard provides general statistics of a selected cohort: incidence and prevalence, demographics, and disease burden. 
+### Cohort vs Population
+The first page compares one cohort with the population. Pick the cohort in the page filter. The page shows the cohort's entries, demographics (age groups, sex, race and index year), the Charlson Comorbidity Index, observation time, and every covariate ranked by its standardized difference against the population.
 
-![dashboard-cohort-stats.png](EmAbVqjeoNOr)
-![overview-dashboard-cohort-demo.png](CenZdBrCZZQO)
-![overview-dashboard-cohort-others.png](p05Wa2u8VM3n)
+> 📷 Screenshot pending: page "Cohort vs Population", a cohort selected in the filter, cohort statistics and demographics
 
+> 📷 Screenshot pending: page "Cohort vs Population", Charlson index, observation time and "All covariates vs population"
 
-### Cohort Covariates
-The second slide describes the distribution of three predefined clinical covariates (clinical condition groups, drug groups, and clinical visits).
-![dashboard-covariates1.png](921YmpGLhryR)
-![dashboard-covariates2.png](Df56IIY2TnUK)
+### Cohort vs Cohort
+The second page compares two cohorts. In the **Compare cohorts** tile, pick cohort A and cohort B. Cohort B defaults to the population. A pair not computed yet is computed in the database in a few seconds and kept for later views. Then select the pair in the page filters, cohort and comparator, to see the binary and continuous covariates side by side.
+
+> 📷 Screenshot pending: page "Cohort vs Cohort", the Compare cohorts tile and the binary covariates table

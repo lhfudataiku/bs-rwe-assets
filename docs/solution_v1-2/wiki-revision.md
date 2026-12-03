@@ -356,7 +356,7 @@ The draft's "Column names" section stays. Change:
 - "This Solution requires a minimum subset of OMOP CDM tables: person … concept_ancestor": add
   **drug_era**. It is mandatory since W4.2; `MANDATORY_TABLES` in `solution/variables.py` already
   holds it ([W4.2 record](records.md#w42-offline-checks-of-the-rendered-sql-step-4-part-2), the
-  carry-over in [W5](workplan.md#w5-release-check-step-5)).
+  carry-over in [W5](workplan.md#w5-wiki-revision-step-5)).
 - _Pending_ (W4b.9, [OD-46](decisions.md#od-46-characterization-runs-featureextractions-defaults-plus-6)):
   add **procedure_occurrence**, **device_exposure**, **measurement** and **observation**.
 - Set the *Mandatory* cell of each table accordingly. Today `drug_era`, `procedure_occurrence`,
@@ -758,24 +758,28 @@ _pending_ are confirmed or reworded after W4b.12. The date and the label are ope
    in this project, shared to the analysis project" without naming options.
 5. **Q1: the Databricks scratch schema.** 03 and 12 describe `temp_schema` as optional. If Q1
    decides on a dedicated schema, that becomes a requirement.
-6. **Charlson's N** (W5 carry-over): confirm whether FeatureExtraction's `count_value` counts only
-   entries with a non-zero score before writing 16. The dashboard tile should say the same.
-7. **The Release Notes header.**
+6. **Charlson's N** (W5 carry-over). *Checked on SOL 2026-12-03:* `count_value` of covariate 1901
+   counts only entries with a non-zero score (cohort 1: 556 of 611 entries, the extract's 556
+   non-zero 901 rows), while `average_value` is over every entry, zeros included (4.63 = 5.09 ×
+   556/611; minimum 0). 16 and the dashboard tile say: N = entries with a score above 0; the mean
+   and median include entries scoring 0.
+7. **The Release Notes header.** *Decided 2026-12-03: "Upgrade Release".*
    - The unpushed 1.2.0 block was written as "Minor Release - [2026-11]".
    - The revision removes inputs, sections, datasets and scenarios, and changes figures. 1.1.0
      used "Upgrade Release" for less. Proposed: "Upgrade Release".
    - The month is set at release.
    - The version stays 1.2.0 per [scope](scope.md#summary).
-8. **Minimum DSS version.** 1.2 was built and verified on DSS 15.2.0 only. Either test the Setup
+8. **Minimum DSS version.** *Decided 2026-12-03: DSS 15.2 or later is stated; no test on older versions.* 1.2 was built and verified on DSS 15.2.0 only. Either test the Setup
    tiles, dashboard filters and webapp tile on an older version, or state 15.2 as the requirement.
-9. **Retired article ids, and merging Required Files into Cohort Ingestion.** Reuse in place or
+9. **Retired article ids, and merging Required Files into Cohort Ingestion.** *Decided 2026-12-03:
+   the 7 retired articles (07, 10, 11, 13, 14, 15, 17) are deleted at the push, each named first; the
+   6 new articles get new ids.* Reuse in place or
    delete (see [Articles to retire](#articles-to-retire)). Deletion is permanent and needs the
    owner's approval like any DSS deletion.
-10. **Walkthrough form.** A full repeat of the part articles, as today, or a short guided path
+10. **Walkthrough form.** *Decided 2026-12-03: a short guided path linking to the part articles.* A full repeat of the part articles, as today, or a short guided path
     linking to them. The second halves the text to keep in step.
-11. **W5's article list.** The workplan names 8 articles plus the Release Notes. This review finds
-    21 to change, 5 to retire and 6 to add. Widening W5's row is the owner's call; this draft does
-    not edit the workplan.
+11. **W5's article list.** *Decided 2026-12-03:* W5 covers this review's full list (21 to change,
+    7 to retire with 14 and 15, 6 to add).
 12. **The "Part 2 of 3" banner.** Step 4 of the migration plan standardizes demo wikis on a banner.
     Whether the release project's Overview carries one is for D1, not 1.2.0.
 13. **Flow zone descriptions in DSS.** These are not wiki articles but carry the same 1.1 text:
@@ -785,7 +789,8 @@ _pending_ are confirmed or reworded after W4b.12. The date and the label are ope
     - "Patient Covariates" (`PTAOC4z`): "one dataset per preset", stale after W4b.10.
 
     Revising them is a DSS change, to name in W5 with the wiki push.
-14. **Sharing the extract to Part 3** ([W4b for the owner](workplan.md#w4b-for-the-owner)). 22
+14. *Decided 2026-12-03: 22 says the extract is available and can be shared to an analysis
+    project; no sharing is set up in 1.2.* **Sharing the extract to Part 3** ([W4b for the owner](workplan.md#w4b-for-the-owner)). 22
     says "shared" only if the sharing is done in W5 or D1.
 15. **Screenshots.** About 30 images are stale (Setup, flow, scenarios, dashboard). Take them in the
     owner's browser after W4b.10. Remove test cohorts 4 and 8 (`step3_quote_test.sql`,

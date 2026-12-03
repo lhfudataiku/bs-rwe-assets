@@ -1695,6 +1695,27 @@ TMP keeps its copies until D3 step 6.*
   - `tools/app_manifest.py --check` on SOL's live Setup: matches the repo, every Setup variable in
     the contract. The Setup names none of the dropped objects.
 
+### W5 Wiki revision
+
+*In progress (2026-12-03).*
+- **Setup: "Open Dashboard" tile (owner's request).** A link tile after "Review Characterization
+  Log" in "Characterize Cohorts" opens the dashboard "Cohort Characterization" (`yBMGZvP`) in a new
+  tab. Like the other link tiles, it builds the URL from the page's project key. The dashboard id is
+  kept by bundles. It is in `tools/app_manifest.py` with a test, and was applied to SOL from a fresh
+  fetch (the Setup was unchanged since 2026-12-02; the earlier manifest is in the backups folder).
+  `--check` matches after the change. The link itself is checked in the owner's browser.
+- **Dashboard: index year row (owner's request).** Page "Cohort vs Population", Cohort Demographics
+  section: "Index year vs population" (`kjNjq0j`) and "Index year statistics" (`FwI8Qc2`), a new row
+  after Race (top 38; the tiles below moved down by 7). Both are copies of the Race pair on
+  `covariate_balance_display`, filtered to `comparator_id` −1 and analysis 6 (FeatureExtraction's
+  index year, already characterized), so the page's cohort filter applies and no recipe was added.
+  The owner first stopped a version with two new recipes; they were deleted before any build. The
+  layout passes `dku dashboard validate`. `dku insight validate` flags the statistics table, as it
+  flags the live Race table: a false positive for tables with a row dimension. The dashboard before
+  the change is in the backups folder.
+- **Drafts.** 20 articles revised, 6 new, 7 retired, written locally from the as-built records
+  (see [wiki-revision.md](wiki-revision.md)). Charlson's N was checked on SOL (open point 6).
+
 ### OD-50 Prep projects: `concept_relationship` (2026-11-30)
 
 *Run with the owner's approval (2026-11-30). All eight prep projects done.*
