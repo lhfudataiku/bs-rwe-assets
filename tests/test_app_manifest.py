@@ -30,7 +30,8 @@ def scenario(sid):
 # The live layout before W3, reduced to what the tool looks at.
 MANIFEST = {"homepageSections": [
     {"sectionTitle": "**Pipeline Configuration** (One-time)"},
-    {"sectionTitle": "Connections", "tiles": [{"type": "PROJECT_VARIABLES_EDIT", "params": [{"name": "main_connection"}]}]},
+    {"sectionTitle": "Connections", "tiles": [{"type": "PROJECT_VARIABLES_EDIT", "params": [{"name": "main_connection"}]},
+                                              scenario("RECONFIGURECONNECTIONS")]},
     {"sectionTitle": "Connect OMOP", "tiles": [
         {"type": "PROJECT_VARIABLES_EDIT", "module": "input_data_source_project_selectbox", "python": "old"},
         {"type": "PROJECT_VARIABLES_EDIT", "params": [{"name": "person"}], "python": "old"},
@@ -126,6 +127,9 @@ class Apply(unittest.TestCase):
         omop = by_title(self.m, "Connect OMOP")["tiles"]
         self.assertEqual(omop[3]["scenarioId"], "IMPORTDATASETSFROMDATAPREPPROJECT")
         self.assertNotIn("mapping file", by_title(self.m, "**Pipeline Configuration** (One-time)")["sectionText"])
+        connections = next(s for s in self.m["homepageSections"]
+                           if any(t.get("scenarioId") == "RECONFIGURECONNECTIONS" for t in s.get("tiles", [])))
+        self.assertIn("empties the uploaded and written cohort scripts", connections["sectionText"])
         self.assertEqual(self.tool.unknown_variables(self.m), [])
 
     def test_first_step3_layout_moves_the_naming_tile(self):

@@ -126,11 +126,9 @@ OWN_SECTIONS = {
     "naming": {
         "after": COHORT_INGESTION,
         "sectionTitle": "Cohort Script Table Naming",
-        "sectionText": "Set this once, before registering cohort scripts. Each script names the OMOP "
-                       "tables it reads, and the solution replaces those names with this project's "
-                       "tables, so it needs to know how your scripts write them. Pick the option that "
-                       "matches your scripts below. If you change it later, register the affected "
-                       "scripts again with Replace.",
+        "sectionText": "Tell the solution how your scripts name the OMOP tables, so that it can point them "
+                       "to this project's tables. Set it once, before registering scripts. If you change it "
+                       "later, register the affected scripts again with *Replace*.",
     },
     # R3, OD-14: after "Build Cohorts", with its own button.
     "characterization": {
@@ -233,34 +231,49 @@ LAYOUT = {
     "sections": {
         "CREATECOHORTSCRIPTS": {
             "sectionTitle": "Upload and Register Cohort SQL Scripts",
-            "sectionText": "1. **Upload** your cohort SQL scripts, one cohort per script.\n"
-                           "2. **Register** a batch in the table below. Each uploaded script gets a "
-                           "cohort id, a name and a description, prefilled from its `-- name:` and "
-                           "`-- description:` comments. Tick *In batch* for the scripts to register, "
-                           "then click **Register batch**.\n"
-                           "3. Click **Write batch to cohort definition**. The batch is checked against "
-                           "the data, then written to the **cohort definition** dataset and its scripts "
-                           "to the **Written Scripts** folder. If any check fails, nothing is written "
-                           "and every problem is listed.\n\n"
-                           "Then build the cohorts in **Build Cohorts**."},
+            "sectionText": "1. Upload your cohort SQL scripts, one cohort per script.\n"
+                           "2. In **Register cohorts**, tick *In batch* for the scripts to add, check their "
+                           "ids and names, and click **Register batch**.\n"
+                           "3. Click **Write batch to cohort definition**. If something is wrong, nothing is "
+                           "written and every problem is listed.\n\n"
+                           "A cohort id already in use is refused unless you tick *Replace*."},
         "WRITECOHORTTODATASETS": {
             "sectionTitle": "Build Cohorts",
-            "sectionText": "Runs the scripts of the last written batch on the OMOP tables and fills "
-                           "the **cohort** table. **Built cohorts** lists every written cohort with its "
-                           "latest build."},
+            "sectionText": "1. Click **Build cohorts** to build the cohorts of the last written batch.\n"
+                           "2. Check **Built cohorts**: each cohort's size and status. A failed cohort does not "
+                           "stop the others; its error is in **Review Cohort Log**."},
+        # Found by the button they hold, like the two above.
+        "RECONFIGURECONNECTIONS": {
+            "sectionText": "1. In **Set Project Connections**, choose an SQL connection for the datasets "
+                           "(Snowflake, Databricks or Redshift) and a connection for the folders. On Dataiku "
+                           "Cloud, use \"dataiku-managed-storage\" for the folders.\n"
+                           "2. Leave **Enable SQL Pipeline** off unless you need it: it is experimental.\n"
+                           "3. Click **Reconfigure Connections**.\n\n"
+                           "Running it again empties the uploaded and written cohort scripts: upload them "
+                           "again afterwards."},
+        "IMPORTDATASETSFROMDATAPREPPROJECT": {
+            "sectionText": "1. Select the data preparation project that holds your OMOP tables. If its "
+                           "datasets do not appear, click **REFRESH**.\n"
+                           "2. Select the tables to import, then pick the dataset for each one. The datasets "
+                           "must be on the same type of SQL connection as the project and follow the OMOP CDM "
+                           "5.3 schema: see [Data Model](article:3).\n"
+                           "3. Click **Import Datasets**. The tables are checked first: if one does not "
+                           "match, nothing is imported and the run's log names the problem."},
     },
     "sections_by_title": {
         "**Pipeline Configuration** (One-time)": {
-            "sectionText": "A one-time configuration of the data pipeline: choose the project's "
-                           "connections, then import the OMOP CDM tables from the source project. Run "
-                           "**Connection Reconfiguration**, then **Connect OMOP Common Data Model "
-                           "Standard Tables**. [Instructions](article:8)"},
+            "sectionText": "Connects the project to your OMOP data. Do it once, before ingesting any cohort: "
+                           "choose the connections in **Connection Reconfiguration**, then import the OMOP "
+                           "tables in **Connect OMOP Common Data Model Standard Tables**. Import again when "
+                           "the source data changes. [Instructions](article:8)"},
         COHORT_INGESTION: {
-            "sectionText": "Once the pipeline is configured, ingest cohorts from SQL scripts. Set "
-                           "**Cohort Script Table Naming** once. Then, for each batch of scripts, run "
-                           "**Upload and Register Cohort SQL Scripts** and **Build Cohorts**, in that "
-                           "order. Then review the built cohorts in **Cohort Characterization**, and extract their "
-                           "covariates for a study in **Patient Covariates**. "
+            "sectionText": "Builds the cohort repository: for each cohort, the patients who meet its "
+                           "definition, written to the OMOP **cohort** table. Cohorts come from SQL scripts, "
+                           "for example exported from ATLAS.\n\n"
+                           "It needs the OMOP tables imported in **Pipeline Configuration**. Set **Cohort "
+                           "Script Table Naming** once. Then, for each batch of scripts, upload and register "
+                           "them, then build them. The built cohorts are reviewed in **Cohort "
+                           "Characterization** and extracted for a study in **Patient Covariates**. "
                            "[Instructions](article:8)"},
     },
 }

@@ -1,11 +1,11 @@
 # Cohort Ingestion
-Once the [pipeline configuration](article:28) is done, you can ingest cohorts from cohort SQL scripts. This part of the Project Setup has three sections:
+Builds the cohort repository: for each cohort, the patients who meet its definition, written to the OMOP results tables. Cohorts come from SQL scripts, for example exported from ATLAS. It needs the OMOP tables imported in [Pipeline Configuration](article:28). This part of the Project Setup has three sections:
 
 1. **Cohort Script Table Naming**: set once, before the first batch.
 2. **Upload and Register Cohort SQL Scripts**: for each batch of scripts.
 3. **Build Cohorts**: for each batch, after it is registered.
 
-It fills the two OMOP results tables [cohort](dataset:cohort) and [cohort_definition](dataset:cohort_definition). Ingestion is repeatable: run sections 2 and 3, in that order, for every new batch. Then describe the built cohorts in [Cohort Characterization](article:NEW-29).
+It fills the two OMOP results tables [cohort](dataset:cohort) and [cohort_definition](dataset:cohort_definition). Ingestion is repeatable: run sections 2 and 3, in that order, for every new batch. The built cohorts are then reviewed in [Cohort Characterization](article:NEW-29) and extracted for a study in [Patient Covariates](article:NEW-30).
 
 For what a cohort script must contain, read [Required Files](article:5).
 

@@ -1723,6 +1723,14 @@ TMP keeps its copies until D3 step 6.*
   runs, status labels) moved to the wiki, and the RWE demo wording was dropped. A test checks that
   no section names the demo. Applied to SOL from a fresh fetch (the earlier Setup is in the backups
   folder); `--check` matches.
+- **Setup texts of Pipeline Configuration and Cohort Ingestion (owner's request, 2026-12-03).** The
+  same treatment: the headings say what the part is for and what it needs, and each section gives
+  short numbered steps. Details moved to the wiki: the `-- name:` comments, the folder names, the
+  Built cohorts columns. The two Pipeline sections (Connection Reconfiguration, Connect OMOP …)
+  still had their 1.1 text and are now owned by the repo, found by the scenario button they hold.
+  The Connection Reconfiguration text warns that running it again empties the cohort script
+  folders; a test checks it. Both changes were applied to SOL from fresh fetches (the earlier Setups
+  are in the backups folder).
 - **Who uses the solution (owner, 2026-12-03).** The data and informatics team is the only user.
   The solution grants no access to analytic teams: they receive only the curated cohorts and
   covariates of their study, through access granted outside the solution. Version 1.2 prepares for

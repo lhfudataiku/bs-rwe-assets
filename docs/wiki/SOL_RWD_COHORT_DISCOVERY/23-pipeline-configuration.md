@@ -1,5 +1,5 @@
 # Pipeline configuration
-A one-time configuration to establish the data ETL pipeline. Users select the connections for the project, then connect the OMOP CDM tables from the data preparation project. Run **Connection Reconfiguration**, then **Connect OMOP Common Data Model Standard Tables**.
+Connects the project to your OMOP data. The data and informatics team does it once, before ingesting any cohort: choose the connections in **Connection Reconfiguration**, then import the OMOP tables from the data preparation project in **Connect OMOP Common Data Model Standard Tables**. Import again when the source data changes.
 
 How cohort scripts name OMOP tables is set in [Cohort Ingestion](article:29), **Cohort Script Table Naming**.
 
