@@ -1,0 +1,24 @@
+{
+ "description": "",
+ "managed": true,
+ "name": "charlson_scoring_copy",
+ "schema": [
+  {
+   "maxLength": 4194304,
+   "name": "DIAG_CATEGORY_ID",
+   "type": "int"
+  },
+  {
+   "maxLength": 16777216,
+   "name": "DIAG_CATEGORY_NAME",
+   "type": "string"
+  },
+  {
+   "maxLength": 4194304,
+   "name": "WEIGHT",
+   "type": "double"
+  }
+ ],
+ "type": "Snowflake",
+ "zone": "Covariates: Clinical Concepts"
+}

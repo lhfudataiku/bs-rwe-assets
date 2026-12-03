@@ -1,0 +1,66 @@
+{
+ "description": "",
+ "managed": true,
+ "name": "person_location_joined",
+ "schema": [
+  {
+   "name": "PERSON_ID",
+   "type": "int"
+  },
+  {
+   "name": "GENDER_CONCEPT_ID",
+   "type": "int"
+  },
+  {
+   "maxLength": 4194304,
+   "name": "BIRTH_DATETIME",
+   "type": "datetimenotz"
+  },
+  {
+   "name": "RACE_CONCEPT_ID",
+   "type": "int"
+  },
+  {
+   "name": "ETHNICITY_CONCEPT_ID",
+   "type": "int"
+  },
+  {
+   "name": "LOCATION_ID",
+   "type": "int"
+  },
+  {
+   "maxLength": 65000,
+   "name": "STATE",
+   "type": "string"
+  },
+  {
+   "maxLength": 65000,
+   "name": "COUNTY",
+   "type": "string"
+  },
+  {
+   "maxLength": 65000,
+   "name": "LOCATION_SOURCE_VALUE",
+   "type": "string"
+  },
+  {
+   "maxLength": 4194304,
+   "name": "OBSERVATION_PERIOD_START_DATE",
+   "type": "dateonly"
+  },
+  {
+   "name": "OBSERVATION_PERIOD_END_DATE",
+   "type": "dateonly"
+  },
+  {
+   "name": "OBSERVATION_PERIOD",
+   "type": "double"
+  },
+  {
+   "name": "AGE",
+   "type": "float"
+  }
+ ],
+ "type": "Snowflake",
+ "zone": "Covariates: Demography"
+}

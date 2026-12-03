@@ -144,7 +144,7 @@ The archives (about 25 GB) are downloaded into the project's managed folder. Bui
 Connections and rules for both:
 
 - `PREP_RWD_SF_1K` and `DEMO_SF_PREP_OMOP_2M3`: `bs-snowflake` (DEC-RWD-005). It uses per-user OAuth, so builds run with the run-as user's grant (see Risks). `DEMO_SF_PREP_OMOP_2M3` belongs to the demo suite.
-- `PREP_RWD_DB_1K`: `bs-databricks`, a global personal-access-token connection (tested 2026-11-05), not `bs-databricks-per-user`. The per-user OAuth token expiry made it unreadable during this audit.
+- `PREP_RWD_DB_1K`: `bs-databricks-per-user` since 2026-11-23 (catalog `business_solutions`, schema `default`, table prefix `design_${projectKey}_`). It was on `bs-databricks`, a global personal-access-token connection (tested 2026-11-05), because the per-user OAuth token expiry had made the per-user connection unreadable during the audit. On 2026-11-23 `bs-databricks` refused every query (`403 API tokens are disabled for your organization`), and `bs-databricks-per-user` reaches another workspace that has no `se-sandbox` catalog. So the owner had the 15 outputs repointed and rebuilt from `PREP_RWD_S3_1K`, after a bundle `pre-per-user-2026-11-23`. The old `se-sandbox.business_solutions.PREP_RWD_DB_1K_*_db` tables stay behind until `bs-databricks` can be reached to drop them.
 - `PREP_RWD_RS_1K`: `redshift-solutions`.
 - Keep columns lowercase. The solution's import step uppercases them (DEC-RWD-001), so the variants and the demo variant stay faithful to the canonical layer.
 - A canonical change is followed by rebuilding its variants, `DEMO_SF_PREP_OMOP_2M3` included, and rechecking them against B2 and B4.
@@ -154,6 +154,8 @@ Connections and rules for both:
 *`PREP_RWD_DB_1K` and `PREP_RWD_RS_1K` (2026-11-18):* built the same way, with share rules on `PREP_RWD_S3_1K`, 15 `sync_<omop_table>` recipes and outputs `<omop_table>_db` on `bs-databricks` (`se-sandbox.business_solutions.PREP_RWD_DB_1K_<table>_db`) and `<omop_table>_rs` on `redshift-solutions` (database `design`, connection default schema). DSS chose the bulk paths `S3 to Databricks` (`COPY INTO`) and `S3 to Redshift` (`COPY`); each set built in about 3 minutes. Columns stay lowercase. One Databricks build failed with `DELTA_METADATA_CHANGED`, most likely because dataset descriptions were being saved during the build (DSS writes them as table comments); a rerun with nothing else running succeeded. So set descriptions before or after a Databricks build, not during it.
 
 *`DEMO_SF_PREP_OMOP_2M3` (2026-11-19):* created as a sync-only variant of `PREP_RWD_S3_2M3` (DEC-RWD-006), the same way as `PREP_RWD_SF_1K`. It has share rules on the canonical project for the 15 tables, and 15 `sync_<omop_table>` recipes writing `<omop_table>_sf` on `bs-snowflake` (`DKU_SOLUTION_DESIGN.SOL_DESIGN.DEMO_SF_PREP_OMOP_2M3_<TABLE>_SF`). Dataset and recipe settings and descriptions are copied from the 1K variant. Every sync used `S3 to Snowflake` (`COPY INTO`), and the whole set built in 7 minutes. Built with schema auto-update off. B2 passes 15/15.
+
+*`PREP_RWD_SF_100K` (2026-11-30):* created for the v1.2 preset revision (W4b in `docs/solution_v1-2/`) as a sync-only variant of `PREP_RWD_S3_100K`, like `PREP_RWD_SF_1K`: 15 `sync_<omop_table>` recipes reading the canonical tables directly (quick sharing), writing `<omop_table>_sf` on `bs-snowflake` (`DKU_SOLUTION_DESIGN.SOL_DESIGN.PREP_RWD_SF_100K_<TABLE>_SF`). Columns stay upper case, as in the 100K canonical tables; the solution's import upper-cases every column anyway. The set built in 3.5 minutes with schema auto-update off; row counts equal the canonical ones (`person` 100,000, `visit_occurrence` 1,802,032, `condition_occurrence` 12,695,221, `concept_ancestor` 72,374,967). B2 passes 15/15. Descriptions are adapted from the 1K variant; no zones or wiki yet.
 
 **B4. Verify.** Row counts in each variant and in the demo variant equal the canonical ones, and the solution's "Check OMOP CDM Schema" scenario passes against each of them.
 
@@ -219,13 +221,15 @@ Before E4, run Reconfigure on Snowflake in the solution: all of its datasets are
 
 **Status (2026-11-05):** `SOL_RWD_COHORT_DISCOVERY` pulls `python/solution` from this repo (path `solution`), follows branch `v1-2` and is synced at `a7d922a`; Project Setup renders on that library. Its `main_connection` is `bs-snowflake` in both scopes (DEC-RWD-005). A tag `v1-2-0` was pushed on `2b4341e` before the merge-at-the-end rule; it is re-cut on the merge commit in phase 6. Still open: push the Release Notes (1.2.0) and Overview version drafts with `tools/push_wiki.py --push`, and rerun column-case tests 1, 3 and 6.
 
+*Revised 2026-11-20:* `v1-2` is merged into `main` and closed, ahead of the merge-at-the-end rule above. Release work continues on `solution-revision-v1-2` (from `main` @ `c0a1b01`), which takes `v1-2`'s place in that rule: the solution and `DEMO_SF_RWD` follow it until phase 6, when it is merged into `main` and tagged. `SOL_RWD_COHORT_DISCOVERY` still pulls `refs/heads/v1-2` @ `a7d922a` (same `solution/` as the branch point) until the branch is pushed and the Git reference repointed, each after approval.
+
 **E4. Test against every SQL prep project.** For each of `PREP_RWD_SF_1K`, `PREP_RWD_DB_1K` and `PREP_RWD_RS_1K`, configure the solution through Project Setup with `main_connection` on the same connection type as the prep set. Then run "Check OMOP CDM Schema", the import, the 3 sample cohorts and the covariate build. Cohort counts must be identical across the three. The S3 canonical projects cannot be inputs: the import runs in-database, and the earlier S3 attempt with `v1-1-2` failed by design. The `PREP_RWD_SF_1K` run is also the import fixes' open Snowflake test. They are covered through their copies. `DEMO_SF_PREP_OMOP_2M3` is tested through `DEMO_SF_RWD` in D1. The release project ends on `PREP_RWD_SF_1K`.
 
 **E4 status (2026-11-19): passed.** The test set is `cohort_scripts/<dialect>/cohort_metadata_e4.csv` (1 Anemia, 2 Diabetes mellitus type 2, 3 Depression), each dialect with its own scripts. Counts are identical on `PREP_RWD_SF_1K`, `PREP_RWD_DB_1K` and `PREP_RWD_RS_1K`: 611, 593 and 247. A first run with the demo's chronic kidney disease, depression and T2DM scripts was discarded. Bundles `e4-pre-test-2026-11-18` and `e4-rerun-pre-2026-11-19` on `SOL_RWD_COHORT_DISCOVERY` are the rollback points. The 16 solution scenarios were switched to run as the tester; their earlier run-as values are kept outside the repo.
 
-**E5. Solution revision.** Before D1 copies the solution, revise it as described in [`solution-revision-plan.md`](solution-revision-plan.md). That covers three Project Setup tickets: table naming in place of the custom JSON mapping; cohort registration with repeated submissions, a list of built cohorts and a guard against id overwrite; and a dashboard precomputed for all cohorts. It also fixes table-path resolution, replaces the `create_cohort` scenario chain with static recipes, cleans up Databricks temporary tables, streamlines the project variables and confirms the code environment. E4 is rerun at the end. This is phase 4.
+**E5. Solution revision.** Before D1 copies the solution, revise it as described in [`solution_v1-2/`](solution_v1-2/README.md). That covers three Project Setup tickets: table naming in place of the custom JSON mapping; cohort registration with repeated submissions, a list of built cohorts and a guard against id overwrite; and a dashboard precomputed for all cohorts. It also fixes table-path resolution, replaces the `create_cohort` scenario chain with static recipes, cleans up Databricks temporary tables, streamlines the project variables and confirms the code environment. E4 is rerun at the end. This is phase 4.
 
-**Done when:** `SOL_RWD_COHORT_DISCOVERY` runs the `v1-2` library from this repo, Project Setup shows no errors, E5 meets the gate in [`solution-revision-plan.md`](solution-revision-plan.md#order-verification-and-gate), and E4 passes on all three variants after it. Tagging and pinning happen at the phase 6 merge.
+**Done when:** `SOL_RWD_COHORT_DISCOVERY` runs the `solution-revision-v1-2` library from this repo, Project Setup shows no errors, E5 meets [its exit gate](solution_v1-2/workplan.md#exit-gate-e5), and E4 passes on all three variants after it. Tagging and pinning happen at the phase 6 merge.
 
 ## Workstream D — Demo suite upgrade and retirements
 
@@ -235,7 +239,7 @@ Recreate `DEMO_SF_RWD` from the revised solution and move the cohort library int
 
 1. Export a bundle of the current `DEMO_SF_RWD` as a rollback point (store it internally only). Save its wiki articles and anything the solution does not have.
 2. Delete the current `DEMO_SF_RWD`. A DSS project key cannot be renamed or reused, so a copy under the same key needs the old project gone first. Nothing reads it (`lineage.tsv`), but this is the one deletion before the retire phase: the project owner does it, after approval.
-3. Duplicate `SOL_RWD_COHORT_DISCOVERY`, on the head of `v1-2` after E's gate, as `DEMO_SF_RWD`, with its datasets remapped to `bs-snowflake` (DEC-RWD-005).
+3. Duplicate `SOL_RWD_COHORT_DISCOVERY`, on the head of `solution-revision-v1-2` after E's gate, as `DEMO_SF_RWD`, with its datasets remapped to `bs-snowflake` (DEC-RWD-005).
 4. Configure it through Project Setup: prep project `DEMO_SF_PREP_OMOP_2M3`, the 15 table mappings, and `main_connection`. Do not edit variables by hand; Setup writes the `local` scope the code reads. Run "Import Datasets from DataPrep Project" (it runs the schema check first).
 5. Copy the 45 original scripts (folder `PqOBn6B3`) and the cohort metadata from `DEMO_DB_RWD2`. Run "Create Cohort Scripts" then "Write Cohort to Datasets".
 6. Check `cohort_building_log` against the counts `DEMO_DB_RWD2` recorded on 2025-10-06, for example heart failure 188,113, stroke 57,077, AMI 30,784. Only the cached preview sample survives, so export it before retiring the project.
@@ -278,9 +282,9 @@ Run the work in six phases. Each phase ends at a gate the index can check, and n
 | 1. Index | Workstream A steps 1–3 | Registry covers 11 projects; compliance and lineage TSVs reproduce this audit |
 | 2. Solution | E1–E3: code moved here, Setup errors fixed, release candidate on `v1-2` with the import fixes | Column-case tests 1, 3 and 6 behave as documented; missing prep project now fails the scenario; Setup shows no errors; the solution's library points at this repo |
 | 3. Data | Workstream B: canonical S3 projects, then 3 variants and the demo variant | 15/15 pass on all 7 prep projects; row counts of each variant and of the demo variant match its canonical |
-| 4. Solution revision | E4 (passed 2026-11-19), then E5 ([`solution-revision-plan.md`](solution-revision-plan.md)) and an E4 rerun | 3 sample cohorts match across SF, DB and RS after the revision; repeated cohort submissions work and a reused id is refused without explicit replace; the dashboard shows every built cohort without a rebuild; the project macro test passes |
+| 4. Solution revision | E4 (passed 2026-11-19), then E5 ([`solution_v1-2/`](solution_v1-2/README.md)) and an E4 rerun | 3 sample cohorts match across SF, DB and RS after the revision; repeated cohort submissions work and a reused id is refused without explicit replace; the dashboard shows every built cohort without a rebuild; the project macro test passes |
 | 5. Consumers | D1 and D2 (D2 steps 3–7 may start during phase 4) | 45 cohorts rebuilt on 2.3M; RWE static Cox report matches the notebook baseline, renders without notebook authorization, and passes the internal packaging check |
-| 6. Retire | D3 in order; Workstream A steps 4–6; merge `v1-2` into `main`, tag the merge commit, pin the solution and `DEMO_SF_RWD` to it | Zero broken shares; retired projects archived as bundles; CI green; both solution copies run the tagged library |
+| 6. Retire | D3 in order; Workstream A steps 4–6; merge `solution-revision-v1-2` into `main`, tag the merge commit, pin the solution and `DEMO_SF_RWD` to it | Zero broken shares; retired projects archived as bundles; CI green; both solution copies run the tagged library |
 
 **Risks and mitigations**
 
@@ -289,7 +293,7 @@ Run the work in six phases. Each phase ends at a gate the index can check, and n
 | Dropping `DEMO_DB_RWD2` early breaks `DEMO_SF_RWE` | Retirement is gated on D2 and on the lineage check |
 | CDM v5.2 → v5.3 differences in the 2.3M source | Map columns in `PREP_RWD_S3_2M3` and let the schema gate catch gaps |
 | ~~Id overflow at 2.3M after `bigint` → `int`~~ | Ruled out: measured 2026-10-15: largest 2.3M id 289,182,385 (`condition_occurrence_id`), largest Athena concept id 46,369,944, both well under 2,147,483,647 |
-| Databricks per-user OAuth expiry blocks builds and checks | `PREP_RWD_DB_1K` on the global `bs-databricks` connection |
+| Databricks per-user OAuth expiry blocks builds and checks | Since 2026-11-23, `PREP_RWD_DB_1K` is on `bs-databricks-per-user`, because tokens are disabled on the global `bs-databricks`. Reauthorise before Databricks builds and E4; rerun `--reprobe` before reading anything into `UNREADABLE` |
 | `bs-snowflake` uses per-user OAuth (DEC-RWD-005): builds and scenarios fail, and the index reports `UNREADABLE`, when the run-as user's grant has expired | Run scenarios as a named user with a current grant; reauthorise before phase 3 to 5 builds; rerun `--reprobe` before reading anything into `UNREADABLE` |
 | SYNPUF licence: data must not leave internal instances | Licence banner on every Part 1 wiki; bundles stored internally only |
 | The demo suite needs `PREP_RWD_S3_2M3` at build time (DEC-RWD-006) | Keep `PREP_RWD_S3_2M3` and its share; a bundle or move of the demo suite takes it along, or moves only the built Snowflake tables |
@@ -302,7 +306,7 @@ Run the work in six phases. Each phase ends at a gate the index can check, and n
 - [ ] Name an owner for each part
 - [x] Snowflake connection for the variants and the demo suite: `bs-snowflake` (DEC-RWD-005)
 - [x] Variant layout: separate sync-only projects (DEC-RWD-002), `DEMO_SF_PREP_OMOP_2M3` included (DEC-RWD-006, superseding DEC-RWD-004's full copy)
-- [x] Solution code sits in `solution/` (Git reference path `solution`); release work happens on `v1-2`, merged at the end of phase 6
+- [x] Solution code sits in `solution/` (Git reference path `solution`); release work happens on `solution-revision-v1-2` (`v1-2` merged into `main` and closed 2026-11-20), merged at the end of phase 6
 - [ ] What happens to `dataiku/bs-rwd-cohort-discovery` after the phase 6 merge (archive or read-only mirror)
 - [ ] 100K has no SQL variant, so E4 never tests the solution on it: add `PREP_RWD_SF_100K`, or accept
 

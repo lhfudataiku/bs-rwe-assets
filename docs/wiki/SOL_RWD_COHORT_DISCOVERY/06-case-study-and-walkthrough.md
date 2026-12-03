@@ -13,8 +13,10 @@ The OMOP CDM is an open community data standard designed to standardize the stru
 This Solution gives the RWE team an efficient RWD pipeline to manage complex cohort queries and promote the generalisability and reproducibility of observational health research.
 
 ### Project Background
-The RWE team at the leading pharmaceutical/biotech company conducts observational health research to facilitate clinical trial operations and evidence generation. The eligibility criteria in clinical studies are often very complex. It could involve multiple cohorts (e.g., a population with one or more clinical concepts) with complex temporal relationships, translating into lengthy, challenging SQL scripts to manage and reuse. By leveraging the Solution, the RWE team can establish an efficient pipeline connecting to their OMOP database and a centralized cohort repository to store cohort SQL scripts and query results. The cohort repository and the clinical covariate tables from the pipeline can further support projects in advanced analytics and clinical modeling by clinical researchers, statisticians, or data scientists. 
-Clinical electronic phenotyping, a process of constructing cohorts, requires frequent collaborations between informaticists and clinical experts. While informaticists help create the cohort scripts, clinical experts supervise and validate the script's results (lists of patient IDs) by reviewing its descriptive statistics and clinical feature distributions. The Solution dashboard aims to facilitate this iterative process of building and validating cohort SQL script by visualizing descriptive statistics for a selected cohort.
+The RWE team at the leading pharmaceutical/biotech company conducts observational health research to facilitate clinical trial operations and evidence generation. The eligibility criteria in clinical studies are often very complex. It could involve multiple cohorts (e.g., a population with one or more clinical concepts) with complex temporal relationships, translating into lengthy, challenging SQL scripts to manage and reuse. By leveraging the Solution, the RWE team can establish an efficient pipeline connecting to their OMOP database and a centralized cohort repository to store cohort SQL scripts and query results. The cohort repository, the cohort characterization and the patient-level covariates from the pipeline can further support projects in advanced analytics and clinical modeling by clinical researchers, statisticians, or data scientists. 
+Clinical electronic phenotyping, a process of constructing cohorts, requires frequent collaborations between informaticists and clinical experts. While informaticists help create the cohort scripts, clinical experts supervise and validate the script's results (lists of patient IDs) by reviewing its descriptive statistics and clinical feature distributions. The Solution dashboard aims to facilitate this iterative process of building and validating cohort SQL script: it characterizes every built cohort with OHDSI FeatureExtraction covariates and compares it with the population, and any two cohorts can be compared on request.
+
+A real-world evidence study, such as the LEGEND-HTN comparison of first-line antihypertensive drug classes, splits the work in two. One team supplies complete cohorts and their covariates; the analytic team estimates the effects (propensity models, outcome analyses). This Solution covers the first half: it hands complete cohorts and their patient-level covariates to the evidence team.
 
 
 ### Initial Situation
@@ -26,40 +28,52 @@ Clinical electronic phenotyping, a process of constructing cohorts, requires fre
 **Data** 
 To implement this Solution, the RWE integrates several data sources:
 - OMOP patient database: [OMOP CDM v5.3](https://ohdsi.github.io/CommonDataModel/cdm53.html) or a later version.
-- OMOP CDM Table Name Mapping (Optional): a json file mapping the custom table names to the standard OMOP table names
-- Cohort SQL Scripts: each SQL script represents a "cohort" to be constructed
-- Cohort Metadata:  a list of cohorts and metadata to indicate which cohorts should be uploaded or revised
+- Cohort SQL Scripts: each SQL script represents a "cohort" to be constructed. How the scripts name the OMOP tables is chosen once in the Project Setup, and each script is registered with its cohort id, name and description in a Project Setup table.
 
 For more details about the data model and required files, please read [Data Model article](article:3) and [Required Files article](article:5).
 
  **Goals:** 
 - Establish an efficient RWD data pipeline generalizable to all OMOP databases, allowing the RWE team to build up a centralized cohort repository iteratively 
-- A cohort dashboard providing descriptive statistics and clinical characteristics for a given patient cohort to facilitate communication for query auditing
-- The centralized cohort repository and clinical covariate tables to support clinical researchers, statisticians, or data scientists conducting independent projects for advanced analytics and clinical modeling. 
+- A cohort dashboard characterizing every built cohort against the population, and any two cohorts against each other, to facilitate communication for query auditing
+- The centralized cohort repository and the cohort characterization to support clinical researchers, statisticians, or data scientists conducting independent projects for advanced analytics and clinical modeling
+- Hand complete cohorts and their patient-level covariates to the evidence team, which estimates the effects in its own analysis project
 
 
 ### Insights
  **Install the Solution with Project Setup:** 
  1. Establish the RWD Pipeline: connect to the OMOP database and build the pipeline
- 2. Build the cohort repository iteratively: upload cohort SQL scripts and metadata, then store the query results in batches
- 3. Select a cohort for review: create a cohort dashboard to facilitate cohort review and communication
+ 2. Build the cohort repository iteratively: upload and register cohort SQL scripts, then build the cohorts in batches
+ 3. Characterize the built cohorts in one run: review each against the population in the dashboard, and compare two cohorts on request
+ 4. When a study needs them, extract the patient-level covariates of the chosen cohorts
 Please review [Walkthrough](article:4) for setup details. 
 
 **Cohort Dashboard**
-The dashboard visualizes the descriptive statistics and critical clinical characteristics to facilitate the cohort review process. It helps the clinical research team to examine whether the query captures the intended population. 
- ![dashboard-prevalence.png](Og7GVyxI7IZ0)
- ![dashboard-incidence.png](E88grsNkU0cV)
- ![cohort_demographics.png](d2E1nUznCZAe)
- ![dashboard-conditions.png](qEM7nSN4WAtM)
- ![dashboard-drugs.png](rA5Gsoqflzjj)
- ![dashboard-visits.png](50gXryX7ROOB)
+The dashboard **Cohort Characterization** visualizes the descriptive statistics and clinical characteristics of every characterized cohort to facilitate the cohort review process. It helps the clinical research team to examine whether the query captures the intended population. See [Dashboard](article:9).
+
+![Cohort vs population statistics](YFRDKQk66lb3)
+
+![Demographics age groups](EBaDBA57L3Bx)
+
+![Charlson index](eEzEUZ9Cn463)
+
+![Observation time](hPygRgMcVWg3)
+
+![All covariates vs population](bEjYhfZqlBpk)
+
+![Request cohort comparison](yvpmAHcxbW6t)
+
+![Comparison binary covariates](3KYxtXPmLsYB)
+
+![Comparison continuous covariates](oWAIqjEQNgeO)
 
 
 ### Business Impact
 By implementing Dataiku's RWD Cohort Discovery Solution, the RWE team can:
 - Establish an RWD pipeline compatible with OMOP databases and cohort SQL queries confirming OMOP conventions. Adopting the industry standard makes it easy to install and reproduce the query results on external OMOP databases. 
 - Build a centralized cohort repository to facilitate cohort SQL script management and to support future analysis. 
-- Generate a cohort dashboard to help with the query audition process between clinical experts and the analytic team. 
+- Review every cohort in one dashboard to help with the query audition process between clinical experts and the analytic team.
+- Start a real-world evidence study from the standardized differences of its cohorts: the unadjusted balance that the study's adjustment then has to correct.
+- Hand complete cohorts and their patient-level covariates to the evidence team, ready for propensity and outcome models.
 
 ### Conclusion
 With Dataiku's RWD Cohort Discovery Solution, the RWE team has transformed its RWD data pipeline and research query management. The RWD pipeline and cohort repository allow the research and analytic teams to share and reuse cohort queries, which encourages study generalizability and reproducibility. Finally, the cohort dashboard has greatly reduced the time for the teams to review cohort queries. 

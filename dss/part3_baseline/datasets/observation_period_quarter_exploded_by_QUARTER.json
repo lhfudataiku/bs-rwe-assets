@@ -1,0 +1,18 @@
+{
+ "description": "",
+ "managed": true,
+ "name": "observation_period_quarter_exploded_by_QUARTER",
+ "schema": [
+  {
+   "maxLength": 419000,
+   "name": "QUARTER",
+   "type": "string"
+  },
+  {
+   "name": "PERSON_ID_distinct",
+   "type": "bigint"
+  }
+ ],
+ "type": "Snowflake",
+ "zone": "Covariates: Demography"
+}

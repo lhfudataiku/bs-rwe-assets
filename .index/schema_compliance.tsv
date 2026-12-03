@@ -1,19 +1,20 @@
 project	omop_set	omop_table	dataset	result	built	reason
-SYNPUFOMOP1KDATAPREPRWDV11	databricks	person	CDM_PERSON_db	pass	unknown	
-SYNPUFOMOP1KDATAPREPRWDV11	databricks	observation_period	CDM_OBSERVATION_PERIOD_db	pass	unknown	
+SYNPUFOMOP1KDATAPREPRWDV11	databricks	person	CDM_PERSON_db	pass	yes	
+SYNPUFOMOP1KDATAPREPRWDV11	databricks	observation_period	CDM_OBSERVATION_PERIOD_db	pass	yes	
 SYNPUFOMOP1KDATAPREPRWDV11	databricks	visit_occurrence	visit_occurrence_db	pass	yes	
-SYNPUFOMOP1KDATAPREPRWDV11	databricks	condition_occurrence	CDM_CONDITION_OCCURRENCE_db	pass	unknown	
-SYNPUFOMOP1KDATAPREPRWDV11	databricks	drug_exposure	CDM_DRUG_EXPOSURE_db	pass	unknown	
-SYNPUFOMOP1KDATAPREPRWDV11	databricks	procedure_occurrence	CDM_PROCEDURE_OCCURRENCE_db	pass	unknown	
-SYNPUFOMOP1KDATAPREPRWDV11	databricks	device_exposure	CDM_DEVICE_EXPOSURE_db	pass	unknown	
-SYNPUFOMOP1KDATAPREPRWDV11	databricks	measurement	CDM_MEASUREMENT_db	pass	unknown	
-SYNPUFOMOP1KDATAPREPRWDV11	databricks	observation	CDM_OBSERVATION_db	pass	unknown	
-SYNPUFOMOP1KDATAPREPRWDV11	databricks	death	CDM_DEATH_db	pass	unknown	
-SYNPUFOMOP1KDATAPREPRWDV11	databricks	location	CDM_LOCATION_db	pass	unknown	
-SYNPUFOMOP1KDATAPREPRWDV11	databricks	drug_era	CDM_DRUG_ERA_db	pass	unknown	
-SYNPUFOMOP1KDATAPREPRWDV11	databricks	condition_era	CDM_CONDITION_ERA_db	pass	unknown	
+SYNPUFOMOP1KDATAPREPRWDV11	databricks	condition_occurrence	CDM_CONDITION_OCCURRENCE_db	pass	yes	
+SYNPUFOMOP1KDATAPREPRWDV11	databricks	drug_exposure	CDM_DRUG_EXPOSURE_db	pass	yes	
+SYNPUFOMOP1KDATAPREPRWDV11	databricks	procedure_occurrence	CDM_PROCEDURE_OCCURRENCE_db	pass	yes	
+SYNPUFOMOP1KDATAPREPRWDV11	databricks	device_exposure	CDM_DEVICE_EXPOSURE_db	pass	yes	
+SYNPUFOMOP1KDATAPREPRWDV11	databricks	measurement	CDM_MEASUREMENT_db	pass	yes	
+SYNPUFOMOP1KDATAPREPRWDV11	databricks	observation	CDM_OBSERVATION_db	pass	yes	
+SYNPUFOMOP1KDATAPREPRWDV11	databricks	death	CDM_DEATH_db	pass	yes	
+SYNPUFOMOP1KDATAPREPRWDV11	databricks	location	CDM_LOCATION_db	pass	yes	
+SYNPUFOMOP1KDATAPREPRWDV11	databricks	drug_era	CDM_DRUG_ERA_db	pass	yes	
+SYNPUFOMOP1KDATAPREPRWDV11	databricks	condition_era	CDM_CONDITION_ERA_db	pass	yes	
 SYNPUFOMOP1KDATAPREPRWDV11	databricks	concept	concept_for_db	pass	yes	
 SYNPUFOMOP1KDATAPREPRWDV11	databricks	concept_ancestor	concept_ancestor_db	pass	yes	
+SYNPUFOMOP1KDATAPREPRWDV11	databricks	concept_relationship		missing	-	no dataset for this table
 SYNPUFOMOP1KDATAPREPRWDV11	redshift	person	CDM_PERSON_rs	pass	yes	
 SYNPUFOMOP1KDATAPREPRWDV11	redshift	observation_period	CDM_OBSERVATION_PERIOD_rs	pass	yes	
 SYNPUFOMOP1KDATAPREPRWDV11	redshift	visit_occurrence	visit_occurrence_rs	pass	yes	
@@ -29,6 +30,7 @@ SYNPUFOMOP1KDATAPREPRWDV11	redshift	drug_era	CDM_DRUG_ERA_rs	pass	yes
 SYNPUFOMOP1KDATAPREPRWDV11	redshift	condition_era	CDM_CONDITION_ERA_rs	pass	yes	
 SYNPUFOMOP1KDATAPREPRWDV11	redshift	concept	concept_rs	pass	yes	
 SYNPUFOMOP1KDATAPREPRWDV11	redshift	concept_ancestor	concept_ancestor_rs	pass	yes	
+SYNPUFOMOP1KDATAPREPRWDV11	redshift	concept_relationship		missing	-	no dataset for this table
 SYNPUFOMOP1KDATAPREPRWDV11	s3	person	CDM_PERSON_1k	pass	yes	
 SYNPUFOMOP1KDATAPREPRWDV11	s3	observation_period	CDM_OBSERVATION_PERIOD_1k	pass	yes	
 SYNPUFOMOP1KDATAPREPRWDV11	s3	visit_occurrence	visit_occurrence_revised	pass	yes	
@@ -44,6 +46,7 @@ SYNPUFOMOP1KDATAPREPRWDV11	s3	drug_era	CDM_DRUG_ERA_1k	pass	yes
 SYNPUFOMOP1KDATAPREPRWDV11	s3	condition_era	CDM_CONDITION_ERA_1k	pass	yes	
 SYNPUFOMOP1KDATAPREPRWDV11	s3	concept	concept	pass	yes	
 SYNPUFOMOP1KDATAPREPRWDV11	s3	concept_ancestor	concept_ancestor	pass	yes	
+SYNPUFOMOP1KDATAPREPRWDV11	s3	concept_relationship	concept_relationship	pass	-	
 SYNPUFOMOP1KDATAPREPRWDV11	snowflake	person	CDM_PERSON_sf	pass	no	
 SYNPUFOMOP1KDATAPREPRWDV11	snowflake	observation_period	CDM_OBSERVATION_PERIOD_sf	pass	no	
 SYNPUFOMOP1KDATAPREPRWDV11	snowflake	visit_occurrence	visit_occurrence_sf	pass	yes	
@@ -59,6 +62,7 @@ SYNPUFOMOP1KDATAPREPRWDV11	snowflake	drug_era	CDM_DRUG_ERA_sf	pass	no
 SYNPUFOMOP1KDATAPREPRWDV11	snowflake	condition_era	CDM_CONDITION_ERA_sf	pass	no	
 SYNPUFOMOP1KDATAPREPRWDV11	snowflake	concept	concept_sf	pass	no	
 SYNPUFOMOP1KDATAPREPRWDV11	snowflake	concept_ancestor	concept_ancestor_sf	pass	no	
+SYNPUFOMOP1KDATAPREPRWDV11	snowflake	concept_relationship	concept_relationship_sf	pass	-	
 RWD1KDATAPREPDEMO	s3	person	CDM_PERSON_1k	pass	yes	
 RWD1KDATAPREPDEMO	s3	observation_period	CDM_OBSERVATION_PERIOD_1k	pass	yes	
 RWD1KDATAPREPDEMO	s3	visit_occurrence	visit_occurrence_revised	pass	yes	
@@ -74,6 +78,7 @@ RWD1KDATAPREPDEMO	s3	drug_era	CDM_DRUG_ERA_1k	pass	yes
 RWD1KDATAPREPDEMO	s3	condition_era	CDM_CONDITION_ERA_1k	pass	yes	
 RWD1KDATAPREPDEMO	s3	concept	concept	pass	yes	
 RWD1KDATAPREPDEMO	s3	concept_ancestor	concept_ancestor	pass	yes	
+RWD1KDATAPREPDEMO	s3	concept_relationship	concept_relationship	pass	-	
 SYNPUFOMOP1KREDSHIFTDATAPREPARATION	redshift	person	CDM_PERSON_1k	pass	yes	
 SYNPUFOMOP1KREDSHIFTDATAPREPARATION	redshift	observation_period	CDM_OBSERVATION_PERIOD_1k	pass	yes	
 SYNPUFOMOP1KREDSHIFTDATAPREPARATION	redshift	visit_occurrence	visit_occurrence_revised	pass	yes	
@@ -89,6 +94,7 @@ SYNPUFOMOP1KREDSHIFTDATAPREPARATION	redshift	drug_era	CDM_DRUG_ERA_1k	pass	yes
 SYNPUFOMOP1KREDSHIFTDATAPREPARATION	redshift	condition_era	CDM_CONDITION_ERA_1k	pass	yes	
 SYNPUFOMOP1KREDSHIFTDATAPREPARATION	redshift	concept	concept_db	pass	yes	
 SYNPUFOMOP1KREDSHIFTDATAPREPARATION	redshift	concept_ancestor	concept_ancestor	pass	yes	
+SYNPUFOMOP1KREDSHIFTDATAPREPARATION	redshift	concept_relationship	concept_relationship	fail	-	valid_start_date string≠dateonly; valid_end_date string≠dateonly
 SYNPUFOMOP100KDATAPREPARATION	s3	person	person_100k_db	pass	yes	
 SYNPUFOMOP100KDATAPREPARATION	s3	observation_period	observation_period_100k_db	pass	yes	
 SYNPUFOMOP100KDATAPREPARATION	s3	visit_occurrence	visit_occurrence_100k_db	pass	yes	
@@ -104,6 +110,7 @@ SYNPUFOMOP100KDATAPREPARATION	s3	drug_era	drug_era_100k_db	pass	yes
 SYNPUFOMOP100KDATAPREPARATION	s3	condition_era	condition_era_100k_db	pass	yes	
 SYNPUFOMOP100KDATAPREPARATION	s3	concept	concept	pass	yes	
 SYNPUFOMOP100KDATAPREPARATION	s3	concept_ancestor		missing	-	no dataset for this table
+SYNPUFOMOP100KDATAPREPARATION	s3	concept_relationship		missing	-	no dataset for this table
 SYNPUFOMOP100KDATAPREPARATION	snowflake	person	person_100k_sf	pass	no	
 SYNPUFOMOP100KDATAPREPARATION	snowflake	observation_period	observation_period_100k_sf	pass	no	
 SYNPUFOMOP100KDATAPREPARATION	snowflake	visit_occurrence	visit_occurrence_100k_sf	pass	no	
@@ -119,6 +126,7 @@ SYNPUFOMOP100KDATAPREPARATION	snowflake	drug_era	drug_era_100k_sf	pass	no
 SYNPUFOMOP100KDATAPREPARATION	snowflake	condition_era	condition_era_100k_sf	pass	no	
 SYNPUFOMOP100KDATAPREPARATION	snowflake	concept	concept_sf	pass	no	
 SYNPUFOMOP100KDATAPREPARATION	snowflake	concept_ancestor	concept_ancestor_sf	pass	no	
+SYNPUFOMOP100KDATAPREPARATION	snowflake	concept_relationship	concept_relationship_sf	pass	-	
 SYNPUFOMOP23DATAPREPARATION	s3	person	person_2_3_pc_db	fail	yes	birth_datetime date≠datetimenotz
 SYNPUFOMOP23DATAPREPARATION	s3	observation_period	observation_period_2_3_pc_db	fail	yes	observation_period_start_date date≠dateonly; observation_period_end_date date≠dateonly
 SYNPUFOMOP23DATAPREPARATION	s3	visit_occurrence	visit_occurrence_2_3_pc_db	fail	yes	visit_start_date date≠dateonly; visit_start_datetime date≠datetimenotz (optional); visit_end_date date≠dateonly; visit_end_datetime date≠datetimenotz (optional)
@@ -134,6 +142,7 @@ SYNPUFOMOP23DATAPREPARATION	s3	drug_era	drug_era_2_3_pc_db	fail	yes	drug_era_sta
 SYNPUFOMOP23DATAPREPARATION	s3	condition_era	condition_era_2_3_pc_db	fail	yes	condition_era_start_date date≠dateonly; condition_era_end_date date≠dateonly
 SYNPUFOMOP23DATAPREPARATION	s3	concept	concept_db	pass	yes	
 SYNPUFOMOP23DATAPREPARATION	s3	concept_ancestor	concept_ancestor_db	pass	yes	
+SYNPUFOMOP23DATAPREPARATION	s3	concept_relationship	concept_relationship_db	pass	-	
 DATABRICKSSYNPUFOMOP23DATAPREPERATION	databricks	person	person_db	fail	yes	birth_datetime date≠datetimenotz
 DATABRICKSSYNPUFOMOP23DATAPREPERATION	databricks	observation_period	observation_period_db	fail	yes	observation_period_start_date date≠dateonly; observation_period_end_date date≠dateonly
 DATABRICKSSYNPUFOMOP23DATAPREPERATION	databricks	visit_occurrence	visits_occurrence_db	fail	yes	visit_start_date date≠dateonly; visit_start_datetime date≠datetimenotz (optional); visit_end_date date≠dateonly; visit_end_datetime date≠datetimenotz (optional)
@@ -149,6 +158,7 @@ DATABRICKSSYNPUFOMOP23DATAPREPERATION	databricks	drug_era	drug_era_db	fail	yes	d
 DATABRICKSSYNPUFOMOP23DATAPREPERATION	databricks	condition_era	condition_era_db	fail	yes	condition_era_start_date date≠dateonly; condition_era_end_date date≠dateonly
 DATABRICKSSYNPUFOMOP23DATAPREPERATION	databricks	concept	concept_db	fail	unknown	valid_start_date date≠dateonly; valid_end_date date≠dateonly
 DATABRICKSSYNPUFOMOP23DATAPREPERATION	databricks	concept_ancestor	concept_ancestor_db	pass	yes	
+DATABRICKSSYNPUFOMOP23DATAPREPERATION	databricks	concept_relationship	concept_relationship_db	fail	-	valid_start_date date≠dateonly; valid_end_date date≠dateonly
 DEMO_SF_OMOP2M_DATAPREP	snowflake	person	person_2_3_pc_db	fail	no	birth_datetime date≠datetimenotz
 DEMO_SF_OMOP2M_DATAPREP	snowflake	observation_period	observation_period_2_3_pc_db	fail	no	observation_period_start_date date≠dateonly; observation_period_end_date date≠dateonly
 DEMO_SF_OMOP2M_DATAPREP	snowflake	visit_occurrence	computed_visit_occurrence_stacked	fail	no	visit_start_date date≠dateonly; visit_start_datetime date≠datetimenotz (optional); visit_end_date date≠dateonly; visit_end_datetime date≠datetimenotz (optional)
@@ -164,6 +174,7 @@ DEMO_SF_OMOP2M_DATAPREP	snowflake	drug_era	drug_era_2_3_pc_db	fail	no	drug_era_s
 DEMO_SF_OMOP2M_DATAPREP	snowflake	condition_era	condition_era_2_3_pc_db	fail	no	condition_era_start_date date≠dateonly; condition_era_end_date date≠dateonly
 DEMO_SF_OMOP2M_DATAPREP	snowflake	concept	concept_db	fail	no	valid_start_date date≠dateonly; valid_end_date date≠dateonly
 DEMO_SF_OMOP2M_DATAPREP	snowflake	concept_ancestor	concept_ancestor_db	pass	no	
+DEMO_SF_OMOP2M_DATAPREP	snowflake	concept_relationship	concept_relationship_db	fail	-	valid_start_date date≠dateonly; valid_end_date date≠dateonly
 PREP_RWD_S3_1K	s3	person	person	pass	yes	
 PREP_RWD_S3_1K	s3	observation_period	observation_period	pass	yes	
 PREP_RWD_S3_1K	s3	visit_occurrence	visit_occurrence	pass	yes	
@@ -179,6 +190,7 @@ PREP_RWD_S3_1K	s3	drug_era	drug_era	pass	yes
 PREP_RWD_S3_1K	s3	condition_era	condition_era	pass	yes	
 PREP_RWD_S3_1K	s3	concept	concept	pass	yes	
 PREP_RWD_S3_1K	s3	concept_ancestor	concept_ancestor	pass	yes	
+PREP_RWD_S3_1K	s3	concept_relationship	concept_relationship	pass	yes	
 PREP_RWD_S3_100K	s3	person	person	pass	yes	
 PREP_RWD_S3_100K	s3	observation_period	observation_period	pass	yes	
 PREP_RWD_S3_100K	s3	visit_occurrence	visit_occurrence	pass	yes	
@@ -194,6 +206,7 @@ PREP_RWD_S3_100K	s3	drug_era	drug_era	pass	yes
 PREP_RWD_S3_100K	s3	condition_era	condition_era	pass	yes	
 PREP_RWD_S3_100K	s3	concept	concept	pass	yes	
 PREP_RWD_S3_100K	s3	concept_ancestor	concept_ancestor	pass	yes	
+PREP_RWD_S3_100K	s3	concept_relationship	concept_relationship	pass	yes	
 PREP_RWD_S3_2M3	s3	person	person	pass	yes	
 PREP_RWD_S3_2M3	s3	observation_period	observation_period	pass	yes	
 PREP_RWD_S3_2M3	s3	visit_occurrence	visit_occurrence	pass	yes	
@@ -209,6 +222,7 @@ PREP_RWD_S3_2M3	s3	drug_era	drug_era	pass	yes
 PREP_RWD_S3_2M3	s3	condition_era	condition_era	pass	yes	
 PREP_RWD_S3_2M3	s3	concept	concept	pass	yes	
 PREP_RWD_S3_2M3	s3	concept_ancestor	concept_ancestor	pass	yes	
+PREP_RWD_S3_2M3	s3	concept_relationship	concept_relationship	pass	yes	
 PREP_RWD_SF_1K	snowflake	person	person_sf	pass	yes	
 PREP_RWD_SF_1K	snowflake	observation_period	observation_period_sf	pass	yes	
 PREP_RWD_SF_1K	snowflake	visit_occurrence	visit_occurrence_sf	pass	yes	
@@ -224,10 +238,27 @@ PREP_RWD_SF_1K	snowflake	drug_era	drug_era_sf	pass	yes
 PREP_RWD_SF_1K	snowflake	condition_era	condition_era_sf	pass	yes	
 PREP_RWD_SF_1K	snowflake	concept	concept_sf	pass	yes	
 PREP_RWD_SF_1K	snowflake	concept_ancestor	concept_ancestor_sf	pass	yes	
+PREP_RWD_SF_1K	snowflake	concept_relationship	concept_relationship_sf	pass	yes	
+PREP_RWD_SF_100K	snowflake	person	person_sf	pass	yes	
+PREP_RWD_SF_100K	snowflake	observation_period	observation_period_sf	pass	yes	
+PREP_RWD_SF_100K	snowflake	visit_occurrence	visit_occurrence_sf	pass	yes	
+PREP_RWD_SF_100K	snowflake	condition_occurrence	condition_occurrence_sf	pass	yes	
+PREP_RWD_SF_100K	snowflake	drug_exposure	drug_exposure_sf	pass	yes	
+PREP_RWD_SF_100K	snowflake	procedure_occurrence	procedure_occurrence_sf	pass	yes	
+PREP_RWD_SF_100K	snowflake	device_exposure	device_exposure_sf	pass	yes	
+PREP_RWD_SF_100K	snowflake	measurement	measurement_sf	pass	yes	
+PREP_RWD_SF_100K	snowflake	observation	observation_sf	pass	yes	
+PREP_RWD_SF_100K	snowflake	death	death_sf	pass	yes	
+PREP_RWD_SF_100K	snowflake	location	location_sf	pass	yes	
+PREP_RWD_SF_100K	snowflake	drug_era	drug_era_sf	pass	yes	
+PREP_RWD_SF_100K	snowflake	condition_era	condition_era_sf	pass	yes	
+PREP_RWD_SF_100K	snowflake	concept	concept_sf	pass	yes	
+PREP_RWD_SF_100K	snowflake	concept_ancestor	concept_ancestor_sf	pass	yes	
+PREP_RWD_SF_100K	snowflake	concept_relationship	concept_relationship_sf	pass	-	
 PREP_RWD_DB_1K	databricks	person	person_db	pass	yes	
 PREP_RWD_DB_1K	databricks	observation_period	observation_period_db	pass	yes	
 PREP_RWD_DB_1K	databricks	visit_occurrence	visit_occurrence_db	pass	yes	
-PREP_RWD_DB_1K	databricks	condition_occurrence	condition_occurrence_db	pass	unknown	
+PREP_RWD_DB_1K	databricks	condition_occurrence	condition_occurrence_db	pass	yes	
 PREP_RWD_DB_1K	databricks	drug_exposure	drug_exposure_db	pass	yes	
 PREP_RWD_DB_1K	databricks	procedure_occurrence	procedure_occurrence_db	pass	yes	
 PREP_RWD_DB_1K	databricks	device_exposure	device_exposure_db	pass	yes	
@@ -239,6 +270,7 @@ PREP_RWD_DB_1K	databricks	drug_era	drug_era_db	pass	yes
 PREP_RWD_DB_1K	databricks	condition_era	condition_era_db	pass	yes	
 PREP_RWD_DB_1K	databricks	concept	concept_db	pass	yes	
 PREP_RWD_DB_1K	databricks	concept_ancestor	concept_ancestor_db	pass	yes	
+PREP_RWD_DB_1K	databricks	concept_relationship	concept_relationship_db	pass	-	
 PREP_RWD_RS_1K	redshift	person	person_rs	pass	yes	
 PREP_RWD_RS_1K	redshift	observation_period	observation_period_rs	pass	yes	
 PREP_RWD_RS_1K	redshift	visit_occurrence	visit_occurrence_rs	pass	yes	
@@ -254,6 +286,7 @@ PREP_RWD_RS_1K	redshift	drug_era	drug_era_rs	pass	yes
 PREP_RWD_RS_1K	redshift	condition_era	condition_era_rs	pass	yes	
 PREP_RWD_RS_1K	redshift	concept	concept_rs	pass	yes	
 PREP_RWD_RS_1K	redshift	concept_ancestor	concept_ancestor_rs	pass	yes	
+PREP_RWD_RS_1K	redshift	concept_relationship	concept_relationship_rs	pass	yes	
 DEMO_SF_PREP_OMOP_2M3	snowflake	person	person_sf	pass	yes	
 DEMO_SF_PREP_OMOP_2M3	snowflake	observation_period	observation_period_sf	pass	yes	
 DEMO_SF_PREP_OMOP_2M3	snowflake	visit_occurrence	visit_occurrence_sf	pass	yes	
@@ -269,3 +302,4 @@ DEMO_SF_PREP_OMOP_2M3	snowflake	drug_era	drug_era_sf	pass	yes
 DEMO_SF_PREP_OMOP_2M3	snowflake	condition_era	condition_era_sf	pass	yes	
 DEMO_SF_PREP_OMOP_2M3	snowflake	concept	concept_sf	pass	yes	
 DEMO_SF_PREP_OMOP_2M3	snowflake	concept_ancestor	concept_ancestor_sf	pass	yes	
+DEMO_SF_PREP_OMOP_2M3	snowflake	concept_relationship	concept_relationship_sf	pass	-	

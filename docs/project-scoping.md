@@ -104,6 +104,11 @@ Part 2 is the released v1.1 solution plus one v1.1 demo instance on Snowflake; t
 
 **Owner:** Solution owner (to be named). They are accountable for the solution code in the solution repo (`dataiku/bs-rwd-cohort-discovery`), the library branch pinned in each project, and release testing on all three dialects.
 
+v1.2 characterizes cohorts and extracts patient-level covariates with 11 of FeatureExtraction
+3.14.0's 118 prespecified analyses, a fixed set; choosing presets is reserved for v2.0. Which analyses
+it runs, and what FeatureExtraction's defaults would cost, is in
+[the v1.2 scope](solution_v1-2/scope.md#covariate-presets).
+
 ## Part 3 — Real World Evidence
 
 Part 3 keeps the existing RWE study unchanged in method but rewires its inputs from `DEMO_DB_RWD2` to the upgraded `DEMO_SF_RWD`.

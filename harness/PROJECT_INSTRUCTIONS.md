@@ -3,10 +3,10 @@
 Suite repository for the RWD/RWE solution demo assets on the Dataiku design instance: the OMOP data
 prep projects (Part 1), the RWD Cohort Discovery solution and its demo copy (Part 2), and the Real
 World Evidence demo (Part 3). The solution library lives in `solution/` (moved from
-`dataiku/bs-rwd-cohort-discovery` at `v1-1-2`); DSS pulls it as `python/solution`. The Project
-Setup callbacks are thin wrappers in `app_manifest/tiles/` over `solution/setup/choices.py`;
-`tools/app_manifest.py` inlines that module into each tile, because tiles cannot import the project
-library.
+`dataiku/bs-rwd-cohort-discovery` at `v1-1-2`); DSS pulls it as `python/solution`. Project Setup
+is built by `tools/app_manifest.py` from `app_manifest/tiles/` (Python wrappers, plus HTML and JS for
+the custom tiles). It inlines every `solution.*` module a wrapper imports, because tiles cannot import
+the project library.
 Route documentation tasks through `docs/README.md`.
 
 ## Route before reading
@@ -16,6 +16,9 @@ Route documentation tasks through `docs/README.md`.
   searches. Do not open `.index/dss_snapshot.json` whole; it is large.
 - Scope, personas and business value: `docs/project-scoping.md`. Steps, order and gates:
   `docs/migration-revision-plan.md`. Durable choices: `docs/decisions/DECISION_REGISTER.md`.
+- v1.2 solution revision (E5): scope, owner decisions (OD-nn), work plan and run records are in
+  `docs/solution_v1-2/`; start at its README, which also maps old labels ("R3 decision 6",
+  "step 4 part 5") to the current ids.
 - Live DSS state: the index is a snapshot. When the answer or the change depends on current state,
   confirm with `dku` and say when the snapshot was taken: each project entry has its own
   `fetched_at`, and `SUMMARY.md` names the oldest when a partial refresh left the snapshot mixed.

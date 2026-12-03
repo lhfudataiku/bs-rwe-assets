@@ -1,0 +1,337 @@
+{
+ "inputs": [
+  "concept_ancestor"
+ ],
+ "name": "compute_charlson_concepts",
+ "outputs": [
+  "charlson_concepts"
+ ],
+ "params": {
+  "engineParams": {
+   "containerSelection": {
+    "containerMode": "INHERIT"
+   },
+   "hadoopConfigKeys": [],
+   "hive": {
+    "addDkuUdf": false,
+    "executionEngine": "HIVESERVER2",
+    "hiveconf": [],
+    "inheritConf": "default",
+    "skipPrerunValidate": false
+   },
+   "impala": {
+    "forceStreamMode": true
+   },
+   "maxThreads": 8,
+   "spark": {
+    "executionEngine": "SPARK_SUBMIT",
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true,
+    "readParams": {
+     "autoModeRepartitionInto": 10,
+     "map": {
+      "concept_ancestor": {
+       "repartition": 10
+      }
+     },
+     "mode": "AUTO"
+    },
+    "skipPrerunValidate": false,
+    "sparkConfig": {
+     "conf": [],
+     "inheritConf": "default"
+    },
+    "useGlobalMetastore": false,
+    "useNativeProcessors": true
+   },
+   "sqlPipelineParams": {
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true
+   }
+  }
+ },
+ "payload": {
+  "analysisColumnData": {},
+  "coloring": {
+   "individualColumns": [],
+   "individualColumnsRules": [],
+   "scheme": "MEANING_AND_STATUS",
+   "valueColoringMode": "HASH"
+  },
+  "columnOrder": [],
+  "columnUseScientificNotationByName": {},
+  "columnWidthsByName": {
+   "ANCESTOR_CONCEPT_ID": 158,
+   "ANCESTOR_CONCEPT_ID_copy": 195,
+   "CONCEPT_ID": 120,
+   "DESCENDANT_CONCEPT_ID": 173,
+   "DIAG_CATEGORY_ID": 162,
+   "MAX_LEVELS_OF_SEPARATION": 195,
+   "MIN_LEVELS_OF_SEPARATION": 195,
+   "diag_category_id": 135
+  },
+  "columnsSelection": {
+   "list": [
+    {
+     "d": true,
+     "name": "DIAG_CATEGORY_ID"
+    },
+    {
+     "d": true,
+     "name": "CONCEPT_ID"
+    }
+   ],
+   "mode": "ALL"
+  },
+  "explorationFilters": [],
+  "explorationSampling": {
+   "_refreshTrigger": 0,
+   "autoRefreshSample": false,
+   "selection": {
+    "ascending": true,
+    "filter": {
+     "distinct": false,
+     "enabled": false
+    },
+    "latestPartitionsN": 1,
+    "maxReadUncompressedBytes": -1,
+    "maxRecords": 10000,
+    "maxRecordsForDisplay": -1,
+    "maxStoredBytes": 268435456,
+    "ordering": {
+     "enabled": false,
+     "rules": []
+    },
+    "partitionSelectionMethod": "ALL",
+    "samplingMethod": "HEAD_SEQUENTIAL",
+    "targetRatio": 0.02,
+    "timeout": -1,
+    "withinFirstN": -1
+   }
+  },
+  "exploreUIParams": {
+   "autoRefresh": true
+  },
+  "globalSearchQuery": "",
+  "maxProcessedMemTableBytes": -1,
+  "origin": "PREPARE_RECIPE",
+  "previewMode": "ALL_ROWS",
+  "sorting": [],
+  "steps": [
+   {
+    "alwaysShowComment": false,
+    "disabled": false,
+    "metaType": "PROCESSOR",
+    "params": {
+     "inputColumn": "ANCESTOR_CONCEPT_ID",
+     "outputColumn": "DIAG_CATEGORY_ID"
+    },
+    "preview": false,
+    "type": "ColumnCopier"
+   },
+   {
+    "alwaysShowComment": false,
+    "disabled": false,
+    "metaType": "PROCESSOR",
+    "params": {
+     "appliesTo": "SINGLE_COLUMN",
+     "columns": [
+      "DIAG_CATEGORY_ID"
+     ],
+     "mapping": [
+      {
+       "from": "4329847",
+       "to": "1"
+      },
+      {
+       "from": "316139",
+       "to": "2"
+      },
+      {
+       "from": "321052",
+       "to": "3"
+      },
+      {
+       "from": "381591",
+       "to": "4"
+      },
+      {
+       "from": "434056",
+       "to": "4"
+      },
+      {
+       "from": "4182210",
+       "to": "5"
+      },
+      {
+       "from": "4063381",
+       "to": "6"
+      },
+      {
+       "from": "257628",
+       "to": "7"
+      },
+      {
+       "from": "134442",
+       "to": "7"
+      },
+      {
+       "from": "80800",
+       "to": "7"
+      },
+      {
+       "from": "80809",
+       "to": "7"
+      },
+      {
+       "from": "256197",
+       "to": "7"
+      },
+      {
+       "from": "255348",
+       "to": "7"
+      },
+      {
+       "from": "4247120",
+       "to": "8"
+      },
+      {
+       "from": "4064161",
+       "to": "9"
+      },
+      {
+       "from": "4212540",
+       "to": "9"
+      },
+      {
+       "from": "201820",
+       "to": "10"
+      },
+      {
+       "from": "443767",
+       "to": "11"
+      },
+      {
+       "from": "442793",
+       "to": "11"
+      },
+      {
+       "from": "192606",
+       "to": "12"
+      },
+      {
+       "from": "374022",
+       "to": "12"
+      },
+      {
+       "from": "4030518",
+       "to": "13"
+      },
+      {
+       "from": "443392",
+       "to": "14"
+      },
+      {
+       "from": "4245975",
+       "to": "15"
+      },
+      {
+       "from": "4029488",
+       "to": "15"
+      },
+      {
+       "from": "192680",
+       "to": "15"
+      },
+      {
+       "from": "24966",
+       "to": "15"
+      },
+      {
+       "from": "432851",
+       "to": "16"
+      },
+      {
+       "from": "439727",
+       "to": "17"
+      }
+     ],
+     "matching": "FULL_STRING",
+     "normalization": "EXACT",
+     "output": "",
+     "stopAfterFirstMatch": false,
+     "useDatasetForMapping": false
+    },
+    "preview": false,
+    "type": "FindReplace"
+   },
+   {
+    "alwaysShowComment": false,
+    "disabled": false,
+    "metaType": "PROCESSOR",
+    "params": {
+     "action": "REMOVE_ROW",
+     "expression": "ANCESTOR_CONCEPT_ID == DIAG_CATEGORY_ID"
+    },
+    "preview": false,
+    "type": "FilterOnCustomFormula"
+   },
+   {
+    "alwaysShowComment": false,
+    "disabled": false,
+    "metaType": "PROCESSOR",
+    "params": {
+     "appliesTo": "COLUMNS",
+     "columns": [
+      "ANCESTOR_CONCEPT_ID",
+      "MIN_LEVELS_OF_SEPARATION",
+      "MAX_LEVELS_OF_SEPARATION"
+     ],
+     "keep": false
+    },
+    "preview": false,
+    "type": "ColumnsSelector"
+   },
+   {
+    "alwaysShowComment": false,
+    "disabled": false,
+    "metaType": "PROCESSOR",
+    "params": {
+     "renamings": [
+      {
+       "from": "DESCENDANT_CONCEPT_ID",
+       "to": "CONCEPT_ID"
+      }
+     ]
+    },
+    "preview": false,
+    "type": "ColumnRenamer"
+   }
+  ],
+  "vizSampling": {
+   "_refreshTrigger": 0,
+   "autoRefreshSample": false,
+   "selection": {
+    "ascending": true,
+    "filter": {
+     "distinct": false,
+     "enabled": false
+    },
+    "latestPartitionsN": 1,
+    "maxReadUncompressedBytes": -1,
+    "maxRecords": -1,
+    "ordering": {
+     "enabled": false,
+     "rules": []
+    },
+    "partitionSelectionMethod": "ALL",
+    "samplingMethod": "FULL",
+    "targetRatio": 0.02,
+    "useMemTable": false,
+    "withinFirstN": -1
+   }
+  }
+ },
+ "type": "shaker",
+ "zone": "Covariates: Clinical Concepts"
+}

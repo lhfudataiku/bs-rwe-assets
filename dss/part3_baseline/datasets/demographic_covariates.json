@@ -1,0 +1,26 @@
+{
+ "description": "",
+ "managed": true,
+ "name": "demographic_covariates",
+ "schema": [
+  {
+   "name": "PERSON_ID",
+   "type": "bigint"
+  },
+  {
+   "name": "OBSERVATION_PERIOD_START_DATE",
+   "type": "dateonly"
+  },
+  {
+   "maxLength": 419000,
+   "name": "COVARIATE",
+   "type": "string"
+  },
+  {
+   "name": "CONCEPT_ID",
+   "type": "bigint"
+  }
+ ],
+ "type": "Snowflake",
+ "zone": "Covariates: Demography"
+}

@@ -51,7 +51,8 @@
           "drug_era": "CDM_DRUG_ERA_1k",
           "condition_era": "CDM_CONDITION_ERA_1k",
           "concept": "concept",
-          "concept_ancestor": "concept_ancestor"
+          "concept_ancestor": "concept_ancestor",
+          "concept_relationship": "concept_relationship"
         },
         "redshift": {
           "person": "CDM_PERSON_rs",
@@ -68,7 +69,8 @@
           "drug_era": "CDM_DRUG_ERA_rs",
           "condition_era": "CDM_CONDITION_ERA_rs",
           "concept": "concept_rs",
-          "concept_ancestor": "concept_ancestor_rs"
+          "concept_ancestor": "concept_ancestor_rs",
+          "concept_relationship": null
         },
         "databricks": {
           "person": "CDM_PERSON_db",
@@ -85,7 +87,8 @@
           "drug_era": "CDM_DRUG_ERA_db",
           "condition_era": "CDM_CONDITION_ERA_db",
           "concept": "concept_for_db",
-          "concept_ancestor": "concept_ancestor_db"
+          "concept_ancestor": "concept_ancestor_db",
+          "concept_relationship": null
         },
         "snowflake": {
           "person": "CDM_PERSON_sf",
@@ -102,7 +105,8 @@
           "drug_era": "CDM_DRUG_ERA_sf",
           "condition_era": "CDM_CONDITION_ERA_sf",
           "concept": "concept_sf",
-          "concept_ancestor": "concept_ancestor_sf"
+          "concept_ancestor": "concept_ancestor_sf",
+          "concept_relationship": "concept_relationship_sf"
         }
       }
     },
@@ -138,7 +142,8 @@
           "drug_era": "CDM_DRUG_ERA_1k",
           "condition_era": "CDM_CONDITION_ERA_1k",
           "concept": "concept",
-          "concept_ancestor": "concept_ancestor"
+          "concept_ancestor": "concept_ancestor",
+          "concept_relationship": "concept_relationship"
         }
       }
     },
@@ -174,7 +179,8 @@
           "drug_era": "CDM_DRUG_ERA_1k",
           "condition_era": "CDM_CONDITION_ERA_1k",
           "concept": "concept_db",
-          "concept_ancestor": "concept_ancestor"
+          "concept_ancestor": "concept_ancestor",
+          "concept_relationship": "concept_relationship"
         }
       }
     },
@@ -213,7 +219,8 @@
           "drug_era": "drug_era_100k_sf",
           "condition_era": "condition_era_100k_sf",
           "concept": "concept_sf",
-          "concept_ancestor": "concept_ancestor_sf"
+          "concept_ancestor": "concept_ancestor_sf",
+          "concept_relationship": "concept_relationship_sf"
         },
         "s3": {
           "person": "person_100k_db",
@@ -230,7 +237,8 @@
           "drug_era": "drug_era_100k_db",
           "condition_era": "condition_era_100k_db",
           "concept": "concept",
-          "concept_ancestor": null
+          "concept_ancestor": null,
+          "concept_relationship": null
         }
       }
     },
@@ -267,7 +275,8 @@
           "drug_era": "drug_era_2_3_pc_db",
           "condition_era": "condition_era_2_3_pc_db",
           "concept": "concept_db",
-          "concept_ancestor": "concept_ancestor_db"
+          "concept_ancestor": "concept_ancestor_db",
+          "concept_relationship": "concept_relationship_db"
         }
       }
     },
@@ -303,7 +312,8 @@
           "drug_era": "drug_era_db",
           "condition_era": "condition_era_db",
           "concept": "concept_db",
-          "concept_ancestor": "concept_ancestor_db"
+          "concept_ancestor": "concept_ancestor_db",
+          "concept_relationship": "concept_relationship_db"
         }
       }
     },
@@ -339,7 +349,8 @@
           "drug_era": "drug_era_2_3_pc_db",
           "condition_era": "condition_era_2_3_pc_db",
           "concept": "concept_db",
-          "concept_ancestor": "concept_ancestor_db"
+          "concept_ancestor": "concept_ancestor_db",
+          "concept_relationship": "concept_relationship_db"
         }
       }
     },
@@ -349,10 +360,10 @@
       "role": "release",
       "sample_size": "1K",
       "connections": [
-        "managed-snowflake"
+        "bs-snowflake"
       ],
       "upstream": [
-        "SYNPUFOMOP1KDATAPREPRWDV11"
+        "PREP_RWD_SF_1K"
       ],
       "owner": "solution",
       "personas": [
@@ -361,8 +372,8 @@
       ],
       "library": {
         "python/solution": {
-          "branch": "v1-2",
-          "hash": "a7d922a3304ef8e28536854198b032d8a1e6e756"
+          "branch": "solution-revision-v1-2",
+          "hash": "933ea82ee2"
         },
         "python/ds_common": {
           "branch": "v2-3-1",
@@ -466,17 +477,17 @@
       "role": "scratch",
       "sample_size": "1K",
       "connections": [
-        "bs-snowflake"
+        "redshift-solutions"
       ],
       "upstream": [
-        "SYNPUFOMOP1KDATAPREPRWDV11"
+        "PREP_RWD_RS_1K"
       ],
       "owner": "solution",
       "personas": [],
       "library": {
         "python/solution": {
-          "branch": "",
-          "hash": "a7794f0"
+          "branch": "solution-revision-v1-2",
+          "hash": "b940bbcae7"
         }
       },
       "lifecycle": "active",
@@ -516,7 +527,8 @@
           "drug_era": "drug_era",
           "condition_era": "condition_era",
           "concept": "concept",
-          "concept_ancestor": "concept_ancestor"
+          "concept_ancestor": "concept_ancestor",
+          "concept_relationship": "concept_relationship"
         }
       }
     },
@@ -553,7 +565,8 @@
           "drug_era": "drug_era",
           "condition_era": "condition_era",
           "concept": "concept",
-          "concept_ancestor": "concept_ancestor"
+          "concept_ancestor": "concept_ancestor",
+          "concept_relationship": "concept_relationship"
         }
       }
     },
@@ -590,7 +603,8 @@
           "drug_era": "drug_era",
           "condition_era": "condition_era",
           "concept": "concept",
-          "concept_ancestor": "concept_ancestor"
+          "concept_ancestor": "concept_ancestor",
+          "concept_relationship": "concept_relationship"
         }
       }
     },
@@ -628,7 +642,47 @@
           "drug_era": "drug_era_sf",
           "condition_era": "condition_era_sf",
           "concept": "concept_sf",
-          "concept_ancestor": "concept_ancestor_sf"
+          "concept_ancestor": "concept_ancestor_sf",
+          "concept_relationship": "concept_relationship_sf"
+        }
+      }
+    },
+    {
+      "key": "PREP_RWD_SF_100K",
+      "part": 1,
+      "role": "variant",
+      "sample_size": "100K",
+      "connections": [
+        "bs-snowflake"
+      ],
+      "upstream": [
+        "PREP_RWD_S3_100K"
+      ],
+      "owner": "data-foundation",
+      "personas": [
+        "solution-developer"
+      ],
+      "library": null,
+      "lifecycle": "active",
+      "decision": "Created 2026-11-30 for the v1.2 preset revision (W4b, OD-46): sync-only Snowflake variant of PREP_RWD_S3_100K on bs-snowflake, built like PREP_RWD_SF_1K (DEC-RWD-002, DEC-RWD-005); 15 shared-in tables, 15 sync recipes to <omop_table>_sf. Columns upper case, as in the 100K canonical tables",
+      "omop_sets": {
+        "snowflake": {
+          "person": "person_sf",
+          "observation_period": "observation_period_sf",
+          "visit_occurrence": "visit_occurrence_sf",
+          "condition_occurrence": "condition_occurrence_sf",
+          "drug_exposure": "drug_exposure_sf",
+          "procedure_occurrence": "procedure_occurrence_sf",
+          "device_exposure": "device_exposure_sf",
+          "measurement": "measurement_sf",
+          "observation": "observation_sf",
+          "death": "death_sf",
+          "location": "location_sf",
+          "drug_era": "drug_era_sf",
+          "condition_era": "condition_era_sf",
+          "concept": "concept_sf",
+          "concept_ancestor": "concept_ancestor_sf",
+          "concept_relationship": "concept_relationship_sf"
         }
       }
     },
@@ -638,7 +692,7 @@
       "role": "variant",
       "sample_size": "1K",
       "connections": [
-        "bs-databricks"
+        "bs-databricks-per-user"
       ],
       "upstream": [
         "PREP_RWD_S3_1K"
@@ -666,7 +720,8 @@
           "drug_era": "drug_era_db",
           "condition_era": "condition_era_db",
           "concept": "concept_db",
-          "concept_ancestor": "concept_ancestor_db"
+          "concept_ancestor": "concept_ancestor_db",
+          "concept_relationship": "concept_relationship_db"
         }
       }
     },
@@ -704,7 +759,8 @@
           "drug_era": "drug_era_rs",
           "condition_era": "condition_era_rs",
           "concept": "concept_rs",
-          "concept_ancestor": "concept_ancestor_rs"
+          "concept_ancestor": "concept_ancestor_rs",
+          "concept_relationship": "concept_relationship_rs"
         }
       }
     },
@@ -742,7 +798,8 @@
           "drug_era": "drug_era_sf",
           "condition_era": "condition_era_sf",
           "concept": "concept_sf",
-          "concept_ancestor": "concept_ancestor_sf"
+          "concept_ancestor": "concept_ancestor_sf",
+          "concept_relationship": "concept_relationship_sf"
         }
       }
     }

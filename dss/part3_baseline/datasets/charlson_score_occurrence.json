@@ -1,0 +1,51 @@
+{
+ "description": "",
+ "managed": true,
+ "name": "charlson_score_occurrence",
+ "schema": [
+  {
+   "name": "CONDITION_ERA_ID",
+   "type": "int"
+  },
+  {
+   "name": "PERSON_ID",
+   "type": "int"
+  },
+  {
+   "maxLength": 419000,
+   "name": "CONDITION_ERA_START_DATE",
+   "type": "dateonly"
+  },
+  {
+   "maxLength": 419000,
+   "name": "CONDITION_ERA_END_DATE",
+   "type": "dateonly"
+  },
+  {
+   "name": "CONDITION_OCCURRENCE_COUNT",
+   "type": "int"
+  },
+  {
+   "maxLength": 4194304,
+   "name": "DIAG_CATEGORY_ID",
+   "type": "int"
+  },
+  {
+   "maxLength": 4194304,
+   "name": "CONCEPT_ID",
+   "type": "int"
+  },
+  {
+   "maxLength": 16777216,
+   "name": "DIAG_CATEGORY_NAME",
+   "type": "string"
+  },
+  {
+   "maxLength": 4194304,
+   "name": "WEIGHT",
+   "type": "double"
+  }
+ ],
+ "type": "Snowflake",
+ "zone": "Covariates: Clinical Concepts"
+}

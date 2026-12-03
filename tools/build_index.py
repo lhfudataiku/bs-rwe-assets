@@ -64,11 +64,12 @@ BASELINE = os.path.join(ROOT, "registry", "known_issues.json")
 sys.path.insert(0, ROOT)
 from solution.schema.cdm_schema import CDM_SCHEMA  # noqa: E402
 
-# The 15 tables the solution maps (v1.1 omop_cdm_standard_tables_import + the vocabulary import).
+# The 16 tables the solution maps (v1.1 omop_cdm_standard_tables_import + the vocabulary import;
+# concept_relationship since v1.2, OD-50).
 OMOP_TABLES = [
     "person", "observation_period", "visit_occurrence", "condition_occurrence", "drug_exposure",
     "procedure_occurrence", "device_exposure", "measurement", "observation", "death", "location",
-    "drug_era", "condition_era", "concept", "concept_ancestor",
+    "drug_era", "condition_era", "concept", "concept_ancestor", "concept_relationship",
 ]
 ROLES = {"canonical", "variant", "release", "demo", "scratch"}
 LIFECYCLES = {"active", "retiring", "planned", "deleted", "archived"}
@@ -116,8 +117,8 @@ def load_registry():
             errors.append("%s: owner %r" % (key, p["owner"]))
         for name, tables in p["omop_sets"].items():
             if set(tables) != set(OMOP_TABLES) or not all(v is None or isinstance(v, str) for v in tables.values()):
-                errors.append("%s/%s: OMOP set must map exactly the 15 tables (diff %s)"
-                              % (key, name, sorted(set(tables) ^ set(OMOP_TABLES))))
+                errors.append("%s/%s: OMOP set must map exactly the %d tables (diff %s)"
+                              % (key, name, len(OMOP_TABLES), sorted(set(tables) ^ set(OMOP_TABLES))))
     for key in reg.get("out_of_scope", {}):
         if key in seen:
             errors.append("%s: both registered and out of scope" % key)
@@ -886,13 +887,13 @@ def analyse(reg, snap):
                 rows["schema"].append({"project": key, "omop_set": set_name, "omop_table": t,
                                        "dataset": name or "", "result": result, "built": built, "reason": reason})
             if absent:
-                issue("SET_INCOMPLETE:%s:%s" % (key, set_name), key, "%d/15 datasets missing: %s" % (len(absent), ", ".join(absent)))
+                issue("SET_INCOMPLETE:%s:%s" % (key, set_name), key, "%d/%d datasets missing: %s" % (len(absent), len(OMOP_TABLES), ", ".join(absent)))
             if fails:
-                issue("SCHEMA_FAIL:%s:%s" % (key, set_name), key, "%d/15 tables fail v1.1: %s" % (len(fails), ", ".join(fails)))
+                issue("SCHEMA_FAIL:%s:%s" % (key, set_name), key, "%d/%d tables fail v1.1: %s" % (len(fails), len(OMOP_TABLES), ", ".join(fails)))
             if unbuilt:
-                issue("UNBUILT:%s:%s" % (key, set_name), key, "%d/15 tables have no data: %s" % (len(unbuilt), ", ".join(unbuilt)))
+                issue("UNBUILT:%s:%s" % (key, set_name), key, "%d/%d tables have no data: %s" % (len(unbuilt), len(OMOP_TABLES), ", ".join(unbuilt)))
             if unknown:
-                issue("UNREADABLE:%s:%s" % (key, set_name), key, "%d/15 tables could not be read" % len(unknown))
+                issue("UNREADABLE:%s:%s" % (key, set_name), key, "%d/%d tables could not be read" % (len(unknown), len(OMOP_TABLES)))
 
         # lineage.tsv (1): the prep project each consumer names, in each variable scope.
         for scope in ("standard", "local"):
@@ -907,7 +908,7 @@ def analyse(reg, snap):
                 issue("PREP_KEY_DANGLING:%s:%s" % (key, scope), key,
                       "%s variable data_preparation_project_key names %s, which is not on DSS" % (scope, ref))
 
-        # lineage.tsv (2): the 15 table variables, resolved against the effective prep project.
+        # lineage.tsv (2): the table variables, resolved against the effective prep project.
         prep = ev.get("data_preparation_project_key")
         if prep:
             bad = []
@@ -1045,7 +1046,7 @@ def summary(reg, snap, data, baseline):
         "| --- | --- | --- | --- |",
     ]
     for (proj, set_name), (passed, built) in sorted(sets.items()):
-        lines.append("| `%s` | %s | %d/15 | %d/15 |" % (proj, set_name, passed, built))
+        lines.append("| `%s` | %s | %d/%d | %d/%d |" % (proj, set_name, passed, len(OMOP_TABLES), built, len(OMOP_TABLES)))
     lines += ["", "## Issues", "", "| Issue | Status | Plan | Detail |", "| --- | --- | --- | --- |"]
     for i in issues:
         lines.append("| `%s` | %s | %s | %s |" % (i["id"], i["status"], i["plan"], i["detail"].replace("|", "/")))

@@ -1,0 +1,22 @@
+{
+ "description": "",
+ "managed": true,
+ "name": "condition_groups",
+ "schema": [
+  {
+   "name": "ANCESTOR_CONCEPT_ID",
+   "type": "int"
+  },
+  {
+   "name": "DESCENDANT_CONCEPT_ID",
+   "type": "int"
+  },
+  {
+   "maxLength": 65000,
+   "name": "CONCEPT_NAME",
+   "type": "string"
+  }
+ ],
+ "type": "Snowflake",
+ "zone": "Covariates: Clinical Concepts"
+}

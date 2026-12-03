@@ -1,0 +1,36 @@
+{
+ "description": "",
+ "managed": true,
+ "name": "visit_occurrence_labeled",
+ "schema": [
+  {
+   "name": "VISIT_OCCURRENCE_ID",
+   "type": "int"
+  },
+  {
+   "name": "PERSON_ID",
+   "type": "int"
+  },
+  {
+   "name": "VISIT_CONCEPT_ID",
+   "type": "int"
+  },
+  {
+   "maxLength": 4194304,
+   "name": "VISIT_START_DATE",
+   "type": "dateonly"
+  },
+  {
+   "maxLength": 4194304,
+   "name": "VISIT_END_DATE",
+   "type": "dateonly"
+  },
+  {
+   "maxLength": 65000,
+   "name": "CONCEPT_NAME",
+   "type": "string"
+  }
+ ],
+ "type": "Snowflake",
+ "zone": "Covariates: Clinical Concepts"
+}

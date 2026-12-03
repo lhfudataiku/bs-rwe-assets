@@ -1,0 +1,27 @@
+{
+ "description": "",
+ "managed": true,
+ "name": "snomed_clinical",
+ "schema": [
+  {
+   "name": "ANCESTOR_CONCEPT_ID",
+   "type": "int"
+  },
+  {
+   "name": "CONCEPT_ID",
+   "type": "int"
+  },
+  {
+   "maxLength": 65000,
+   "name": "CONCEPT_NAME",
+   "type": "string"
+  },
+  {
+   "maxLength": 65000,
+   "name": "DOMAIN_ID",
+   "type": "string"
+  }
+ ],
+ "type": "Snowflake",
+ "zone": "Covariates: Clinical Concepts"
+}

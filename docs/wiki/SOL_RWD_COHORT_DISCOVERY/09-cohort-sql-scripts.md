@@ -1,8 +1,9 @@
-This flow zone stores the uploaded OMOP CDM table name variation mapping file, original cohort scripts, and cohort metadata. It also includes mapping cohort scripts with table paths and populating the OMOP table 'cohort_definition.'
+This flow zone stores the uploaded cohort SQL scripts and registers them: it writes the scripts the project runs and populates the OMOP table 'cohort_definition'. It is run from [Cohort Ingestion](article:29), **Upload and Register Cohort SQL Scripts**.
 
-![flow-cohort-scripts.png](oGbgeVSzNJVl)
+![Flow cohort sql scripts](98OSJvJZVzGG)
 
-- [OMOP CDM table variables mapping](managed_folder:4ktqvA1F) folder saves the uploaded custom table names mapping json files
-- [Original Scripts](managed_folder:PqOBn6B3) folder stores all uploaded original cohort SQL scripts
-- [cohort_metadata](dataset:cohort_metadata) saves the uploaded cohort metadata
-- [Mapped Scripts](managed_folder:lMM00YKr) folder stores all the mapped cohort SQL scripts in the format of which the DSS can execute. 
+- [Original Scripts](managed_folder:PqOBn6B3) folder stores every uploaded cohort SQL script.
+- [register_cohorts](recipe:register_cohorts), a Python recipe, registers the batch saved in Project Setup's **Register cohorts** table. It checks the whole batch against the data first; if any check fails, it writes nothing and lists every problem. Names and descriptions are written in-database as escaped SQL literals, so quotes in them do no harm. Its outputs:
+  - [Written Scripts](managed_folder:lMM00YKr) folder stores each registered script with its table names replaced by this project's tables, one per cohort, in the form the project runs.
+  - [cohort_definition](dataset:cohort_definition), the OMOP results table of registered cohorts: id, name, description, and the script each cohort was written from.
+  - [uploaded_cohort_definition](dataset:uploaded_cohort_definition) holds the last written batch, which the [Cohorts](article:13) zone builds.

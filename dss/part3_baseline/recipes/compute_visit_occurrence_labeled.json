@@ -1,0 +1,168 @@
+{
+ "inputs": [
+  "visit_occurrence",
+  "concept"
+ ],
+ "name": "compute_visit_occurrence_labeled",
+ "outputs": [
+  "visit_occurrence_labeled"
+ ],
+ "params": null,
+ "payload": {
+  "computedColumns": [],
+  "enableAutoCastInJoinConditions": false,
+  "engineParams": {
+   "containerSelection": {
+    "containerMode": "INHERIT"
+   },
+   "hive": {
+    "addDkuUdf": false,
+    "executionEngine": "HIVESERVER2",
+    "hiveconf": [],
+    "inheritConf": "default",
+    "skipPrerunValidate": false
+   },
+   "impala": {
+    "forceStreamMode": true
+   },
+   "lowerCaseSchemaIfEngineRequiresIt": true,
+   "sparkSQL": {
+    "executionEngine": "SPARK_SUBMIT",
+    "overwriteOutputSchema": false,
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true,
+    "readParams": {
+     "autoModeRepartitionInto": 10,
+     "map": {},
+     "mode": "AUTO"
+    },
+    "skipPrerunValidate": false,
+    "sparkConfig": {
+     "conf": [],
+     "inheritConf": "default"
+    },
+    "useGlobalMetastore": false
+   },
+   "sqlPipelineParams": {
+    "pipelineAllowMerge": true,
+    "pipelineAllowStart": true
+   }
+  },
+  "joins": [
+   {
+    "conditionsMode": "AND",
+    "on": [
+     {
+      "column1": {
+       "name": "VISIT_CONCEPT_ID",
+       "table": 0
+      },
+      "column2": {
+       "name": "CONCEPT_ID",
+       "table": 1
+      },
+      "dateDiffUnit": "SECOND",
+      "type": "EQ"
+     }
+    ],
+    "outerJoinOnTheLeft": true,
+    "table1": 0,
+    "table2": 1,
+    "type": "LEFT"
+   }
+  ],
+  "postFilter": {
+   "$status": {
+    "schema": {
+     "columns": [
+      {
+       "name": "VISIT_OCCURRENCE_ID",
+       "type": "int"
+      },
+      {
+       "name": "PERSON_ID",
+       "type": "int"
+      },
+      {
+       "name": "VISIT_CONCEPT_ID",
+       "type": "int"
+      },
+      {
+       "maxLength": 4194304,
+       "name": "VISIT_START_DATE",
+       "type": "date"
+      },
+      {
+       "maxLength": 4194304,
+       "name": "VISIT_END_DATE",
+       "type": "date"
+      },
+      {
+       "maxLength": 419000,
+       "name": "CONCEPT_NAME",
+       "type": "string"
+      }
+     ],
+     "userModified": false
+    }
+   }
+  },
+  "resolvedSelectedColumns": [],
+  "selectedColumns": [
+   {
+    "name": "VISIT_OCCURRENCE_ID",
+    "table": 0,
+    "type": "int"
+   },
+   {
+    "name": "PERSON_ID",
+    "table": 0,
+    "type": "int"
+   },
+   {
+    "name": "VISIT_CONCEPT_ID",
+    "table": 0,
+    "type": "int"
+   },
+   {
+    "name": "VISIT_START_DATE",
+    "table": 0,
+    "type": "date"
+   },
+   {
+    "name": "VISIT_END_DATE",
+    "table": 0,
+    "type": "date"
+   },
+   {
+    "name": "CONCEPT_NAME",
+    "table": 1,
+    "type": "string"
+   }
+  ],
+  "virtualInputs": [
+   {
+    "computedColumns": [],
+    "index": 0,
+    "originLabel": "visit_occurrence",
+    "outputColumnsSelectionMode": "MANUAL",
+    "preFilter": {
+     "distinct": false,
+     "enabled": false
+    }
+   },
+   {
+    "computedColumns": [],
+    "index": 1,
+    "originLabel": "concept",
+    "outputColumnsSelectionMode": "MANUAL",
+    "preFilter": {
+     "distinct": false,
+     "enabled": false
+    }
+   }
+  ]
+ },
+ "type": "join",
+ "zone": "Covariates: Clinical Concepts"
+}
