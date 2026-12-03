@@ -105,7 +105,7 @@ class Apply(unittest.TestCase):
         # OD-47, OD-49: one native multiselect per domain, defaults the Part 3 set, no custom code.
         from solution.setup.extraction import ANALYSES, DOMAINS
         choose = by_title(self.m, "Choose Patient Covariates")
-        self.assertIn("710", choose["sectionText"])  # OD-53
+        self.assertIn("SYNPUF", choose["sectionText"])  # OD-53; the details are in the wiki
         params = [t["params"] for t in choose["tiles"]]
         self.assertTrue(all(len(p) == 1 and p[0]["type"] == "MULTISELECT" for p in params))
         self.assertTrue(all(not t.get("module") and not t.get("python") for t in choose["tiles"]))
@@ -120,7 +120,9 @@ class Apply(unittest.TestCase):
         self.assertEqual([t.get("module") or t.get("scenarioId") or t.get("prompt") for t in extract],
                          ["extraction_batch", "Extract_Patient_Covariates", "Review Extraction Log"])
         self.assertIn("/datasets/patient_cov_log/explore/", extract[2]["html"])
-        self.assertIn("patient_cov_ref", by_title(self.m, "Extract Patient Covariates")["sectionText"])
+        self.assertIn("granted access", by_title(self.m, "Extract Patient Covariates")["sectionText"])
+        for s in self.m["homepageSections"]:  # the solution names no demo project
+            self.assertNotIn("Real World Evidence", s.get("sectionText", ""))
         omop = by_title(self.m, "Connect OMOP")["tiles"]
         self.assertEqual(omop[3]["scenarioId"], "IMPORTDATASETSFROMDATAPREPPROJECT")
         self.assertNotIn("mapping file", by_title(self.m, "**Pipeline Configuration** (One-time)")["sectionText"])

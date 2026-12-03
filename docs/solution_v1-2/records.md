@@ -1713,6 +1713,21 @@ TMP keeps its copies until D3 step 6.*
   layout passes `dku dashboard validate`. `dku insight validate` flags the statistics table, as it
   flags the live Race table: a false positive for tables with a row dimension. The dashboard before
   the change is in the backups folder.
+- **Setup texts of the two parts (owner's review, 2026-12-03).** The headings **Cohort
+  Characterization** and **Patient Covariates** and the sections Characterize Cohorts, Choose Patient
+  Covariates and Extract Patient Covariates were rewritten in plain language: what each part is for,
+  what it needs, then short steps. Characterization is the cohort overview, for validation and for
+  discussion between the clinical and analytic teams. Patient Covariates prepares per-entry data for
+  analyses outside the project. The two are independent after Build Cohorts. The **Cohort
+  Ingestion** heading now points to both. Technical details (analysis ids, dataset names, parallel
+  runs, status labels) moved to the wiki, and the RWE demo wording was dropped. A test checks that
+  no section names the demo. Applied to SOL from a fresh fetch (the earlier Setup is in the backups
+  folder); `--check` matches.
+- **Who uses the solution (owner, 2026-12-03).** The data and informatics team is the only user.
+  The solution grants no access to analytic teams: they receive only the curated cohorts and
+  covariates of their study, through access granted outside the solution. Version 1.2 prepares for
+  the v2 governance framework. The wiki drafts say so (01, 24, 29, 30, 22, 27), and the RWE demo
+  wording is gone from them.
 - **Drafts.** 20 articles revised, 6 new, 7 retired, written locally from the as-built records
   (see [wiki-revision.md](wiki-revision.md)). Charlson's N was checked on SOL (open point 6).
 

@@ -789,8 +789,9 @@ _pending_ are confirmed or reworded after W4b.12. The date and the label are ope
     - "Patient Covariates" (`PTAOC4z`): "one dataset per preset", stale after W4b.10.
 
     Revising them is a DSS change, to name in W5 with the wiki push.
-14. *Decided 2026-12-03: 22 says the extract is available and can be shared to an analysis
-    project; no sharing is set up in 1.2.* **Sharing the extract to Part 3** ([W4b for the owner](workplan.md#w4b-for-the-owner)). 22
+14. *Decided 2026-12-03, then refined the same day: the data and informatics team is the only
+    user; the extract is made accessible only to the analytic team granted access, never by the
+    solution itself (preparation for the v2 governance framework); no access is granted in 1.2.* **Sharing the extract to Part 3** ([W4b for the owner](workplan.md#w4b-for-the-owner)). 22
     says "shared" only if the sharing is done in W5 or D1.
 15. **Screenshots.** About 30 images are stale (Setup, flow, scenarios, dashboard). Take them in the
     owner's browser after W4b.10. Remove test cohorts 4 and 8 (`step3_quote_test.sql`,

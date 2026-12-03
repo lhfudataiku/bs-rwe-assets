@@ -1,5 +1,5 @@
 # Patient Covariates
-A stand-alone part of the [Project Setup](article:8), run on request for the cohorts a study needs. It extracts the covariates of every entry of the chosen cohorts into datasets that an analysis can use downstream, for example a propensity model or an outcome analysis.
+Prepares data for analyses outside this project. Where [Cohort Characterization](article:NEW-29) summarizes a cohort, this part writes the covariates of each patient entry in it, for example as the input of a propensity model or an outcome analysis. The data and informatics team runs it for the cohorts a study needs; the datasets are what an analytic team receives once it is granted access. The analytic team does not use this project.
 
 - **Complete cohorts.** Every entry of a cohort is extracted: there is no sampling, matching or trimming, and no minimum cell count.
 - **Separate from the characterization.** The extract reads the **cohort** table and the OMOP tables. It never changes **cohort** or the results of [Cohort Characterization](article:NEW-29).
@@ -24,7 +24,7 @@ This section has nine tiles, one per domain. Each tile is a multi-select list of
 | Risk scores | 901–904 | 901 Charlson index | [patient_cov_risk_score](dataset:patient_cov_risk_score) |
 | Visits | 923, 925 | 923 and 925 visit counts, 365 and 30 days | [patient_cov_visit](dataset:patient_cov_visit) |
 
-The defaults are the set the Real World Evidence demo uses. A domain with nothing selected writes nothing.
+Each tile starts with a default selection. A domain with nothing selected writes nothing.
 
 The choice applies to extracts only. The characterization always runs all 35 analyses.
 
@@ -81,7 +81,7 @@ One run covers the whole batch. Nothing clears the batch: an analysis stays pend
 Extracts are kept until you redo them. The datasets are described in [Output Datasets](article:26), and the recipes in [Patient Covariates Zone](article:NEW-33).
 
 <div class="alert">
-⚠️ The extract holds patient-level rows with no minimum cell count. Anyone who can read this project can read them. Keep the datasets internal. They can be shared to an analysis project; no sharing is set up in this release.
+⚠️ The extract holds patient-level rows with no minimum cell count. Anyone who can read this project can read them. Keep the datasets internal: make them accessible only to the analytic team granted access to the study. No access is granted in this release.
 </div>
 
 ### Run time

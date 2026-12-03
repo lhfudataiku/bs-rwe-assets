@@ -1,4 +1,4 @@
-This Solution creates output datasets that other projects can read for further analysis. Any of them can be shared to an analysis project with DSS's standard sharing. No sharing is set up in this release.
+This Solution creates output datasets that other projects can read for further analysis. They are made accessible only to the teams granted access, never by this solution itself. No access is granted in this release.
 
 ## OMOP Results Schema
 The OMOP results schema tables [cohort](dataset:cohort) and [cohort_definition](dataset:cohort_definition) are in the zone [Cohorts](flow_zone:UhRhvSG). They store and index the cohorts built through the project setup, and can be used in later RWD/RWE analyses. [cohort_building_log](dataset:cohort_building_log) is their log: one row per cohort build, with its count, status and error. These datasets are the products of [Cohort Ingestion](article:29).
@@ -41,11 +41,11 @@ One dataset per domain:
 [patient_cov_log](dataset:patient_cov_log) has one row per cohort and domain run: `RUN_TIMESTAMP`, `COHORT_DEFINITION_ID`, `BUILD_TIMESTAMP`, `DOMAIN`, `ANALYSIS_IDS`, `ENTRY_COUNT`, `ROW_COUNT`, `STATUS`, `ERROR`, `SECONDS`. It is the run log and stays in this project.
 
 <div class="alert">
-⚠️ The patient-level extract has <b>no minimum cell count</b>. Every entry of a cohort is extracted, rare covariates included, so the datasets are patient-level data. Share them only with projects whose users may see patient-level data, and do not export them outside the instance.
+⚠️ The patient-level extract has <b>no minimum cell count</b>. Every entry of a cohort is extracted, rare covariates included, so the datasets are patient-level data. Make them accessible only to the analytic team granted access to the study, and do not export them outside the instance.
 </div>
 
 > 📷 Screenshot pending: the Patient Covariates zones in the flow
 
 ## Removed in version 1.2
-- **Clinical covariates.** The zones "Covariates: Demography" and "Covariates: Clinical Concepts" and their five tables (person_location_joined, charlson_score_occurrence, condition_group_occurrence, drug_class_exposure, visit_occurrence_labeled) were removed from the solution. They now belong to the Real World Evidence demo's baseline project. Use the patient-level covariates instead.
+- **Clinical covariates.** The zones "Covariates: Demography" and "Covariates: Clinical Concepts" and their five tables (person_location_joined, charlson_score_occurrence, condition_group_occurrence, drug_class_exposure, visit_occurrence_labeled) were removed from the solution. Use the patient-level covariates instead.
 - **Cohort feature tables.** The four datasets cohort_demographics, cohort_visit_events, cohort_condition_group_events and cohort_drug_group_events, built for one selected cohort, no longer exist. Use the patient-level covariates instead.

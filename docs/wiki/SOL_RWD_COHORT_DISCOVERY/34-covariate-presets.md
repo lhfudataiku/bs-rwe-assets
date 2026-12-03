@@ -17,7 +17,7 @@ Windows are counted in days relative to the index date, the cohort start date of
 A covariate id is the concept id × 1000 + the analysis id, so its last three digits name the analysis.
 
 ## Analyses by domain
-*Type*: binary covariates are present or absent for an entry; continuous ones have a value (a count, a number of days, a score). *FeatureExtraction default*: switched on by default in FeatureExtraction. *Extract default*: selected when the Setup tiles are first shown; this is the set the Real World Evidence demo uses.
+*Type*: binary covariates are present or absent for an entry; continuous ones have a value (a count, a number of days, a score). *FeatureExtraction default*: switched on by default in FeatureExtraction. *Extract default*: selected when the Setup tiles are first shown.
 
 ### Demographics (patient_cov_demographics)
 | Id | Analysis | Window | Type | FeatureExtraction default | Extract default |

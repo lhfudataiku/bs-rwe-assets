@@ -27,7 +27,7 @@ Describe each built cohort and compare it with the population. [Cohort Character
 ## 4. Patient Covariates (on request, per study)
 Extract the covariates of every entry of the cohorts a study needs. [Patient Covariates](article:NEW-30)
 
-1. **Choose Patient Covariates**: pick the analyses per domain in the nine selection tiles. They start with the set the Real World Evidence demo uses. See [Covariate Presets](article:NEW-34).
+1. **Choose Patient Covariates**: pick the analyses per domain in the nine selection tiles. See [Covariate Presets](article:NEW-34).
 2. **Extract Patient Covariates**: tick *In batch* for the cohorts in **Extraction batch**, click **Save batch**, then **Extract patient covariates**. The nine domains run in parallel. An analysis already extracted for a cohort is redone only with *Replace*.
 
 # Dashboard: Cohort Characterization

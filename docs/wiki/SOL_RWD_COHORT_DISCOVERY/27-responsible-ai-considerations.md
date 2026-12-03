@@ -18,7 +18,7 @@ Moreover, patient cohorts created from this solution should be used to promote a
 
 ### Privacy
 - Aggregates shown in the dashboard or stored by the characterization apply a minimum cell count of 5: binary covariates held by fewer than 5 cohort entries are not stored or shown.
-- The patient-level covariates have no minimum cell count. They are person-level data, one row per cohort entry. Share them only with analysts entitled to that data. Sharing them to another project gives every reader of that project all extracted cohorts.
+- The patient-level covariates have no minimum cell count. They are person-level data, one row per cohort entry. Make them accessible only to the analytic team granted access to the study. Sharing them to another project gives every reader of that project all extracted cohorts.
 
 ### Caution and Consideration of Sample Solution Data
 As a reminder, the synthetic data sources used in the example application of this solution do NOT reflect in any way real distributions of patient or disease characterizations, and no insights or assumptions around observational health outcomes patterns should be made from the examples insights derived from the patient cohorts.  They should not be used in any further downstream business decision processes. 

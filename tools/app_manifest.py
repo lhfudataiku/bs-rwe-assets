@@ -136,19 +136,13 @@ OWN_SECTIONS = {
     "characterization": {
         "after": "Build Cohorts",
         "sectionTitle": "Characterize Cohorts",
-        "sectionText": "Describes each built cohort with 35 FeatureExtraction analyses (demographics, "
-                       "condition and drug groups, procedures, devices, measurements, observations, risk "
-                       "scores, visits) and compares it with the population: every person with at least "
-                       "365 days of observation.\n\n"
-                       "1. In **Characterization batch**, new cohorts are ticked *In batch*. Click "
+        "sectionText": "1. In **Characterization batch**, new cohorts are already ticked. Click "
                        "**Save batch**.\n"
-                       "2. Click **Characterize cohorts**. One run covers the whole batch, and the "
-                       "population when it has none yet, the data was imported again or the analyses "
-                       "changed.\n\n"
-                       "Existing results are kept: a characterized cohort is redone only when you tick "
-                       "*In batch* and *Replace*. A rebuilt cohort shows as *Rebuilt since "
-                       "characterized* until you do. A cohort characterized before the analyses changed "
-                       "shows as *Analyses changed since characterized* and is ticked with *Replace*.",
+                       "2. Click **Characterize cohorts**. The first run also describes the population: every "
+                       "person with at least 365 days of observation.\n"
+                       "3. Click **Open Dashboard** to review the cohorts.\n\n"
+                       "Results are kept. To characterize a cohort again, for example after it was rebuilt, "
+                       "tick *Replace*.",
         "extra_tiles": [
             {"type": "SCENARIO_RUN", "scenarioId": CHARACTERIZE_SCENARIO, "prompt": "Characterize cohorts"},
             link_tile("Review Characterization Log", "datasets/characterization_log/explore/",
@@ -162,20 +156,12 @@ OWN_SECTIONS = {
     "extraction": {
         "after": "Characterize Cohorts",
         "sectionTitle": "Extract Patient Covariates",
-        "sectionText": "Writes the covariates of every entry of the chosen cohorts, for a study downstream "
-                       "(propensity models, outcome analyses): the analyses chosen in **Choose Patient "
-                       "Covariates**, one row per cohort entry, analysis and covariate. Each domain has its "
-                       "own dataset, **patient_cov_**<domain>, and **patient_cov_ref** names every covariate "
-                       "and the dataset that holds it.\n\n"
-                       "1. In **Extraction batch**, tick *In batch* for the cohorts a study needs. Click "
-                       "**Save batch**: the batch keeps the analyses chosen at that moment.\n"
-                       "2. Click **Extract patient covariates**. The nine domains run in parallel; one run "
-                       "covers the whole batch. If a domain fails, click it again: only the analyses not "
-                       "extracted yet run. **patient_cov_log** has one row per cohort and domain run.\n\n"
-                       "Extracts are kept until you redo them: an analysis already extracted for a cohort is "
-                       "redone only when you tick *In batch* and *Replace*; adding an analysis needs no "
-                       "*Replace*. Cohorts are extracted whole, with no minimum cell count, so the datasets "
-                       "stay internal.",
+        "sectionText": "1. In **Extraction batch**, tick the cohorts a study needs and click **Save "
+                       "batch**.\n"
+                       "2. Click **Extract patient covariates**.\n"
+                       "3. Check the result in **Review Extraction Log**.\n\n"
+                       "Results are kept. To extract a cohort again, tick *Replace*. The datasets hold one row "
+                       "per patient: share them only with the analytic team granted access to the study.",
         "extra_tiles": [
             {"type": "SCENARIO_RUN", "scenarioId": EXTRACT_SCENARIO, "prompt": "Extract patient covariates"},
             link_tile("Review Extraction Log", "datasets/patient_cov_log/explore/",
@@ -189,17 +175,19 @@ OWN_SECTIONS = {
 COHORT_CHARACTERIZATION = "**Cohort Characterization**"
 HEADINGS = [
     {"sectionTitle": COHORT_CHARACTERIZATION, "before": "Characterize Cohorts",
-     "sectionText": "A stand-alone part, run whenever cohorts have been built: describe each built cohort "
-                    "with FeatureExtraction covariates and compare it with the population. It reads the "
-                    "**cohort** table and never changes it, and existing results are kept unless you ask "
-                    "for a cohort to be redone. Run **Characterize Cohorts** after one or several "
-                    "batches of **Cohort Ingestion**."},
+     "sectionText": "An overview of each cohort: descriptive statistics such as demographics, conditions, "
+                    "drugs and visits, compared with the population. Use it to validate a cohort and to give "
+                    "the clinical and analytic teams the same figures to discuss it. The results are "
+                    "summaries, never individual patients, shown in the **Cohort Characterization** "
+                    "dashboard.\n\n"
+                    "It needs cohorts built in **Cohort Ingestion**. Run it after one or several batches."},
     {"sectionTitle": "**Patient Covariates**", "before": "Choose Patient Covariates",
-     "sectionText": "A stand-alone part, run on request for the cohorts a study needs: extract the covariates "
-                    "of each cohort entry, for the analyses you choose among those of **Cohort "
-                    "Characterization**, into datasets an analysis can use. It reads the **cohort** table and "
-                    "changes neither it nor the characterization's results. Choose the analyses in **Choose "
-                    "Patient Covariates**, then run **Extract Patient Covariates** after **Build Cohorts**."},
+     "sectionText": "Prepares data for analyses outside this project. Where **Cohort Characterization** "
+                    "summarizes a cohort, this part writes the covariates of each patient in it. These "
+                    "datasets are what an analytic team receives once it is granted access.\n\n"
+                    "It needs cohorts built in **Cohort Ingestion**. It does not depend on **Cohort "
+                    "Characterization**, but review a cohort there before extracting it. First choose the "
+                    "covariates, then extract them for the cohorts a study needs."},
 ]
 
 # OD-47, OD-49, OD-53: one native multiselect tile per extract domain, saving
@@ -207,15 +195,10 @@ HEADINGS = [
 # HTML or JS, so no inlined library code; the tiles are built from solution.setup.extraction.
 SELECTION_SECTION = {
     "sectionTitle": "Choose Patient Covariates", "before": "Extract Patient Covariates",
-    "sectionText": "Choose, per domain, the analyses an extract writes. Each tile saves as you choose; "
-                   "**Save batch** in **Extract Patient Covariates** copies the choice into the batch. The "
-                   "tiles start with the set the Real World Evidence demo uses: gender, age and observation "
-                   "time after index; condition and drug groups over 365 days; the Charlson index; visit "
-                   "counts over 365 and 30 days. Characterization always runs all 35.\n\n"
-                   "On SYNPUF some analyses return nothing: measurement and observation values as concepts "
-                   "(714, 716, 806, 808), and measurement range groups (710, 712) on the larger data sets. On "
-                   "the 1K sample, 710 and 712 give one *within normal range* row per measurement, because "
-                   "its normal ranges are 0 to 0 with no value: read them with that in mind.",
+    "sectionText": "Choose which covariates to extract, one tile per domain. Each tile saves your choice "
+                   "as you make it. The choice applies to the next batch you save in **Extract Patient "
+                   "Covariates**.\n\n"
+                   "On the SYNPUF sample data, some analyses return nothing.",
 }
 # Keys DSS stores on a MULTISELECT parameter (read from a saved Setup, 2026-12-01), so --check
 # compares like with like.
@@ -276,7 +259,8 @@ LAYOUT = {
             "sectionText": "Once the pipeline is configured, ingest cohorts from SQL scripts. Set "
                            "**Cohort Script Table Naming** once. Then, for each batch of scripts, run "
                            "**Upload and Register Cohort SQL Scripts** and **Build Cohorts**, in that "
-                           "order. Then characterize the built cohorts in **Cohort Characterization**. "
+                           "order. Then review the built cohorts in **Cohort Characterization**, and extract their "
+                           "covariates for a study in **Patient Covariates**. "
                            "[Instructions](article:8)"},
     },
 }

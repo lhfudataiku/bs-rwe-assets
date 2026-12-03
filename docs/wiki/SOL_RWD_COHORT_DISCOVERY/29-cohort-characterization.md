@@ -1,5 +1,5 @@
 # Cohort Characterization
-Once cohorts are built in [Cohort Ingestion](article:29), this part describes each built cohort with OHDSI FeatureExtraction covariates and compares it with the population. Its results feed the dashboard [Cohort Characterization](dashboard:yBMGZvP) (see [Dashboard](article:9)).
+An overview of each cohort: descriptive statistics such as demographics, conditions, drugs and visits, computed with OHDSI FeatureExtraction and compared with the population. The data and informatics team uses it to validate a cohort, and to give the clinical and analytic teams the same figures to discuss it. The results are summaries, never individual patients, shown in the dashboard [Cohort Characterization](dashboard:yBMGZvP) (see [Dashboard](article:9)).
 
 It is a stand-alone part: run it after one or several batches of Cohort Ingestion.
 - It reads the [cohort](dataset:cohort) table and never changes it.

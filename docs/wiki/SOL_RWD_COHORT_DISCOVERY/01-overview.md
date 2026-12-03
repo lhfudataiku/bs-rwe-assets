@@ -5,11 +5,10 @@ This solution provides a centralized repository to store and manage cohorts (cli
 
 Every built cohort can be characterized with OHDSI FeatureExtraction covariates and compared with the population through standardized differences. Any two cohorts can be compared on request in the dashboard. On request, the solution also extracts each cohort entry's covariates for a study downstream.
 
-Key beneficiaries include:
- - Biomedical informaticists: ingest and manage cohorts (clinical electronic phenotyping)
- - Clinical researchers: review and validate cohorts
- - Epidemiologists and health outcomes researchers: derive insights from the cohorts and extend their use for further advanced statistical or machine learning outcomes analysis (for example, in real-world evidence studies).
- - Analytic teams running real-world evidence studies: use the patient-level covariates of complete cohorts as the input of their models.
+Who uses it:
+ - **The data and informatics team** (for example biomedical informaticists) is the only user of this project. It configures the pipeline, ingests and builds cohorts, characterizes them, and extracts patient-level covariates.
+ - **Clinical researchers and analytic teams** do not use the project. They review and discuss cohorts from the characterization figures, which the data team shares with them.
+ - **Analytic teams running studies** (for example epidemiologists and health outcomes researchers) receive only the curated cohorts and covariates of their study, through access granted outside this solution. Version 1.2 prepares for a governance framework that manages these grants.
 
 
 

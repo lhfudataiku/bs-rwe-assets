@@ -17,7 +17,7 @@
 
 ## Patient-level covariates (new)
 - New Project Setup part **Patient Covariates**: on request, extract the covariates of every entry of the chosen cohorts for a downstream study, with no sampling
-- New section **Choose Patient Covariates**: choose the analyses per domain in nine selection tiles; the defaults give the set the Real World Evidence demo uses (gender, age and observation time after index; condition and drug groups over 365 days; the Charlson index; visit counts over 365 and 30 days)
+- New section **Choose Patient Covariates**: choose the analyses per domain in nine selection tiles; each tile saves as you choose, and the choice applies to the next saved batch
 - One dataset per domain (demographics, condition, drug, procedure, device, measurement, observation, risk score, visit), built in parallel, with the reference patient_cov_ref and the log patient_cov_log
 - Replace per cohort and analysis: an analysis already extracted for a cohort is redone only with Replace; adding an analysis needs no Replace, and only the domains concerned run
 
@@ -49,7 +49,7 @@
 - The cohort metadata CSV and the table name mapping JSON are no longer read: register scripts in the Register cohorts table and choose the table naming once
 - Connect and import the newly mandatory tables (procedure_occurrence, device_exposure, measurement, observation, concept_relationship) before characterizing
 - The datasets cohort_demographics, cohort_visit_events, cohort_condition_group_events and cohort_drug_group_events no longer exist; use the patient-level covariates
-- Removed in 1.2: the five clinical covariate tables (person_location_joined, charlson_score_occurrence, condition_group_occurrence, drug_class_exposure, visit_occurrence_labeled) and the scenario Build Covariate Datasets; they move to the Real World Evidence demo's baseline project. Use the patient-level covariates instead
+- Removed in 1.2: the five clinical covariate tables (person_location_joined, charlson_score_occurrence, condition_group_occurrence, drug_class_exposure, visit_occurrence_labeled) and the scenario Build Covariate Datasets; they are no longer part of the solution. Use the patient-level covariates instead
 - Characterize every cohort once after upgrading
 
 
